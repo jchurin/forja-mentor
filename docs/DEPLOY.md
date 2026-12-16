@@ -8,6 +8,7 @@ con la base SQLite/libSQL en un volumen persistente. Sin servidores que administ
 | Pieza | Para qué | En Forja |
 |---|---|---|
 | `Dockerfile` multi-etapa | Imagen reproducible; corre como usuario sin privilegios | `Dockerfile` |
+| `docker-entrypoint.sh` | Railway monta los volúmenes como root: ajusta el dueño de `/data` y baja a `node` con `setpriv` | `docker-entrypoint.sh` |
 | `.dockerignore` | No subir `node_modules`, `.next`, `data/`, `.env*` | `.dockerignore` |
 | Chequeo de salud | Railway espera a que responda antes de mandar tráfico | `GET /api/salud` (consulta la base) |
 | Base en volumen | Los datos sobreviven a cada deploy | `DATABASE_URL=file:/data/forja.db`, volumen en `/data` |
