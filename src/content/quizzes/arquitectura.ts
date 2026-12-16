@@ -1,0 +1,113 @@
+import type { QuizQuestion } from "../types";
+
+const questions: QuizQuestion[] = [
+  {
+    id: "arq-01",
+    skillId: "arquitectura",
+    difficulty: 1,
+    prompt: "Según el principio de responsabilidad única, una clase debería...",
+    options: [
+      "Tener un único método público",
+      "Tener una sola razón para cambiar",
+      "No depender de ninguna otra clase",
+      "Estar en su propio microservicio",
+    ],
+    answer: 1,
+    explanation: "La responsabilidad única se refiere a responder a un solo actor o motivo de cambio, no a tener un único método.",
+  },
+  {
+    id: "arq-02",
+    skillId: "arquitectura",
+    difficulty: 1,
+    prompt: "¿Qué patrón usarías para envolver el SDK de un proveedor de pagos con la interfaz que espera tu dominio?",
+    options: ["Singleton", "Observer", "Adapter", "Builder"],
+    answer: 2,
+    explanation: "Un Adapter traduce la interfaz de un componente externo a la que tu código espera, aislando el resto del sistema del proveedor.",
+  },
+  {
+    id: "arq-03",
+    skillId: "arquitectura",
+    difficulty: 1,
+    prompt: "¿Cuál es una ventaja real de un monolito frente a los microservicios?",
+    options: [
+      "Las llamadas entre módulos son llamadas a función y las transacciones locales garantizan consistencia",
+      "Cada equipo puede desplegar su parte de forma totalmente independiente",
+      "Permite usar un lenguaje distinto en cada módulo sin esfuerzo",
+      "Nunca acumula acoplamiento interno",
+    ],
+    answer: 0,
+    explanation: "En un monolito no hay red entre módulos y una transacción de base de datos cubre varios de ellos, lo que simplifica mucho la consistencia.",
+  },
+  {
+    id: "arq-04",
+    skillId: "arquitectura",
+    difficulty: 2,
+    prompt: "En la arquitectura limpia, ¿hacia dónde apuntan las dependencias del código fuente?",
+    options: [
+      "Desde el dominio hacia la base de datos",
+      "En cualquier dirección, siempre que no haya ciclos",
+      "Desde el dominio hacia el framework web",
+      "Hacia el centro, es decir, hacia el dominio",
+    ],
+    answer: 3,
+    explanation: "La regla de dependencias dice que la infraestructura y los adaptadores dependen del núcleo, nunca al revés.",
+  },
+  {
+    id: "arq-05",
+    skillId: "arquitectura",
+    difficulty: 2,
+    prompt: "Una función usa un switch sobre el tipo de envío y hay que editarla cada vez que se añade un método nuevo. ¿Qué principio se está incumpliendo?",
+    options: [
+      "Segregación de interfaces",
+      "Abierto/cerrado",
+      "Sustitución de Liskov",
+      "Responsabilidad única",
+    ],
+    answer: 1,
+    explanation: "Abierto/cerrado pide poder añadir comportamiento sin modificar código existente, por ejemplo con una interfaz y una implementación por método de envío.",
+  },
+  {
+    id: "arq-06",
+    skillId: "arquitectura",
+    difficulty: 2,
+    prompt: "Quieres añadir caché a un repositorio sin modificar su código. ¿Qué patrón encaja mejor?",
+    options: [
+      "Decorator",
+      "Factory",
+      "Repository",
+      "Strategy",
+    ],
+    answer: 0,
+    explanation: "Un Decorator implementa la misma interfaz y envuelve al repositorio original, añadiendo la caché de forma transparente.",
+  },
+  {
+    id: "arq-07",
+    skillId: "arquitectura",
+    difficulty: 3,
+    prompt: "Una clase `Cuadrado` hereda de `Rectangulo` y, al fijar el ancho, también cambia el alto. Código que funcionaba con rectángulos falla con cuadrados. ¿Qué principio se viola?",
+    options: [
+      "Inversión de dependencias",
+      "Abierto/cerrado",
+      "Sustitución de Liskov",
+      "Segregación de interfaces",
+    ],
+    answer: 2,
+    explanation: "Liskov exige que un subtipo pueda sustituir a su tipo base sin romper las expectativas de quien lo usa, y aquí no ocurre.",
+  },
+  {
+    id: "arq-08",
+    skillId: "arquitectura",
+    difficulty: 3,
+    prompt: "Varios servicios separados comparten la misma base de datos y deben desplegarse siempre juntos. ¿Cómo se describe esta situación?",
+    options: [
+      "Un monolito modular bien diseñado",
+      "Una arquitectura hexagonal",
+      "Microservicios con consistencia eventual",
+      "Un monolito distribuido, que combina los costes de ambos enfoques",
+    ],
+    answer: 3,
+    explanation: "Si los servicios no pueden desplegarse por separado, tienes la complejidad de la red sin la autonomía que justificaba los microservicios.",
+  },
+];
+
+export default questions;

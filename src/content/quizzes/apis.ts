@@ -1,0 +1,103 @@
+import type { QuizQuestion } from "../types";
+
+const questions: QuizQuestion[] = [
+  {
+    id: "api-01",
+    skillId: "apis",
+    difficulty: 1,
+    prompt: "¿Qué código de estado es el más adecuado tras crear un recurso con POST?",
+    options: ["200 OK", "204 No Content", "201 Created", "302 Found"],
+    answer: 2,
+    explanation: "201 Created indica que se creó un recurso nuevo y suele acompañarse de la cabecera Location con su URL.",
+  },
+  {
+    id: "api-02",
+    skillId: "apis",
+    difficulty: 1,
+    prompt: "¿Cuál de estos métodos HTTP NO es idempotente por definición?",
+    options: ["POST", "GET", "PUT", "DELETE"],
+    answer: 0,
+    explanation: "Repetir un POST puede crear varios recursos; GET, PUT y DELETE dejan el mismo estado aunque se repitan.",
+  },
+  {
+    id: "api-03",
+    skillId: "apis",
+    difficulty: 1,
+    prompt: "Un usuario autenticado intenta borrar un recurso que no le pertenece. ¿Qué código debería devolver la API?",
+    options: ["401 Unauthorized", "403 Forbidden", "400 Bad Request", "500 Internal Server Error"],
+    answer: 1,
+    explanation: "403 indica que la identidad es conocida pero no tiene permiso; 401 se reserva para cuando falta o falla la autenticación.",
+  },
+  {
+    id: "api-04",
+    skillId: "apis",
+    difficulty: 2,
+    prompt: "¿Cuál es una ventaja principal de la paginación por cursor frente a la paginación por offset?",
+    options: [
+      "Permite saltar directamente a cualquier número de página",
+      "No necesita ningún índice en la base de datos",
+      "Devuelve siempre el número total de elementos",
+      "Es estable ante inserciones concurrentes y eficiente en colecciones grandes",
+    ],
+    answer: 3,
+    explanation: "El cursor marca la posición del último elemento visto, así que no se saltan ni repiten elementos y no hay que recorrer offsets grandes.",
+  },
+  {
+    id: "api-05",
+    skillId: "apis",
+    difficulty: 2,
+    prompt: "¿Cuál de estos cambios en una API es compatible hacia atrás?",
+    options: [
+      "Añadir un campo opcional nuevo en la respuesta",
+      "Renombrar un campo existente",
+      "Convertir un parámetro opcional en obligatorio",
+      "Cambiar el tipo de un campo de número a texto",
+    ],
+    answer: 0,
+    explanation: "Los clientes tolerantes ignoran campos desconocidos, así que añadir uno opcional no rompe a nadie. Los demás cambios exigen una nueva versión.",
+  },
+  {
+    id: "api-06",
+    skillId: "apis",
+    difficulty: 2,
+    prompt: "¿Qué afirmación sobre un JWT es correcta?",
+    options: [
+      "Su contenido está cifrado y solo el servidor puede leerlo",
+      "Se puede revocar al instante sin infraestructura adicional",
+      "Está firmado, por lo que su contenido es legible pero no se puede modificar sin invalidar la firma",
+      "No necesita fecha de caducidad porque la firma lo protege",
+    ],
+    answer: 2,
+    explanation: "Un JWT estándar está firmado, no cifrado: cualquiera puede decodificarlo, pero alterarlo rompe la firma. Revocarlo antes de exp requiere listas de bloqueo o caducidades cortas.",
+  },
+  {
+    id: "api-07",
+    skillId: "apis",
+    difficulty: 3,
+    prompt: "Un cliente envía POST /pagos, la conexión se corta y no sabe si el cobro se realizó. ¿Qué mecanismo permite reintentar sin cobrar dos veces?",
+    options: [
+      "Cambiar el método a GET para que sea idempotente",
+      "Usar una cabecera Idempotency-Key cuyo resultado guarda el servidor",
+      "Aumentar el timeout del cliente",
+      "Devolver siempre 200 aunque haya errores",
+    ],
+    answer: 1,
+    explanation: "El servidor asocia el resultado a la clave de idempotencia y, si recibe la misma clave otra vez, devuelve la respuesta original sin repetir el cobro.",
+  },
+  {
+    id: "api-08",
+    skillId: "apis",
+    difficulty: 3,
+    prompt: "¿Qué característica distingue al algoritmo token bucket de una ventana fija para rate limiting?",
+    options: [
+      "Cuenta peticiones por minuto natural y reinicia el contador",
+      "Bloquea permanentemente a los clientes que superan el límite",
+      "Solo funciona limitando por dirección IP",
+      "Permite ráfagas hasta la capacidad del cubo manteniendo un ritmo medio constante",
+    ],
+    answer: 3,
+    explanation: "Los tokens se reponen a ritmo fijo y se acumulan hasta una capacidad máxima, lo que permite ráfagas controladas sin el problema del doble de tráfico en el cambio de ventana.",
+  },
+];
+
+export default questions;

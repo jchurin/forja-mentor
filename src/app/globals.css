@@ -1,0 +1,168 @@
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-ext-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-ext-700.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "tailwindcss";
+
+/* Paleta "Forja": acero frío que se calienta hasta brasa a medida que avanzas. */
+:root {
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #e9edf4;
+  --ink: #142039;
+  --ink-2: #4a5672;
+  --line: #d5dce8;
+  --accent: #2d45e0;
+  --accent-hover: #2236bd;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3e7fd;
+  --ember: #e8930a;
+  --ember-soft: #fff1d6;
+  --success: #17885c;
+  --danger: #c62f45;
+  --steel: #6c7a96;
+  --heat: linear-gradient(90deg, #8693ad 0%, #6c7ff0 35%, #e8930a 75%, #ffcf5c 100%);
+  --series-1: #2d45e0;
+  --series-2: #b86e00;
+  --grid: #e3e8f0;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #0c1322;
+  --surface: #121b2e;
+  --surface-2: #1a2540;
+  --ink: #e6ebf5;
+  --ink-2: #9ca8c1;
+  --line: #27344f;
+  --accent: #8292ff;
+  --accent-hover: #a2afff;
+  --accent-ink: #0c1322;
+  --accent-soft: #1e2a55;
+  --ember: #ffb627;
+  --ember-soft: #3a2c10;
+  --success: #3ccf91;
+  --danger: #ff6b81;
+  --steel: #8794ad;
+  --heat: linear-gradient(90deg, #56647f 0%, #6c7ff0 35%, #ffb627 75%, #ffe08a 100%);
+  --series-1: #8292ff;
+  --series-2: #c98a10;
+  --grid: #223049;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) {
+    --bg: #0c1322;
+    --surface: #121b2e;
+    --surface-2: #1a2540;
+    --ink: #e6ebf5;
+    --ink-2: #9ca8c1;
+    --line: #27344f;
+    --accent: #8292ff;
+    --accent-hover: #a2afff;
+    --accent-ink: #0c1322;
+    --accent-soft: #1e2a55;
+    --ember: #ffb627;
+    --ember-soft: #3a2c10;
+    --success: #3ccf91;
+    --danger: #ff6b81;
+    --steel: #8794ad;
+    --heat: linear-gradient(90deg, #56647f 0%, #6c7ff0 35%, #ffb627 75%, #ffe08a 100%);
+    color-scheme: dark;
+  }
+}
+
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ember: var(--ember);
+  --color-ember-soft: var(--ember-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-steel: var(--steel);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--ember-soft); color: var(--ink); }
+  code, pre, kbd { font-family: var(--font-mono); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Barra de progreso "temperatura": el gradiente está fijo al ancho total,
+   así que cuanto más avanzas, más se calienta el color visible. */
+.heat-track { background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.heat-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--heat);
+  background-size: var(--track-w, 100%) 100%;
+  transition: width 600ms cubic-bezier(.2,.7,.2,1);
+}
+
+.prose-forja { max-width: 70ch; }
+/* Solo hijos directos: los componentes (diagramas, preguntas, tarjetas) controlan su propio espaciado. */
+.prose-forja > h2 { font-size: 1.5rem; font-weight: 650; margin: 2.25rem 0 0.75rem; }
+.prose-forja > p { margin: 0 0 1rem; }
+.prose-forja > ul, .prose-forja > ol { margin: 0 0 1.25rem; padding-left: 1.4rem; }
+.prose-forja > ul { list-style: disc; }
+.prose-forja > ol { list-style: decimal; }
+.prose-forja > ul > li, .prose-forja > ol > li { margin: 0.35rem 0; }
+.prose-forja > ul > li::marker, .prose-forja > ol > li::marker { color: var(--steel); }
+.prose-forja :not(pre) > code {
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  font-size: 0.88em;
+}
+
+/* Animación de carga del hero: una sola, orquestada. */
+@keyframes forge-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes heat-up { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.forge-stage { animation: forge-in 500ms both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+.forge-line { animation: heat-up 1100ms cubic-bezier(.4,.1,.2,1) both 120ms; }

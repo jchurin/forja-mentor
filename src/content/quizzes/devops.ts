@@ -1,0 +1,118 @@
+import type { QuizQuestion } from "../types";
+
+const questions: QuizQuestion[] = [
+  {
+    id: "ops-01",
+    skillId: "devops",
+    difficulty: 1,
+    prompt: "¿Qué diferencia principal hay entre un contenedor y una máquina virtual?",
+    options: [
+      "El contenedor comparte el kernel del host; la máquina virtual ejecuta su propio sistema operativo",
+      "El contenedor emula hardware completo",
+      "La máquina virtual arranca siempre más rápido",
+      "Los contenedores solo funcionan en la nube",
+    ],
+    answer: 0,
+    explanation: "Un contenedor es un proceso aislado con namespaces y cgroups sobre el kernel del host, por eso es ligero y arranca en milisegundos.",
+  },
+  {
+    id: "ops-02",
+    skillId: "devops",
+    difficulty: 1,
+    prompt: "¿Qué objetivo tiene la integración continua (CI)?",
+    options: [
+      "Desplegar a producción una vez al mes",
+      "Sustituir las revisiones de código",
+      "Verificar automáticamente cada cambio con build y tests poco después de subirlo",
+      "Monitorizar el uso de CPU en producción",
+    ],
+    answer: 2,
+    explanation: "La CI ejecuta build, lint y tests en cada push o pull request para detectar problemas en minutos, no semanas después.",
+  },
+  {
+    id: "ops-03",
+    skillId: "devops",
+    difficulty: 1,
+    prompt: "¿Por qué conviene copiar package.json e instalar dependencias antes de copiar el resto del código en un Dockerfile?",
+    options: [
+      "Porque Docker no permite copiar varios ficheros a la vez",
+      "Para aprovechar la caché de capas: las dependencias no se reinstalan si solo cambia el código",
+      "Para que la imagen final pese menos",
+      "Porque npm exige ese orden",
+    ],
+    answer: 1,
+    explanation: "Docker reutiliza las capas que no cambian; si las dependencias van primero, editar el código no invalida la capa de instalación.",
+  },
+  {
+    id: "ops-04",
+    skillId: "devops",
+    difficulty: 2,
+    prompt: "¿Qué ventaja principal aporta un build multi-stage?",
+    options: [
+      "Permite ejecutar varios procesos en el mismo contenedor",
+      "Elimina la necesidad de un registro de imágenes",
+      "Hace que el contenedor se ejecute como root",
+      "Produce una imagen final sin herramientas de compilación ni dependencias de desarrollo",
+    ],
+    answer: 3,
+    explanation: "La etapa final copia solo los artefactos compilados, lo que reduce tamaño y superficie de ataque.",
+  },
+  {
+    id: "ops-05",
+    skillId: "devops",
+    difficulty: 2,
+    prompt: "¿En qué consiste un despliegue canary?",
+    options: [
+      "Enviar un pequeño porcentaje del tráfico a la nueva versión y ampliarlo si las métricas son buenas",
+      "Mantener dos entornos idénticos y cambiar todo el tráfico de golpe",
+      "Desplegar solo fuera del horario laboral",
+      "Reemplazar todas las instancias a la vez",
+    ],
+    answer: 0,
+    explanation: "Un canary expone la nueva versión a pocos usuarios primero, lo que limita el impacto de un fallo. Cambiar todo de golpe entre dos entornos es blue-green.",
+  },
+  {
+    id: "ops-06",
+    skillId: "devops",
+    difficulty: 2,
+    prompt: "¿Por qué se recomienda medir la latencia con percentiles como p99 en lugar de con la media?",
+    options: [
+      "Porque los percentiles ocupan menos espacio",
+      "Porque la media no se puede calcular con histogramas",
+      "Porque la media oculta la cola de peticiones lentas que sufren algunos usuarios",
+      "Porque los percentiles siempre son más bajos",
+    ],
+    answer: 2,
+    explanation: "Una media buena puede esconder que uno de cada cien usuarios espera segundos; el p99 muestra esa experiencia.",
+  },
+  {
+    id: "ops-07",
+    skillId: "devops",
+    difficulty: 3,
+    prompt: "¿Por qué es mala idea usar el ID de usuario como etiqueta de una métrica?",
+    options: [
+      "Porque los IDs son datos cifrados",
+      "Porque genera una cardinalidad enorme de series temporales que satura el sistema de métricas",
+      "Porque las métricas no admiten etiquetas de texto",
+      "Porque impide calcular percentiles",
+    ],
+    answer: 1,
+    explanation: "Cada combinación de etiquetas crea una serie temporal; millones de usuarios implican millones de series. Ese detalle pertenece a logs y trazas.",
+  },
+  {
+    id: "ops-08",
+    skillId: "devops",
+    difficulty: 3,
+    prompt: "En una traza distribuida, ¿qué permite relacionar los spans generados por distintos servicios?",
+    options: [
+      "Que todos los servicios escriban en el mismo fichero de log",
+      "La hora del servidor, sincronizada con NTP",
+      "El nombre del endpoint HTTP",
+      "Un trace_id propagado entre servicios, por ejemplo en la cabecera traceparent",
+    ],
+    answer: 3,
+    explanation: "El contexto de traza viaja con cada petición, de modo que cada span conoce su traza y su span padre.",
+  },
+];
+
+export default questions;

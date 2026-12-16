@@ -1,0 +1,108 @@
+import type { QuizQuestion } from "../types";
+
+const questions: QuizQuestion[] = [
+  {
+    id: "sec-01",
+    skillId: "seguridad",
+    difficulty: 1,
+    prompt: "¿Cuál es la defensa principal contra la inyección SQL?",
+    options: [
+      "Ocultar los mensajes de error de la base de datos",
+      "Usar consultas parametrizadas",
+      "Cifrar la base de datos en disco",
+      "Limitar la longitud de los formularios",
+    ],
+    answer: 1,
+    explanation: "Las consultas parametrizadas envían los datos por separado de la consulta, de modo que nunca se interpretan como SQL.",
+  },
+  {
+    id: "sec-02",
+    skillId: "seguridad",
+    difficulty: 1,
+    prompt: "¿Dónde no debe guardarse nunca una clave de API?",
+    options: [
+      "En el código fuente o el historial de Git",
+      "En un gestor de secretos",
+      "En una variable de entorno del servidor",
+      "En los secretos cifrados de la plataforma de CI",
+    ],
+    answer: 0,
+    explanation: "Todo lo que entra en el repositorio puede acabar expuesto y queda en el historial, por eso los secretos se gestionan fuera del código.",
+  },
+  {
+    id: "sec-03",
+    skillId: "seguridad",
+    difficulty: 1,
+    prompt: "¿Qué diferencia hay entre autenticación y autorización?",
+    options: [
+      "Son sinónimos",
+      "La autenticación cifra los datos y la autorización los descifra",
+      "La autorización ocurre siempre antes que la autenticación",
+      "La autenticación verifica quién eres; la autorización, qué puedes hacer",
+    ],
+    answer: 3,
+    explanation: "Primero se establece la identidad (autenticación) y después se decide a qué recursos y acciones tiene acceso (autorización).",
+  },
+  {
+    id: "sec-04",
+    skillId: "seguridad",
+    difficulty: 2,
+    prompt: "¿Qué algoritmo es adecuado para almacenar contraseñas?",
+    options: ["SHA-256", "MD5", "Argon2id", "Base64"],
+    answer: 2,
+    explanation: "Argon2id es deliberadamente lento y costoso en memoria; SHA-256 y MD5 son demasiado rápidos, y Base64 ni siquiera es un hash.",
+  },
+  {
+    id: "sec-05",
+    skillId: "seguridad",
+    difficulty: 2,
+    prompt: "¿Qué atributo de cookie impide que JavaScript lea la cookie de sesión?",
+    options: ["Secure", "HttpOnly", "SameSite", "Path"],
+    answer: 1,
+    explanation: "`HttpOnly` impide el acceso desde `document.cookie`, lo que limita el robo de sesiones mediante XSS.",
+  },
+  {
+    id: "sec-06",
+    skillId: "seguridad",
+    difficulty: 2,
+    prompt: "Un usuario cambia `/facturas/1001` por `/facturas/1002` en la URL y ve la factura de otra persona. ¿Qué vulnerabilidad es?",
+    options: [
+      "Cross-Site Scripting (XSS)",
+      "Inyección SQL",
+      "Fallo criptográfico",
+      "Control de acceso roto (IDOR)",
+    ],
+    answer: 3,
+    explanation: "El servidor no comprueba que el recurso pertenezca al usuario; la autorización debe verificarse en cada petición.",
+  },
+  {
+    id: "sec-07",
+    skillId: "seguridad",
+    difficulty: 3,
+    prompt: "Descubres que subiste una clave de API a un repositorio público hace diez minutos. ¿Qué haces primero?",
+    options: [
+      "Revocar y rotar la clave de inmediato",
+      "Borrar el commit y forzar el push",
+      "Hacer el repositorio privado",
+      "Esperar a ver si aparece algún uso sospechoso",
+    ],
+    answer: 0,
+    explanation: "Hay bots que rastrean repositorios en segundos, así que la clave debe considerarse comprometida; limpiar el historial viene después.",
+  },
+  {
+    id: "sec-08",
+    skillId: "seguridad",
+    difficulty: 3,
+    prompt: "¿Por qué hay que regenerar el identificador de sesión justo después de que el usuario inicie sesión?",
+    options: [
+      "Para que la cookie ocupe menos espacio",
+      "Para que el navegador la envíe solo por HTTPS",
+      "Para evitar la fijación de sesión, en la que un atacante conoce de antemano el identificador",
+      "Porque los identificadores caducan al cambiar de página",
+    ],
+    answer: 2,
+    explanation: "Si se reutiliza el identificador previo al login, un atacante que lo haya fijado quedaría autenticado como la víctima.",
+  },
+];
+
+export default questions;

@@ -1,0 +1,118 @@
+import type { QuizQuestion } from "../types";
+
+const questions: QuizQuestion[] = [
+  {
+    id: "sd-01",
+    skillId: "diseno-sistemas",
+    difficulty: 1,
+    prompt: "¿Qué requisito es imprescindible para escalar horizontalmente los servidores de aplicación?",
+    options: [
+      "Que cada servidor tenga más CPU",
+      "Que usen sesiones pegajosas",
+      "Que guarden los ficheros subidos en su disco local",
+      "Que sean sin estado, para que cualquiera pueda atender cualquier petición",
+    ],
+    answer: 3,
+    explanation: "Si el estado vive fuera (Redis, almacenamiento de objetos, base de datos), puedes añadir o quitar instancias libremente detrás del balanceador.",
+  },
+  {
+    id: "sd-02",
+    skillId: "diseno-sistemas",
+    difficulty: 1,
+    prompt: "¿Qué deberías hacer primero ante un problema de diseño de sistemas?",
+    options: [
+      "Aclarar requisitos funcionales y no funcionales",
+      "Elegir la base de datos",
+      "Dibujar los microservicios",
+      "Diseñar el esquema de la caché",
+    ],
+    answer: 0,
+    explanation: "Sin requisitos claros no puedes justificar ninguna decisión; elegir tecnologías antes es uno de los errores más comunes.",
+  },
+  {
+    id: "sd-03",
+    skillId: "diseno-sistemas",
+    difficulty: 1,
+    prompt: "En la estrategia cache-aside, ¿qué ocurre cuando un dato no está en la caché?",
+    options: [
+      "Se devuelve un error al cliente",
+      "La aplicación lo lee de la base de datos y lo guarda en la caché",
+      "La caché espera a que alguien escriba el dato",
+      "Se reinicia la caché",
+    ],
+    answer: 1,
+    explanation: "En cache-aside la aplicación gestiona la carga perezosa: busca en la caché, y si falla, lee de la fuente y rellena la caché.",
+  },
+  {
+    id: "sd-04",
+    skillId: "diseno-sistemas",
+    difficulty: 2,
+    prompt: "Un usuario actualiza su perfil y al recargar ve la versión anterior. La base de datos usa réplicas de lectura asíncronas. ¿Cuál es la causa más probable?",
+    options: [
+      "Un índice corrupto",
+      "Un error de particionado",
+      "El retraso de replicación: la lectura fue a una réplica que aún no tenía el cambio",
+      "La caché del navegador",
+    ],
+    answer: 2,
+    explanation: "Con replicación asíncrona las réplicas van por detrás del líder; leer del líder justo después de escribir garantiza read-your-writes.",
+  },
+  {
+    id: "sd-05",
+    skillId: "diseno-sistemas",
+    difficulty: 2,
+    prompt: "¿Cuál es la combinación práctica habitual para conseguir un efecto de exactamente una vez al procesar mensajes?",
+    options: [
+      "Entrega como máximo una vez y reintentos manuales",
+      "Entrega al menos una vez y consumidores idempotentes",
+      "Una sola cola con un solo consumidor",
+      "Desactivar las confirmaciones de mensajes",
+    ],
+    answer: 1,
+    explanation: "Los duplicados son inevitables con al menos una vez, pero si el consumidor los detecta (por ejemplo registrando el ID del evento), el efecto final ocurre una sola vez.",
+  },
+  {
+    id: "sd-06",
+    skillId: "diseno-sistemas",
+    difficulty: 2,
+    prompt: "¿Qué ventaja ofrece el hashing consistente frente a `hash(clave) mod N` al añadir un nodo?",
+    options: [
+      "Solo se mueve una fracción de las claves en lugar de casi todas",
+      "Garantiza consistencia fuerte entre réplicas",
+      "Permite consultas por rango en un solo nodo",
+      "Elimina la necesidad de réplicas",
+    ],
+    answer: 0,
+    explanation: "Con módulo N, cambiar N reasigna casi todas las claves; en el anillo de hashing consistente solo se mueven las claves vecinas al nodo nuevo.",
+  },
+  {
+    id: "sd-07",
+    skillId: "diseno-sistemas",
+    difficulty: 3,
+    prompt: "Según el teorema CAP, durante una partición de red, ¿qué elige un sistema CP?",
+    options: [
+      "Seguir respondiendo con datos posiblemente obsoletos",
+      "Ignorar la partición y aceptar escrituras en todos los nodos",
+      "Reducir la latencia a costa de durabilidad",
+      "Rechazar algunas peticiones para no devolver datos inconsistentes",
+    ],
+    answer: 3,
+    explanation: "Un sistema CP sacrifica disponibilidad en el lado afectado para que toda lectura vea la última escritura confirmada.",
+  },
+  {
+    id: "sd-08",
+    skillId: "diseno-sistemas",
+    difficulty: 3,
+    prompt: "Guardas un pedido en la base de datos y después publicas el evento PedidoConfirmado, pero el proceso puede caer entre ambos pasos. ¿Qué patrón lo resuelve?",
+    options: [
+      "Cache-aside",
+      "Round robin ponderado",
+      "Outbox: guardar el evento en una tabla dentro de la misma transacción y publicarlo después",
+      "Write-behind",
+    ],
+    answer: 2,
+    explanation: "El patrón outbox hace atómicos el cambio de estado y el registro del evento; un proceso aparte publica los eventos pendientes de la tabla.",
+  },
+];
+
+export default questions;
