@@ -3,9 +3,12 @@
 ARG BASE_IMAGE=node:22-bookworm-slim
 
 FROM ${BASE_IMAGE} AS deps
+# Toolchain para compilar módulos nativos (better-sqlite3, usado por los tests e2e) si no hay binario
+# precompilado. Solo existe en las etapas de build; la imagen final no la incluye.
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund --ignore-scripts=false
+RUN npm ci --no-audit --no-fund
 
 FROM deps AS build
 WORKDIR /app
