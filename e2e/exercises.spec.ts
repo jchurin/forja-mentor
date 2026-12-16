@@ -97,8 +97,9 @@ test.describe("Ejercicios de código", () => {
     await setCode(page, ex.solution);
     await page.getByRole("button", { name: "Enviar solución" }).click();
     const results = page.getByTestId("run-results");
-    await expect(results).toContainText(/Solución aceptada|no está instalado/, { timeout: 60_000 });
-    test.skip((await results.innerText()).includes("no está instalado"), "Runner de Python no instalado en este entorno");
+    await expect(results).toContainText(/Solución aceptada|no está instalado|versión online/, { timeout: 60_000 });
+    const text = await results.innerText();
+    test.skip(text.includes("no está instalado") || text.includes("versión online"), "Runner de Python no disponible en este entorno");
     await expect(page.getByTestId("submit-verdict")).toContainText("¡Solución aceptada!");
   });
 
