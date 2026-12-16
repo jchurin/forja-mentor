@@ -1,51 +1,68 @@
 import "server-only";
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import { chmodSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { createClient, type Client } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import { mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import * as schema from "./schema";
-import { env } from "@/lib/env";
+import { databaseConfig } from "./config.mjs";
+import { migrations } from "./migrations.generated";
+import { scheduleBackups } from "./backup";
+
+type Db = ReturnType<typeof drizzle<typeof schema>>;
 
 declare global {
   // eslint-disable-next-line no-var
-  var __forjaDb: ReturnType<typeof drizzle<typeof schema>> | undefined;
+  var __forjaDb: { db: Db; client: Client; ready?: Promise<void> } | undefined;
 }
 
 function create() {
-  const file = resolve(env.DATABASE_PATH);
-  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-  const sqlite = new Database(file);
-  try {
-    chmodSync(file, 0o600); // solo el usuario del proceso puede leer la base
-  } catch {
-    /* sistemas de archivos sin permisos POSIX */
+  const { url, authToken, isFile } = databaseConfig();
+  // Durante `next build` no se escribe en la base; el chequeo aplica al servidor en ejecución.
+  if (isFile && process.env.VERCEL && process.env.NEXT_PHASE !== "phase-production-build") {
+    // En Vercel el disco es de solo lectura y efímero: una base en archivo perdería todos los datos.
+    throw new Error(
+      "[forja] Falta la base de datos remota: configura DATABASE_URL y DATABASE_AUTH_TOKEN (Turso/libSQL) en las variables de entorno de Vercel.",
+    );
   }
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
-  sqlite.pragma("busy_timeout = 5000");
-  sqlite.pragma("secure_delete = ON"); // sobrescribe datos borrados (p.ej. tokens y cuentas eliminadas)
-  sqlite.pragma("trusted_schema = OFF");
-  applyMigrations(sqlite);
-  return drizzle(sqlite, { schema });
+  if (isFile) {
+    const file = resolve(url.slice("file:".length));
+    mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  }
+  const client = createClient({ url, authToken });
+  return { db: drizzle(client, { schema }), client };
 }
 
-export const db = globalThis.__forjaDb ?? create();
-if (process.env.NODE_ENV !== "production") globalThis.__forjaDb = db;
+const holder: NonNullable<typeof globalThis.__forjaDb> = (globalThis.__forjaDb ??= create());
+export const db = holder.db;
 export { schema };
 
-/** Aplica migraciones SQL pendientes (idempotente). Mismo algoritmo que scripts/migrate.mjs. */
-function applyMigrations(sqlite: Database.Database) {
-  sqlite.exec("CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)");
-  const applied = new Set(
-    (sqlite.prepare("SELECT name FROM _migrations").all() as { name: string }[]).map((r) => r.name),
-  );
-  const dir = resolve(process.cwd(), "drizzle");
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
-    if (applied.has(name)) continue;
-    const sql = readFileSync(join(dir, name), "utf8");
-    sqlite.transaction(() => {
-      sqlite.exec(sql);
-      sqlite.prepare("INSERT INTO _migrations (name, applied_at) VALUES (?, ?)").run(name, Date.now());
-    })();
+/**
+ * Configura la conexión y aplica migraciones pendientes (idempotente, segura ante varias
+ * instancias en paralelo: todas las migraciones usan IF NOT EXISTS). Se llama una vez por
+ * instancia desde src/instrumentation.ts, antes de atender peticiones.
+ */
+export function ensureDb() {
+  return (holder.ready ??= prepare(holder.client).catch((e) => {
+    holder.ready = undefined;
+    throw e;
+  }));
+}
+
+async function prepare(client: Client) {
+  const { isFile } = databaseConfig();
+  if (isFile) {
+    await client.execute("PRAGMA journal_mode = WAL");
+    await client.execute("PRAGMA busy_timeout = 5000");
+    await client.execute("PRAGMA secure_delete = ON"); // sobrescribe datos borrados (tokens, cuentas eliminadas)
   }
+  await client.execute("PRAGMA foreign_keys = ON");
+  await client.execute("CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)");
+  const res = await client.execute("SELECT name FROM _migrations");
+  const applied = new Set(res.rows.map((r) => String(r.name)));
+  for (const m of migrations) {
+    if (applied.has(m.name)) continue;
+    await client.executeMultiple(m.sql);
+    await client.execute({ sql: "INSERT OR IGNORE INTO _migrations (name, applied_at) VALUES (?, ?)", args: [m.name, Date.now()] });
+  }
+  scheduleBackups((sql) => client.execute(sql));
 }

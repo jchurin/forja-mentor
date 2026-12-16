@@ -1,17 +1,17 @@
 import "server-only";
 import { z } from "zod";
+import { resolveAppUrl } from "./app-url.mjs";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-  APP_URL: z.string().url().default("http://localhost:3000"),
-  DATABASE_PATH: z.string().min(1).default("./data/forja.db"),
+  APP_URL: z.string().url(),
   GOOGLE_CLIENT_ID: z.string().optional().default(""),
   GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
   SMTP_URL: z.string().optional().default(""),
   EMAIL_FROM: z.string().default("Forja <no-reply@forja.dev>"),
 });
 
-const parsed = schema.safeParse(process.env);
+const parsed = schema.safeParse({ ...process.env, APP_URL: resolveAppUrl() });
 if (!parsed.success) {
   throw new Error("Variables de entorno inválidas: " + JSON.stringify(parsed.error.flatten().fieldErrors));
 }

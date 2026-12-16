@@ -6,14 +6,14 @@ import { db, schema } from "@/db";
  * Rate limit de ventana fija persistido en SQLite (sobrevive reinicios).
  * Devuelve true si la acción está permitida.
  */
-export function rateLimit(key: string, limit: number, windowMs: number): boolean {
+export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
   const now = Date.now();
   // Limpieza oportunista (~1% de las llamadas): borra ventanas viejas para que la tabla no crezca sin fin.
   if (Math.random() < 0.01) {
-    db.delete(schema.rateLimits).where(sql`${schema.rateLimits.windowStart} < ${now - 86_400_000}`).run();
-    db.delete(schema.auditLog).where(sql`${schema.auditLog.createdAt} < ${now - 180 * 86_400_000}`).run();
+    await db.delete(schema.rateLimits).where(sql`${schema.rateLimits.windowStart} < ${now - 86_400_000}`).run();
+    await db.delete(schema.auditLog).where(sql`${schema.auditLog.createdAt} < ${now - 180 * 86_400_000}`).run();
   }
-  const row = db
+  const row = await db
     .insert(schema.rateLimits)
     .values({ key, count: 1, windowStart: now })
     .onConflictDoUpdate({

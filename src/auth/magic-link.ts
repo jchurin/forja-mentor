@@ -12,8 +12,8 @@ export async function issueMagicLink(email: string, redirectTo: string) {
   const token = randomToken(32);
   const now = Date.now();
   // Limpieza oportunista de tokens vencidos
-  db.delete(schema.magicLinks).where(lt(schema.magicLinks.expiresAt, new Date(now - TTL))).run();
-  db.insert(schema.magicLinks)
+  await db.delete(schema.magicLinks).where(lt(schema.magicLinks.expiresAt, new Date(now - TTL))).run();
+  await db.insert(schema.magicLinks)
     .values({
       tokenHash: sha256(token),
       email: normalizeEmail(email),
@@ -28,10 +28,10 @@ export async function issueMagicLink(email: string, redirectTo: string) {
 }
 
 /** Verifica sin consumir (para la página de confirmación, resistente a scanners de email). */
-export function peekMagicLink(token: string) {
+export async function peekMagicLink(token: string) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   return (
-    db
+    await db
       .select()
       .from(schema.magicLinks)
       .where(
@@ -46,10 +46,10 @@ export function peekMagicLink(token: string) {
 }
 
 /** Consume el token de forma atómica: solo una petición puede ganarlo. */
-export function consumeMagicLink(token: string) {
+export async function consumeMagicLink(token: string) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   return (
-    db
+    await db
       .update(schema.magicLinks)
       .set({ usedAt: new Date() })
       .where(

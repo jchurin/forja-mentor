@@ -17,14 +17,14 @@ export async function setLessonComplete(formData: FormData) {
   const user = await requireUser(`/aprender/${lesson.trackSlug}/${slug}`);
   const complete = formData.get("complete") === "1";
   if (complete) {
-    const res = db
+    const res = await db
       .insert(schema.lessonProgress)
       .values({ userId: user.id, lessonSlug: slug, completedAt: new Date() })
       .onConflictDoNothing()
       .run();
-    if (res.changes > 0) recordActivity(user.id, "lesson", slug, 10 + lesson.minutes);
+    if (res.rowsAffected > 0) await recordActivity(user.id, "lesson", slug, 10 + lesson.minutes);
   } else {
-    db.delete(schema.lessonProgress)
+    await db.delete(schema.lessonProgress)
       .where(and(eq(schema.lessonProgress.userId, user.id), eq(schema.lessonProgress.lessonSlug, slug)))
       .run();
   }

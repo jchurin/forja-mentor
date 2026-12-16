@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveAppUrl } from "@/lib/app-url.mjs";
 
 const SESSION_COOKIES = ["__Host-forja_session", "forja_session"];
 
@@ -30,7 +31,7 @@ export function proxy(request: NextRequest) {
     "worker-src 'self'",
     "frame-src 'none'",
     "media-src 'self'",
-    ...((process.env.APP_URL ?? "").startsWith("https://") ? ["upgrade-insecure-requests"] : []),
+    ...(resolveAppUrl().startsWith("https://") ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 
   const requestHeaders = new Headers(request.headers);

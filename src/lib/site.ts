@@ -1,9 +1,10 @@
+import { resolveAppUrl } from "./app-url.mjs";
 export const site = {
   name: "Forja",
   tagline: "Tu mentor de ingeniería de software",
   description:
     "Aprende programación, diseño de sistemas y las tecnologías más demandadas con un roadmap personalizado, planes de carrera, autoevaluaciones validadas y métricas de progreso. Gratis y en español.",
-  url: process.env.APP_URL || "http://localhost:3000",
+  url: resolveAppUrl(),
   locale: "es_ES",
   keywords: [
     "aprender programación",

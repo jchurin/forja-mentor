@@ -15,7 +15,7 @@ const verdictLabel = { alineada: "Alineada", sobreestimada: "Sobreestimada", sub
 export default async function EvaluacionesPage({ searchParams }: { searchParams: Promise<{ skill?: string; expired?: string }> }) {
   const user = await requireUser("/app/evaluaciones");
   const sp = await searchParams;
-  const statuses = skillStatuses(user.id);
+  const statuses = await skillStatuses(user.id);
   const evaluated = statuses.filter((s) => s.verdict);
   return (
     <div>

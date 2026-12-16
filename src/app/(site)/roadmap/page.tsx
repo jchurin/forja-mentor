@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function RoadmapPage() {
   const user = await getCurrentUser();
-  const statuses = user ? skillStatuses(user.id) : null;
+  const statuses = user ? await skillStatuses(user.id) : null;
   const status = statuses ? roadmapStatus(statuses) : null;
   const levelOf = new Map(statuses?.map((s) => [s.skillId, s.level]) ?? []);
 

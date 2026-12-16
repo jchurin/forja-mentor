@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Confirmar inicio de sesión", robots
  */
 export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;
-  const link = peekMagicLink(token);
+  const link = await peekMagicLink(token);
   if (!link) {
     return (
       <div className="rounded-3xl border border-line bg-surface p-6 sm:p-8">

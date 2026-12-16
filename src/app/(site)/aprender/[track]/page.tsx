@@ -33,11 +33,11 @@ export default async function TrackPage({ params }: Params) {
   const track = trackBySlug.get((await params).track);
   if (!track) notFound();
   const user = await getCurrentUser();
-  const done = user ? completedLessonSlugs(user.id) : new Set<string>();
+  const done = user ? await completedLessonSlugs(user.id) : new Set<string>();
   const doneCount = track.lessons.filter((l) => done.has(l.slug)).length;
   const nextLesson = track.lessons.find((l) => !done.has(l.slug)) ?? track.lessons[0];
   const exercises = track.skillIds.flatMap((id) => exercisesForSkill(id));
-  const solved = user ? solvedExerciseIds(user.id) : new Set<string>();
+  const solved = user ? await solvedExerciseIds(user.id) : new Set<string>();
   const modules = [...new Set(track.lessons.map((l) => l.module ?? "Lecciones"))];
   const url = `${site.url}/aprender/${track.slug}`;
 

@@ -6,8 +6,8 @@ import { exercisesForSkill } from "@/content/exercises-bank";
 
 const exerciseCountBySkill = new Map(skills.map((s) => [s.id, exercisesForSkill(s.id).length]));
 
-export function completedLessonSlugs(userId: string): Set<string> {
-  const rows = db
+export async function completedLessonSlugs(userId: string): Promise<Set<string>> {
+  const rows = await db
     .select({ slug: schema.lessonProgress.lessonSlug })
     .from(schema.lessonProgress)
     .where(eq(schema.lessonProgress.userId, userId))
@@ -15,13 +15,13 @@ export function completedLessonSlugs(userId: string): Set<string> {
   return new Set(rows.map((r) => r.slug));
 }
 
-export function solvedExerciseIds(userId: string): Set<string> {
-  const rows = db.select({ id: schema.exerciseSolved.exerciseId }).from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, userId)).all();
+export async function solvedExerciseIds(userId: string): Promise<Set<string>> {
+  const rows = await db.select({ id: schema.exerciseSolved.exerciseId }).from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, userId)).all();
   return new Set(rows.map((r) => r.id));
 }
 
-export function finishedAssessments(userId: string) {
-  return db
+export async function finishedAssessments(userId: string) {
+  return await db
     .select()
     .from(schema.assessments)
     .where(and(eq(schema.assessments.userId, userId), isNotNull(schema.assessments.finishedAt)))
@@ -50,12 +50,12 @@ export interface SkillStatus {
  * - Ejercicios resueltos (validados por la plataforma con tests ocultos): hasta nivel 3.
  * - Evaluación validada: hasta nivel 5.
  */
-export function skillStatuses(userId: string): SkillStatus[] {
-  const done = completedLessonSlugs(userId);
-  const solvedRows = db.select({ skillId: schema.exerciseSolved.skillId }).from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, userId)).all();
+export async function skillStatuses(userId: string): Promise<SkillStatus[]> {
+  const done = await completedLessonSlugs(userId);
+  const solvedRows = await db.select({ skillId: schema.exerciseSolved.skillId }).from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, userId)).all();
   const solvedBySkill = new Map<string, number>();
   for (const r of solvedRows) solvedBySkill.set(r.skillId, (solvedBySkill.get(r.skillId) ?? 0) + 1);
-  const assessed = finishedAssessments(userId);
+  const assessed = await finishedAssessments(userId);
   const latest = new Map<string, (typeof assessed)[number]>();
   for (const a of assessed) if (!latest.has(a.skillId)) latest.set(a.skillId, a);
   return skills.map((s) => {
@@ -99,8 +99,8 @@ export function roadmapStatus(statuses: SkillStatus[]) {
   return { stages, currentIndex: current, next: stages[current + 1] ?? null };
 }
 
-export function trackProgress(userId: string) {
-  const done = completedLessonSlugs(userId);
+export async function trackProgress(userId: string) {
+  const done = await completedLessonSlugs(userId);
   return tracks.map((t) => ({
     slug: t.slug,
     title: t.title,
@@ -110,15 +110,15 @@ export function trackProgress(userId: string) {
   }));
 }
 
-export function recordActivity(userId: string, type: "lesson" | "assessment" | "plan" | "milestone" | "exercise", ref: string, xp: number) {
-  db.insert(schema.activity).values({ userId, type, ref, xp, createdAt: new Date() }).run();
+export async function recordActivity(userId: string, type: "lesson" | "assessment" | "plan" | "milestone" | "exercise", ref: string, xp: number) {
+  await db.insert(schema.activity).values({ userId, type, ref, xp, createdAt: new Date() }).run();
 }
 
 /** XP por semana, últimas N semanas (para gráfico de línea). */
-export function weeklyActivity(userId: string, weeks = 12) {
+export async function weeklyActivity(userId: string, weeks = 12) {
   const now = new Date();
   const start = startOfWeek(new Date(now.getTime() - (weeks - 1) * 7 * 86400000));
-  const rows = db
+  const rows = await db
     .select()
     .from(schema.activity)
     .where(and(eq(schema.activity.userId, userId), gte(schema.activity.createdAt, start)))
@@ -138,8 +138,8 @@ export function weeklyActivity(userId: string, weeks = 12) {
   return buckets;
 }
 
-export function totals(userId: string) {
-  const rows = db.select().from(schema.activity).where(eq(schema.activity.userId, userId)).all();
+export async function totals(userId: string) {
+  const rows = await db.select().from(schema.activity).where(eq(schema.activity.userId, userId)).all();
   const xp = rows.reduce((s, r) => s + r.xp, 0);
   const days = new Set(rows.map((r) => r.createdAt.toISOString().slice(0, 10)));
   // racha: días consecutivos con actividad terminando hoy o ayer

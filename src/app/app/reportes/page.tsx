@@ -9,11 +9,11 @@ export const metadata: Metadata = { title: "Reportes" };
 
 export default async function ReportesPage() {
   const user = await requireUser("/app/reportes");
-  const statuses = skillStatuses(user.id);
-  const weekly = weeklyActivity(user.id, 12);
-  const t = totals(user.id);
-  const history = finishedAssessments(user.id);
-  const tracks = trackProgress(user.id);
+  const statuses = await skillStatuses(user.id);
+  const weekly = await weeklyActivity(user.id, 12);
+  const t = await totals(user.id);
+  const history = await finishedAssessments(user.id);
+  const tracks = await trackProgress(user.id);
   const rm = roadmapStatus(statuses);
   const fmt = new Intl.DateTimeFormat("es", { day: "numeric", month: "short" });
 
