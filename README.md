@@ -69,7 +69,7 @@ npm run content:validate                      # todo
 ## Stack
 
 Next.js 16 (App Router, Server Components y Server Actions) · React 19 · TypeScript estricto · Tailwind CSS 4 ·
-SQLite (better-sqlite3) + Drizzle ORM · Arctic (OAuth Google con PKCE) · Zod · Playwright + axe-core.
+libSQL/SQLite (archivo local o Turso) + Drizzle ORM · Arctic (OAuth Google con PKCE) · Zod · Playwright + axe-core.
 Los gráficos son SVG renderizados en servidor (0 KB de JavaScript extra). Las fuentes se sirven localmente.
 
 ## Seguridad
@@ -118,15 +118,41 @@ evaluaciones, reportes y exportación, perfil y eliminación de cuenta, accesibi
 
 ## Producción
 
+### Railway (estándar)
+
+Ver [`docs/DEPLOY.md`](docs/DEPLOY.md): contenedor con `Dockerfile`, base SQLite en un volumen en `/data`,
+chequeo de salud en `/api/salud` y backup diario.
+
+### Vercel (alternativa)
+
+Vercel ejecuta la app como funciones serverless: su disco es de solo lectura y se borra en cada
+instancia, así que **la base no puede ser un archivo**. Se usa una base libSQL remota (Turso):
+
+1. En el proyecto de Vercel: **Storage → Create/Connect → Turso** (Marketplace). La integración
+   crea `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, que Forja lee directamente.
+   Alternativa: crea la base en turso.tech y carga `DATABASE_URL` (`libsql://…`) y `DATABASE_AUTH_TOKEN`.
+2. **Settings → Environment Variables** (Production):
+   - `SMTP_URL` y `EMAIL_FROM`: sin SMTP no se pueden enviar los magic links (cualquier proveedor con
+     SMTP sirve, por ejemplo Resend: `smtps://resend:<API_KEY>@smtp.resend.com:465`).
+   - `APP_URL`: opcional; si no está, se usa el dominio de producción del proyecto. Defínela si usas un dominio propio.
+   - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`: opcional. Redirect URI: `${APP_URL}/api/auth/google/callback`.
+   - `AUDIT_SALT`: un valor aleatorio largo.
+3. **Redeploy.** Las tablas se crean solas en el primer arranque (o con `DATABASE_URL=… DATABASE_AUTH_TOKEN=… npm run db:migrate`).
+
+Si falta la base remota, el log de la función lo dice explícitamente
+(`Falta la base de datos remota…`). Los ejercicios de JavaScript, TypeScript, SQL y configuración
+funcionan en Vercel (sandbox WASM); los de lenguajes que necesitan Docker (Python, Java, Go, etc.)
+muestran un aviso: para habilitarlos hace falta un runner en un servidor aparte con Docker y gVisor.
+
+### Servidor propio (VPS, Fly.io)
+
 ```bash
 npm run build && npm start
 ```
 
-Variables necesarias: `APP_URL` (https), `SMTP_URL` y `EMAIL_FROM` (para enviar los magic links),
-`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, `DATABASE_PATH` en un volumen persistente.
-Detrás de un proxy confiable, `TRUST_PROXY=1` para que el rate limit use la IP real.
-SQLite funciona bien en un servidor único (Fly.io, Railway, VPS); para escalar horizontalmente se puede
-migrar el esquema de Drizzle a Postgres.
+Variables: `APP_URL` (https), `SMTP_URL`, `EMAIL_FROM`, `DATABASE_URL` (`file:/ruta/en/volumen/forja.db`
+o Turso), opcionalmente Google OAuth. Detrás de un proxy confiable, `TRUST_PROXY=1` para que el
+rate limit use la IP real. Aquí sí funciona el runner Docker para todos los lenguajes.
 
 ## Estructura
 

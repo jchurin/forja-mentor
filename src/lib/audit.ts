@@ -23,7 +23,7 @@ export type AuditEvent =
 export async function audit(event: AuditEvent, userId: string | null, meta?: Record<string, unknown>) {
   try {
     const ip = await clientIp().catch(() => "unknown");
-    db.insert(schema.auditLog)
+    await db.insert(schema.auditLog)
       .values({ event, userId, ipHash: sha256(`${process.env.AUDIT_SALT ?? "forja"}:${ip}`).slice(0, 32), meta: meta ?? null, createdAt: new Date() })
       .run();
   } catch (e) {

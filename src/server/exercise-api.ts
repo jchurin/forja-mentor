@@ -34,7 +34,7 @@ export async function handleExercise(req: Request, id: string, mode: RunMode) {
   if (!exercise) return json({ error: "Ejercicio inexistente." }, 404);
 
   const lim = LIMITS[mode];
-  if (!rateLimit(`run:${mode}:m:${user.id}`, lim.perMinute, 60_000) || !rateLimit(`run:${mode}:h:${user.id}`, lim.perHour, 3_600_000)) {
+  if (!await rateLimit(`run:${mode}:m:${user.id}`, lim.perMinute, 60_000) || !await rateLimit(`run:${mode}:h:${user.id}`, lim.perHour, 3_600_000)) {
     await audit("runner.rate_limited", user.id, { mode, exercise: id });
     return json({ error: "Demasiadas ejecuciones seguidas. Espera un minuto." }, 429);
   }
@@ -48,18 +48,18 @@ export async function handleExercise(req: Request, id: string, mode: RunMode) {
     if (mode === "run" || result.unavailable) return json(result);
 
     const accepted = result.total > 0 && result.passed === result.total;
-    db.insert(schema.exerciseSubmissions)
+    await db.insert(schema.exerciseSubmissions)
       .values({ id: newId(), userId: user.id, exerciseId: id, skillId: exercise.skillId, passed: result.passed, total: result.total, accepted, code: parsed.data.code, createdAt: new Date() })
       .run();
     let firstSolve = false;
     if (accepted) {
-      const ins = db
+      const ins = await db
         .insert(schema.exerciseSolved)
         .values({ userId: user.id, exerciseId: id, skillId: exercise.skillId, solvedAt: new Date() })
         .onConflictDoNothing()
         .run();
-      firstSolve = ins.changes > 0;
-      if (firstSolve) recordActivity(user.id, "exercise", id, 20 + exercise.difficulty * 15);
+      firstSolve = ins.rowsAffected > 0;
+      if (firstSolve) await recordActivity(user.id, "exercise", id, 20 + exercise.difficulty * 15);
     }
     await audit("exercise.submitted", user.id, { exercise: id, accepted });
     return json({ ...result, accepted, firstSolve, xp: firstSolve ? 20 + exercise.difficulty * 15 : 0 });

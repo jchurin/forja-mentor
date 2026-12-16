@@ -43,7 +43,7 @@ export default async function ExercisePage({ params }: Params) {
   const pub = publicExercise(ex);
   const user = await getCurrentUser();
   const solved = user
-    ? Boolean(db.select().from(schema.exerciseSolved).where(and(eq(schema.exerciseSolved.userId, user.id), eq(schema.exerciseSolved.exerciseId, id))).get())
+    ? Boolean(await db.select().from(schema.exerciseSolved).where(and(eq(schema.exerciseSolved.userId, user.id), eq(schema.exerciseSolved.exerciseId, id))).get())
     : false;
   const siblings = exercisesForSkill(ex.skillId);
   const idx = siblings.findIndex((s) => s.id === id);

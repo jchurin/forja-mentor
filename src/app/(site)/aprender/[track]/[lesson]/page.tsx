@@ -36,7 +36,7 @@ export default async function LessonPage({ params }: Params) {
   const track = trackBySlug.get(trackSlug);
   if (!lesson || !track || lesson.trackSlug !== trackSlug) notFound();
   const user = await getCurrentUser();
-  const isDone = user ? completedLessonSlugs(user.id).has(slug) : false;
+  const isDone = user ? (await completedLessonSlugs(user.id)).has(slug) : false;
   const prev = track.lessons[lesson.index - 1];
   const next = track.lessons[lesson.index + 1];
   const url = `${site.url}/aprender/${trackSlug}/${slug}`;

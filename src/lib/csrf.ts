@@ -1,5 +1,6 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { vercelOrigins } from "@/lib/app-url.mjs";
 
 /**
  * Defensa CSRF para endpoints JSON (las Server Actions ya validan Origin por su cuenta):
@@ -16,7 +17,7 @@ export function checkSameOrigin(req: Request): string | null {
   if (!ctype.toLowerCase().startsWith("application/json")) return "content-type";
   if (site && site !== "same-origin") return "sec-fetch-site";
   if (!origin) return "origin-missing";
-  const allowed = new Set([new URL(env.APP_URL).origin]);
+  const allowed = new Set([new URL(env.APP_URL).origin, ...vercelOrigins()]);
   if (env.NODE_ENV !== "production") {
     const host = req.headers.get("host");
     if (host) allowed.add(`http://${host}`);

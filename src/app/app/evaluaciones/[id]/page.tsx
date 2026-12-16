@@ -17,7 +17,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
   const user = await requireUser(`/app/evaluaciones/${id}`);
   if (!/^[A-Za-z0-9_-]{8,32}$/.test(id)) notFound();
   // Filtrar por userId: un usuario nunca puede ver intentos ajenos (IDOR).
-  const a = db
+  const a = await db
     .select()
     .from(schema.assessments)
     .where(and(eq(schema.assessments.id, id), eq(schema.assessments.userId, user.id)))

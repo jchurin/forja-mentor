@@ -9,13 +9,13 @@ import { rateLimit } from "@/lib/rate-limit";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
-  if (!rateLimit(`export:${user.id}`, 10, 3_600_000)) return NextResponse.json({ error: "Demasiadas descargas" }, { status: 429 });
+  if (!await rateLimit(`export:${user.id}`, 10, 3_600_000)) return NextResponse.json({ error: "Demasiadas descargas" }, { status: 429 });
   await audit("account.exported", user.id);
-  const plans = db.select().from(schema.careerPlans).where(eq(schema.careerPlans.userId, user.id)).all();
+  const plans = await db.select().from(schema.careerPlans).where(eq(schema.careerPlans.userId, user.id)).all();
   const data = {
     user: { email: user.email, name: user.name, createdAt: user.createdAt },
-    lessons: db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, user.id)).all(),
-    assessments: db
+    lessons: await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, user.id)).all(),
+    assessments: await db
       .select({
         skillId: schema.assessments.skillId,
         selfLevel: schema.assessments.selfLevel,
@@ -27,13 +27,15 @@ export async function GET() {
       .from(schema.assessments)
       .where(eq(schema.assessments.userId, user.id))
       .all(),
-    plans: plans.map((p) => ({
-      ...p,
-      items: db.select().from(schema.planItems).where(eq(schema.planItems.planId, p.id)).all(),
-    })),
-    activity: db.select().from(schema.activity).where(eq(schema.activity.userId, user.id)).all(),
-    exercisesSolved: db.select().from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, user.id)).all(),
-    submissions: db
+    plans: await Promise.all(
+      plans.map(async (p) => ({
+        ...p,
+        items: await db.select().from(schema.planItems).where(eq(schema.planItems.planId, p.id)).all(),
+      })),
+    ),
+    activity: await db.select().from(schema.activity).where(eq(schema.activity.userId, user.id)).all(),
+    exercisesSolved: await db.select().from(schema.exerciseSolved).where(eq(schema.exerciseSolved.userId, user.id)).all(),
+    submissions: await db
       .select({ exerciseId: schema.exerciseSubmissions.exerciseId, passed: schema.exerciseSubmissions.passed, total: schema.exerciseSubmissions.total, accepted: schema.exerciseSubmissions.accepted, code: schema.exerciseSubmissions.code, createdAt: schema.exerciseSubmissions.createdAt })
       .from(schema.exerciseSubmissions)
       .where(eq(schema.exerciseSubmissions.userId, user.id))

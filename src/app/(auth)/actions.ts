@@ -27,8 +27,8 @@ export async function requestMagicLink(_prev: MagicLinkState, formData: FormData
   }
   const email = normalizeEmail(parsed.data.email);
   const ip = await clientIp();
-  const okIp = rateLimit(`ml:ip:${ip}`, IP_LIMIT, 15 * 60 * 1000);
-  const okEmail = rateLimit(`ml:email:${email}`, 5, 15 * 60 * 1000);
+  const okIp = await rateLimit(`ml:ip:${ip}`, IP_LIMIT, 15 * 60 * 1000);
+  const okEmail = await rateLimit(`ml:email:${email}`, 5, 15 * 60 * 1000);
   if (!okIp || !okEmail) {
     await audit("auth.magic_link.rate_limited", null, { emailHash: (await import("@/lib/crypto")).sha256(email).slice(0, 16) });
     return { status: "error", message: "Demasiados intentos. Espera unos minutos e intenta de nuevo." };
@@ -47,10 +47,10 @@ export async function requestMagicLink(_prev: MagicLinkState, formData: FormData
 export async function confirmMagicLink(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const ip = await clientIp();
-  if (!rateLimit(`ml:verify:${ip}`, IP_LIMIT, 15 * 60 * 1000)) redirect("/login?error=rate");
-  const link = consumeMagicLink(token);
+  if (!await rateLimit(`ml:verify:${ip}`, IP_LIMIT, 15 * 60 * 1000)) redirect("/login?error=rate");
+  const link = await consumeMagicLink(token);
   if (!link) redirect("/login?error=expired");
-  const user = findOrCreateUserByEmail(link.email);
+  const user = await findOrCreateUserByEmail(link.email);
   await createSession(user.id);
   await audit("auth.login", user.id, { method: "magic_link" });
   redirect(safeRedirect(link.redirectTo));

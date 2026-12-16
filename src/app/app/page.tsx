@@ -13,14 +13,14 @@ export const metadata: Metadata = { title: "Mi panel" };
 
 export default async function Dashboard() {
   const user = await requireUser("/app");
-  const statuses = skillStatuses(user.id);
-  const plan = activePlan(user.id);
-  const done = completedLessonSlugs(user.id);
-  const solved = solvedExerciseIds(user.id);
+  const statuses = await skillStatuses(user.id);
+  const plan = await activePlan(user.id);
+  const done = await completedLessonSlugs(user.id);
+  const solved = await solvedExerciseIds(user.id);
   const recs = mentorRecommendations(statuses, plan, done, solved);
-  const t = totals(user.id);
+  const t = await totals(user.id);
   const rm = roadmapStatus(statuses);
-  const tracks = trackProgress(user.id).filter((p) => p.done > 0 && p.done < p.total).slice(0, 3);
+  const tracks = (await trackProgress(user.id)).filter((p) => p.done > 0 && p.done < p.total).slice(0, 3);
   const firstName = user.name?.split(" ")[0];
 
   const radarSkills = plan

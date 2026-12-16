@@ -25,13 +25,13 @@ export async function startAssessment(_prev: StartState, formData: FormData): Pr
   const user = await requireUser("/app/evaluaciones");
   const parsed = startSchema.safeParse({ skillId: formData.get("skillId"), selfLevel: formData.get("selfLevel") });
   if (!parsed.success) return { error: "Elige una habilidad y tu nivel percibido del 1 al 5." };
-  if (!rateLimit(`assess:${user.id}`, 20, 60 * 60 * 1000)) {
+  if (!await rateLimit(`assess:${user.id}`, 20, 60 * 60 * 1000)) {
     return { error: "Hiciste muchas evaluaciones en la última hora. Descansa y vuelve más tarde." };
   }
   const { skillId, selfLevel } = parsed.data;
 
   // Reutiliza un intento en curso reciente para no permitir "rerolls" de preguntas.
-  const open = db
+  const open = await db
     .select()
     .from(schema.assessments)
     .where(
@@ -44,7 +44,7 @@ export async function startAssessment(_prev: StartState, formData: FormData): Pr
     )
     .get();
   if (open) {
-    db.update(schema.assessments).set({ selfLevel }).where(eq(schema.assessments.id, open.id)).run();
+    await db.update(schema.assessments).set({ selfLevel }).where(eq(schema.assessments.id, open.id)).run();
     redirect(`/app/evaluaciones/${open.id}`);
   }
 
@@ -58,7 +58,7 @@ export async function startAssessment(_prev: StartState, formData: FormData): Pr
   for (const q of shuffle(pool)) if (chosen.length < size && !chosen.includes(q.id)) chosen.push(q.id);
   const picked = shuffle(chosen);
   const id = newId();
-  db.insert(schema.assessments)
+  await db.insert(schema.assessments)
     .values({ id, userId: user.id, skillId, selfLevel, questionIds: picked, verdict: "en-curso", createdAt: new Date() })
     .run();
   redirect(`/app/evaluaciones/${id}`);
@@ -69,7 +69,7 @@ const idSchema = z.string().regex(/^[A-Za-z0-9_-]{8,32}$/);
 export async function submitAssessment(formData: FormData) {
   const user = await requireUser("/app/evaluaciones");
   const id = idSchema.parse(formData.get("assessmentId"));
-  const a = db
+  const a = await db
     .select()
     .from(schema.assessments)
     .where(and(eq(schema.assessments.id, id), eq(schema.assessments.userId, user.id)))
@@ -97,12 +97,12 @@ export async function submitAssessment(formData: FormData) {
   const verdict = diff >= 2 || (diff === 1 && a.selfLevel >= 3) ? "sobreestimada" : diff <= -1 ? "subestimada" : "alineada";
 
   // Actualización condicional: evita doble envío concurrente.
-  const res = db
+  const res = await db
     .update(schema.assessments)
     .set({ answers, score, validatedLevel, verdict, finishedAt: new Date() })
     .where(and(eq(schema.assessments.id, id), isNull(schema.assessments.finishedAt)))
     .run();
-  if (res.changes > 0) recordActivity(user.id, "assessment", a.skillId, 15 + Math.round(score / 5));
+  if (res.rowsAffected > 0) await recordActivity(user.id, "assessment", a.skillId, 15 + Math.round(score / 5));
   revalidatePath("/app", "layout");
   redirect(`/app/evaluaciones/${id}`);
 }

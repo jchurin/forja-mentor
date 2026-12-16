@@ -13,8 +13,8 @@ export const metadata: Metadata = { title: "Plan de carrera" };
 export default async function PlanPage({ searchParams }: { searchParams: Promise<{ role?: string; nuevo?: string }> }) {
   const user = await requireUser("/app/plan");
   const sp = await searchParams;
-  const plans = userPlans(user.id);
-  const levels = new Map(skillStatuses(user.id).map((s) => [s.skillId, s.level]));
+  const plans = await userPlans(user.id);
+  const levels = new Map((await skillStatuses(user.id)).map((s) => [s.skillId, s.level]));
   const showForm = plans.length === 0 || sp.nuevo === "1" || Boolean(sp.role);
   const roles = careerRoles.map((r) => ({ id: r.id, title: r.title, area: r.area, description: r.description, skillCount: r.skills.length }));
 

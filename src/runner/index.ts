@@ -59,7 +59,8 @@ export function availability(e: Exercise): Promise<string | null> {
   if (e.kind !== "io" || e.language === "javascript" || e.language === "typescript") return Promise.resolve(null);
   const spec = dockerLanguages[e.language];
   if (!spec) return Promise.resolve(`Lenguaje no soportado: ${e.language}`);
-  if (process.env.RUNNER_DOCKER === "0") return Promise.resolve("La ejecución de este lenguaje está deshabilitada en este entorno.");
+  if (process.env.RUNNER_DOCKER === "0" || ((process.env.VERCEL || process.env.RAILWAY_ENVIRONMENT_NAME) && process.env.RUNNER_DOCKER !== "1"))
+    return Promise.resolve(`Los ejercicios de ${spec.label} todavía no se pueden ejecutar en la versión online. Puedes resolverlos con Forja en tu computadora.`);
   return dockerImageAvailable(spec.image).then((ok) =>
     ok ? null : `El entorno de ${spec.label} no está instalado. Inicia Docker y ejecuta "npm run runner:build".`,
   );

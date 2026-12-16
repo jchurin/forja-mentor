@@ -7,12 +7,12 @@ export function normalizeEmail(email: string) {
   return email.trim().toLowerCase();
 }
 
-export function findOrCreateUserByEmail(email: string, profile?: { name?: string | null; image?: string | null }) {
+export async function findOrCreateUserByEmail(email: string, profile?: { name?: string | null; image?: string | null }) {
   const normalized = normalizeEmail(email);
-  const existing = db.select().from(schema.users).where(eq(schema.users.email, normalized)).get();
+  const existing = await db.select().from(schema.users).where(eq(schema.users.email, normalized)).get();
   if (existing) {
     if (profile && (!existing.name || !existing.image)) {
-      db.update(schema.users)
+      await db.update(schema.users)
         .set({ name: existing.name ?? profile.name ?? null, image: existing.image ?? profile.image ?? null })
         .where(eq(schema.users.id, existing.id))
         .run();
@@ -28,6 +28,6 @@ export function findOrCreateUserByEmail(email: string, profile?: { name?: string
     weeklyHours: null,
     createdAt: new Date(),
   };
-  db.insert(schema.users).values(user).run();
+  await db.insert(schema.users).values(user).run();
   return user;
 }

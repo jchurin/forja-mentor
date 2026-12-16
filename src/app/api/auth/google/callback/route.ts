@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     if (!claims.success) return fail("oauth-email");
     const { sub, email, name, picture } = claims.data;
 
-    const linked = db
+    const linked = await db
       .select()
       .from(schema.oauthAccounts)
       .where(and(eq(schema.oauthAccounts.provider, "google"), eq(schema.oauthAccounts.providerUserId, sub)))
@@ -48,11 +48,11 @@ export async function GET(req: NextRequest) {
     let userId = linked?.userId;
     if (!userId) {
       // Google verifica el email (email_verified=true), por eso es seguro vincular por email.
-      const user = findOrCreateUserByEmail(email, { name, image: picture });
-      db.insert(schema.oauthAccounts).values({ provider: "google", providerUserId: sub, userId: user.id }).run();
+      const user = await findOrCreateUserByEmail(email, { name, image: picture });
+      await db.insert(schema.oauthAccounts).values({ provider: "google", providerUserId: sub, userId: user.id }).run();
       userId = user.id;
     }
-    const session = issueSession(userId);
+    const session = await issueSession(userId);
     await audit("auth.login.google", userId);
     const res = NextResponse.redirect(new URL(safeRedirect(req.cookies.get("g_next")?.value), req.url));
     clearCookies(res);

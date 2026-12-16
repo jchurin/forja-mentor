@@ -7,9 +7,9 @@ import { devMailboxEnabled } from "@/lib/env";
 export const metadata: Metadata = { title: "Bandeja de desarrollo", robots: { index: false, follow: false } };
 
 /** Solo existe fuera de producción: muestra los magic links cuando no hay SMTP. */
-export default function DevMailbox() {
+export default async function DevMailbox() {
   if (!devMailboxEnabled) notFound();
-  const mails = db.select().from(schema.devMail).orderBy(desc(schema.devMail.id)).limit(20).all();
+  const mails = await db.select().from(schema.devMail).orderBy(desc(schema.devMail.id)).limit(20).all();
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Bandeja de desarrollo</h1>

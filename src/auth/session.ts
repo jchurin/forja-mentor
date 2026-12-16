@@ -13,11 +13,11 @@ const RENEW_THRESHOLD = 15 * 24 * 60 * 60 * 1000; // renovar si quedan < 15 día
 
 export type SessionUser = typeof schema.users.$inferSelect;
 
-export function issueSession(userId: string) {
+export async function issueSession(userId: string) {
   const token = randomToken(32);
   const now = Date.now();
   const expiresAt = new Date(now + SESSION_TTL);
-  db.insert(schema.sessions)
+  await db.insert(schema.sessions)
     .values({ id: sha256(token), userId, expiresAt, createdAt: new Date(now) })
     .run();
   return { token, expiresAt };
@@ -28,7 +28,7 @@ export function sessionCookieOptions(expires: Date) {
 }
 
 export async function createSession(userId: string) {
-  const { token, expiresAt } = issueSession(userId);
+  const { token, expiresAt } = await issueSession(userId);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
 }
@@ -39,7 +39,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token || token.length > 128) return null;
   const id = sha256(token);
-  const row = db
+  const row = await db
     .select({ session: schema.sessions, user: schema.users })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.sessions.userId, schema.users.id))
@@ -48,12 +48,12 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   if (!row) return null;
   const now = Date.now();
   if (row.session.expiresAt.getTime() <= now) {
-    db.delete(schema.sessions).where(eq(schema.sessions.id, id)).run();
+    await db.delete(schema.sessions).where(eq(schema.sessions.id, id)).run();
     return null;
   }
   if (row.session.expiresAt.getTime() - now < RENEW_THRESHOLD) {
     // Extensión deslizante en DB; el cookie se re-emite al próximo login.
-    db.update(schema.sessions)
+    await db.update(schema.sessions)
       .set({ expiresAt: new Date(now + SESSION_TTL) })
       .where(eq(schema.sessions.id, id))
       .run();
@@ -70,6 +70,6 @@ export async function requireUser(next = "/app"): Promise<SessionUser> {
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  if (token) db.delete(schema.sessions).where(eq(schema.sessions.id, sha256(token))).run();
+  if (token) await db.delete(schema.sessions).where(eq(schema.sessions.id, sha256(token))).run();
   jar.delete(SESSION_COOKIE);
 }

@@ -1,10 +1,28 @@
 import type { NextConfig } from "next";
+import { resolveAppUrl } from "./src/lib/app-url.mjs";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: { serverActions: { bodySizeLimit: "256kb" } },
-  serverExternalPackages: ["better-sqlite3", "quickjs-emscripten", "sql.js", "sucrase", "yaml", "node-html-parser"],
+  serverExternalPackages: ["@libsql/client", "libsql", "quickjs-emscripten", "sql.js", "sucrase", "yaml", "node-html-parser"],
+  // El sandbox de JS/TS/SQL corre en un proceso Node aparte que carga estos archivos por ruta:
+  // hay que incluirlos explícitamente en el bundle de las funciones serverless.
+  outputFileTracingIncludes: {
+    "/api/exercises/**": [
+      "./runner/*.mjs",
+      "./node_modules/quickjs-emscripten/**/*",
+      "./node_modules/quickjs-emscripten-core/**/*",
+      "./node_modules/@jitl/quickjs-ffi-types/**/*",
+      "./node_modules/@jitl/quickjs-wasmfile-release-sync/**/*",
+      "./node_modules/@jitl/quickjs-wasmfile-release-asyncify/**/*",
+      "./node_modules/@jitl/quickjs-wasmfile-debug-sync/**/*",
+      "./node_modules/@jitl/quickjs-wasmfile-debug-asyncify/**/*",
+      "./node_modules/sql.js/dist/sql-wasm.js",
+      "./node_modules/sql.js/dist/sql-wasm.wasm",
+      "./node_modules/sql.js/package.json",
+    ],
+  },
   // Los headers de seguridad dinámicos (CSP con nonce) se aplican en src/proxy.ts
   async headers() {
     return [
@@ -20,7 +38,7 @@ const nextConfig: NextConfig = {
           { key: "X-DNS-Prefetch-Control", value: "on" },
           { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           { key: "Origin-Agent-Cluster", value: "?1" },
-          ...((process.env.APP_URL ?? "").startsWith("https://")
+          ...(resolveAppUrl().startsWith("https://")
             ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
             : []),
         ],

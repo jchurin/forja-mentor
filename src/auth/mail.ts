@@ -18,7 +18,7 @@ export async function sendMagicLinkEmail(to: string, url: string) {
   }
 
   // Desarrollo: bandeja local visible en /dev/mailbox y en consola.
-  db.insert(schema.devMail).values({ to, subject, url, createdAt: new Date() }).run();
+  await db.insert(schema.devMail).values({ to, subject, url, createdAt: new Date() }).run();
   console.info(`\n[forja] Magic link para ${to}:\n${url}\n`);
 }
 

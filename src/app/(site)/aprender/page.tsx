@@ -17,7 +17,7 @@ const groupOrder = ["Fundamentos y prácticas", "Lenguajes", "Frontend", "Backen
 
 export default async function AprenderPage() {
   const user = await getCurrentUser();
-  const progress = user ? new Map(trackProgress(user.id).map((p) => [p.slug, p])) : null;
+  const progress = user ? new Map((await trackProgress(user.id)).map((p) => [p.slug, p])) : null;
   const items: CatalogItem[] = tracks.map((t) => {
     const skill = skillById.get(t.skillIds[0] ?? "");
     const group = t.kind === "tecnologia" && skill ? categoryLabels[skill.category] : "Fundamentos y prácticas";
