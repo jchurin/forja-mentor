@@ -61,7 +61,12 @@ async function prepare(client: Client) {
   const applied = new Set(res.rows.map((r) => String(r.name)));
   for (const m of migrations) {
     if (applied.has(m.name)) continue;
-    await client.executeMultiple(m.sql);
+    try {
+      await client.executeMultiple(m.sql);
+    } catch (e) {
+      // ALTER TABLE ADD COLUMN no admite IF NOT EXISTS: si otra instancia ya la aplicó, seguir.
+      if (!/duplicate column name/i.test(String(e))) throw e;
+    }
     await client.execute({ sql: "INSERT OR IGNORE INTO _migrations (name, applied_at) VALUES (?, ?)", args: [m.name, Date.now()] });
   }
   scheduleBackups((sql) => client.execute(sql));

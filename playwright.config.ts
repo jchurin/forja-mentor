@@ -33,9 +33,7 @@ export default defineConfig({
     env: {
       APP_URL: baseURL,
       DATABASE_PATH: "./data/e2e.db",
-      ALLOW_DEV_MAILBOX: "1",
       AUTH_IP_LIMIT: "100000",
-      SMTP_URL: "",
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       NEXT_TELEMETRY_DISABLED: "1",

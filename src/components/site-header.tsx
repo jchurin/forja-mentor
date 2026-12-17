@@ -43,7 +43,7 @@ export async function SiteHeader() {
           ) : (
             <>
               <LinkButton href="/login" variant="ghost" size="sm" className="max-sm:hidden">Entrar</LinkButton>
-              <LinkButton href="/login" size="sm">Empezar gratis</LinkButton>
+              <LinkButton href="/registro" size="sm">Empezar gratis</LinkButton>
             </>
           )}
           <MobileMenu links={publicLinks} />

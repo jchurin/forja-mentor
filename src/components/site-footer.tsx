@@ -19,7 +19,7 @@ export function SiteFooter() {
               <li><Link className="hover:text-ink" href="/aprender">Lecciones</Link></li>
               <li><Link className="hover:text-ink" href="/roadmap">Roadmap del ingeniero</Link></li>
               <li><Link className="hover:text-ink" href="/mentor">Mentor</Link></li>
-              <li><Link className="hover:text-ink" href="/login">Crear cuenta</Link></li>
+              <li><Link className="hover:text-ink" href="/registro">Crear cuenta</Link></li>
             </ul>
           </div>
           <div>

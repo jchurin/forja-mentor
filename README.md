@@ -29,10 +29,10 @@ O en un solo paso: `./start.sh`.
 
   Si una imagen no está, el ejercicio lo indica en pantalla en lugar de fallar.
 
-### Entrar sin configurar email
+### Cuentas
 
-En local no hace falta SMTP: al pedir un enlace mágico, el enlace aparece en la consola del servidor y en
-**http://localhost:3000/dev/mailbox** (bandeja de desarrollo, deshabilitada en producción).
+Se entra con email y contraseña: crea tu cuenta en **http://localhost:3000/registro**. No hace falta
+configurar ningún servicio de email. La contraseña se cambia desde Perfil.
 
 ### Habilitar "Continuar con Google"
 
@@ -78,10 +78,10 @@ El modelo de amenazas completo y los controles están en **`SECURITY.md`**. Resu
 
 - **Sesiones** con token aleatorio de 256 bits; en la base solo se guarda su SHA-256. Cookie `httpOnly`, `SameSite=Lax`,
   `Secure` y prefijo `__Host-` bajo HTTPS. Expiración a 30 días con renovación deslizante. "Cerrar sesión en todos lados".
-- **Magic links** de un solo uso, 15 minutos, hash en DB, consumo atómico. El GET solo muestra una confirmación:
-  los escáneres de enlaces de los clientes de correo no pueden gastarlos. Sin enumeración de usuarios.
+- **Contraseñas con scrypt** (N=2^15, r=8, p=3, sal aleatoria, comparación en tiempo constante). Mismo mensaje y
+  mismo tiempo de respuesta exista o no la cuenta (sin enumeración en el login). Cambiarla cierra las demás sesiones.
 - **Google OAuth** con `state` + PKCE, comparación en tiempo constante y exigencia de `email_verified`.
-- **Rate limiting** persistente por IP y por email (magic links), por usuario (evaluaciones).
+- **Rate limiting** persistente por IP y por email (login), por IP (registro), por usuario (evaluaciones, contraseña).
 - **CSP estricta con nonce** por request y `strict-dynamic`, `frame-ancestors 'none'`, `object-src 'none'`;
   además `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP/CORP y HSTS (bajo HTTPS).
 - **Autorización** en cada Server Action y consulta (filtros por `userId`, sin IDOR). Validación de entrada con Zod.
@@ -111,7 +111,7 @@ npm run test:e2e                  # compila, levanta el servidor en :3100 y corr
 npm run test:e2e:ui               # modo interactivo
 ```
 
-Cubre landing, SEO técnico, auth (magic link, un solo uso, next, Google), seguridad (headers, CSP, IDOR,
+Cubre landing, SEO técnico, auth (registro, login, contraseña, next, Google), seguridad (headers, CSP, IDOR,
 open redirect, rate limit, XSS, cookies, enumeración), aprendizaje y progreso, roadmap, mentor, planes,
 evaluaciones, reportes y exportación, perfil y eliminación de cuenta, accesibilidad WCAG 2.2 AA con axe
 (claro y oscuro) y responsive, en **desktop (1440px), tablet (820px) y móvil (Pixel 7)**.
@@ -132,8 +132,6 @@ instancia, así que **la base no puede ser un archivo**. Se usa una base libSQL 
    crea `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, que Forja lee directamente.
    Alternativa: crea la base en turso.tech y carga `DATABASE_URL` (`libsql://…`) y `DATABASE_AUTH_TOKEN`.
 2. **Settings → Environment Variables** (Production):
-   - `SMTP_URL` y `EMAIL_FROM`: sin SMTP no se pueden enviar los magic links (cualquier proveedor con
-     SMTP sirve, por ejemplo Resend: `smtps://resend:<API_KEY>@smtp.resend.com:465`).
    - `APP_URL`: opcional; si no está, se usa el dominio de producción del proyecto. Defínela si usas un dominio propio.
    - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`: opcional. Redirect URI: `${APP_URL}/api/auth/google/callback`.
    - `AUDIT_SALT`: un valor aleatorio largo.
@@ -150,7 +148,7 @@ muestran un aviso: para habilitarlos hace falta un runner en un servidor aparte 
 npm run build && npm start
 ```
 
-Variables: `APP_URL` (https), `SMTP_URL`, `EMAIL_FROM`, `DATABASE_URL` (`file:/ruta/en/volumen/forja.db`
+Variables: `APP_URL` (https), `DATABASE_URL` (`file:/ruta/en/volumen/forja.db`
 o Turso), opcionalmente Google OAuth. Detrás de un proxy confiable, `TRUST_PROXY=1` para que el
 rate limit use la IP real. Aquí sí funciona el runner Docker para todos los lenguajes.
 
@@ -159,11 +157,11 @@ rate limit use la IP real. Aquí sí funciona el runner Docker para todos los le
 ```
 src/
   app/(site)      páginas públicas: landing, aprender, roadmap, mentor
-  app/(auth)      login, verificación de magic link, server actions de auth
+  app/(auth)      login, registro, server actions de auth
   app/app         panel privado: inicio, plan, evaluaciones, reportes, perfil
   app/api         OAuth de Google y exportación de datos
   actions/        server actions (progreso, planes, evaluaciones, perfil)
-  auth/           sesiones, magic links, Google, email
+  auth/           sesiones, contraseñas, Google
   content/        lecciones, roadmap, roles y banco de preguntas (server-only)
   server/         lógica de dominio: progreso, niveles, mentor
   proxy.ts        CSP con nonce y protección optimista de /app

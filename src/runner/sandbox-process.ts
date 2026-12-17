@@ -5,7 +5,7 @@ const ROOT = process.cwd();
 
 /**
  * Ejecuta un script sandbox (runner/*.mjs) en un proceso Node aislado:
- *  - entorno vacío (no hereda secretos como SMTP_URL o rutas de la base de datos),
+ *  - entorno vacío (no hereda secretos como AUDIT_SALT o rutas de la base de datos),
  *  - modelo de permisos de Node: solo lectura de node_modules y runner/, sin escritura,
  *    sin procesos hijos, sin workers, sin addons nativos,
  *  - heap limitado y SIGKILL si supera el tiempo total.

@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { destroySession, requireUser } from "@/auth/session";
+import { createSession, destroySession, requireUser } from "@/auth/session";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
+import { hashPassword, passwordProblem, verifyPassword, PASSWORD_MAX } from "@/auth/password";
 
 const profileSchema = z.object({
   name: z.string().trim().max(60),
@@ -48,3 +49,29 @@ export async function deleteAccount(formData: FormData) {
   await audit("account.deleted", null); // sin userId: la cuenta ya no existe
   redirect("/?cuenta=eliminada");
 }
+
+export type PasswordState = { ok?: boolean; error?: string; field?: "current" | "password" };
+
+export async function changePassword(_prev: PasswordState, formData: FormData): Promise<PasswordState> {
+  const user = await requireUser("/app/perfil");
+  if (!(await rateLimit(`password:${user.id}`, 10, 15 * 60 * 1000))) {
+    await audit("auth.password.rate_limited", user.id);
+    return { error: "Demasiados intentos. Espera unos minutos." };
+  }
+  const current = String(formData.get("current") ?? "");
+  const next = String(formData.get("password") ?? "");
+  if (current.length > PASSWORD_MAX * 4 || next.length > PASSWORD_MAX * 4) return { error: "La contraseña es demasiado larga.", field: "password" };
+  const row = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, user.id)).get();
+  if (row?.passwordHash && !(await verifyPassword(current, row.passwordHash))) {
+    return { error: "La contraseña actual no es correcta.", field: "current" };
+  }
+  const problem = passwordProblem(next, user.email);
+  if (problem) return { error: problem, field: "password" };
+  await db.update(schema.users).set({ passwordHash: await hashPassword(next) }).where(eq(schema.users.id, user.id)).run();
+  // Cambiar la contraseña cierra las demás sesiones (por si alguien más la conocía).
+  await db.delete(schema.sessions).where(eq(schema.sessions.userId, user.id)).run();
+  await createSession(user.id);
+  await audit("auth.password.changed", user.id);
+  return { ok: true };
+}
+

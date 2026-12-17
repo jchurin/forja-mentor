@@ -3,6 +3,8 @@ import { sqliteTable, text, integer, primaryKey, index } from "drizzle-orm/sqlit
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   email: text("email").notNull().unique(),
+  /** scrypt$N$r$p$salt$hash (base64). Nulo para cuentas creadas solo con Google. */
+  passwordHash: text("password_hash"),
   name: text("name"),
   image: text("image"),
   goalRoleId: text("goal_role_id"),
@@ -32,27 +34,10 @@ export const oauthAccounts = sqliteTable(
   (t) => [primaryKey({ columns: [t.provider, t.providerUserId] })],
 );
 
-export const magicLinks = sqliteTable("magic_links", {
-  tokenHash: text("token_hash").primaryKey(),
-  email: text("email").notNull(),
-  redirectTo: text("redirect_to").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  usedAt: integer("used_at", { mode: "timestamp_ms" }),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-});
-
 export const rateLimits = sqliteTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull(),
   windowStart: integer("window_start").notNull(),
-});
-
-export const devMail = sqliteTable("dev_mail", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  to: text("to").notNull(),
-  subject: text("subject").notNull(),
-  url: text("url").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
 export const lessonProgress = sqliteTable(

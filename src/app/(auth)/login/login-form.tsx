@@ -2,85 +2,62 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { requestMagicLink, type MagicLinkState } from "../actions";
+import { login, register, type AuthState } from "../actions";
 import { Button, buttonClass } from "@/components/ui";
+import { EmailField, PasswordField } from "@/components/password-field";
 
-const initial: MagicLinkState = { status: "idle" };
+const initial: AuthState = { status: "idle" };
 
-export function LoginForm({ next, googleEnabled, devMailbox }: { next: string; googleEnabled: boolean; devMailbox: boolean }) {
-  const [state, action, pending] = useActionState(requestMagicLink, initial);
-
-  if (state.status === "sent") {
-    return (
-      <div className="mt-6" role="status">
-        <div className="rounded-2xl bg-accent-soft p-5">
-          <p className="font-semibold">Revisa tu email</p>
-          <p className="mt-1 text-sm text-ink-2">
-            Si <strong className="text-ink">{state.email}</strong> es correcto, te enviamos un enlace para entrar. Vence en 15 minutos.
-          </p>
-        </div>
-        {devMailbox && (
-          <p className="mt-4 text-sm text-ink-2">
-            Entorno de desarrollo: abre la <Link className="font-semibold text-accent hover:underline" href="/dev/mailbox">bandeja local</Link> para ver el enlace.
-          </p>
-        )}
-        <form action={action} className="mt-4">
-          <input type="hidden" name="email" value={state.email} />
-          <input type="hidden" name="next" value={next} />
-          <button type="submit" disabled={pending} className="text-sm font-semibold text-accent hover:underline disabled:opacity-50">
-            {pending ? "Reenviando…" : "Reenviar enlace"}
-          </button>
-        </form>
-      </div>
-    );
-  }
+export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "register"; next: string; googleEnabled: boolean }) {
+  const [state, action, pending] = useActionState(mode === "login" ? login : register, initial);
+  const isLogin = mode === "login";
+  const error = state.status === "error" ? state : null;
+  const generalError = error && !error.field ? error.message : undefined;
+  const nextQuery = next !== "/app" ? `?next=${encodeURIComponent(next)}` : "";
 
   return (
     <div className="mt-6 space-y-5">
-      {googleEnabled ? (
-        <a href={`/api/auth/google?next=${encodeURIComponent(next)}`} className={buttonClass("secondary", "lg", "w-full")}>
-          <GoogleIcon />
-          Continuar con Google
-        </a>
-      ) : (
-        <div>
-          <span aria-disabled="true" className={buttonClass("secondary", "lg", "w-full cursor-not-allowed opacity-60")}>
+      {googleEnabled && (
+        <>
+          <a href={`/api/auth/google?next=${encodeURIComponent(next)}`} className={buttonClass("secondary", "lg", "w-full")}>
             <GoogleIcon />
             Continuar con Google
-          </span>
-          <p className="mt-1.5 text-xs text-ink-2">Configura GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET para habilitarlo.</p>
-        </div>
+          </a>
+          <div className="flex items-center gap-3 text-sm text-ink-2" aria-hidden="true">
+            <span className="h-px flex-1 bg-line" />o con tu email<span className="h-px flex-1 bg-line" />
+          </div>
+        </>
       )}
-      <div className="flex items-center gap-3 text-sm text-ink-2" aria-hidden="true">
-        <span className="h-px flex-1 bg-line" />o con tu email<span className="h-px flex-1 bg-line" />
-      </div>
-      <form action={action} noValidate>
+      <form action={action} noValidate className="space-y-4">
         <input type="hidden" name="next" value={next} />
-        <label htmlFor="email" className="mb-1.5 block font-semibold">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-          placeholder="tu@email.com"
-          aria-invalid={state.status === "error"}
-          aria-describedby={state.status === "error" ? "email-error" : undefined}
-          className="h-12 w-full rounded-lg border border-line bg-bg px-4 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
-        />
-        {state.status === "error" && (
-          <p id="email-error" role="alert" className="mt-2 text-sm text-danger">{state.message}</p>
+        {generalError && (
+          <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm">{generalError}</p>
         )}
-        <Button type="submit" size="lg" className="mt-4 w-full" disabled={pending}>
-          {pending ? "Enviando…" : "Enviarme un enlace mágico"}
+        <EmailField key={`e-${state.email ?? ""}`} defaultValue={state.email} error={error?.field === "email" ? error.message : undefined} />
+        <PasswordField
+          id="password"
+          autoComplete={isLogin ? "current-password" : "new-password"}
+          minLength={isLogin ? undefined : 10}
+          hint={isLogin ? undefined : "Al menos 10 caracteres. Una frase larga es más fácil de recordar y más segura."}
+          error={error?.field === "password" ? error.message : undefined}
+        />
+        <Button type="submit" size="lg" className="w-full" disabled={pending}>
+          {pending ? (isLogin ? "Entrando…" : "Creando tu cuenta…") : isLogin ? "Entrar" : "Crear cuenta"}
         </Button>
       </form>
-      <p className="text-xs text-ink-2">
-        Al continuar aceptas los <Link href="/terminos" className="underline">términos</Link> y la{" "}
-        <Link href="/privacidad" className="underline">política de privacidad</Link>.
+      <p className="text-center text-sm text-ink-2">
+        {isLogin ? (
+          <>¿No tienes cuenta? <Link href={`/registro${nextQuery}`} className="font-semibold text-accent hover:underline">Crea una gratis</Link></>
+        ) : (
+          <>¿Ya tienes cuenta? <Link href={`/login${nextQuery}`} className="font-semibold text-accent hover:underline">Entra</Link></>
+        )}
       </p>
+      {!isLogin && (
+        <p className="text-xs text-ink-2">
+          Al crear tu cuenta aceptas los <Link href="/terminos" className="underline">términos</Link> y la{" "}
+          <Link href="/privacidad" className="underline">política de privacidad</Link>.
+        </p>
+      )}
     </div>
   );
 }

@@ -1,50 +1,37 @@
 import { expect, type Page } from "@playwright/test";
-import Database from "better-sqlite3";
 import { randomBytes } from "node:crypto";
+
+export const PASSWORD = "forja-e2e-clave-segura";
 
 export function uniqueEmail(prefix = "user") {
   return `${prefix}-${randomBytes(5).toString("hex")}@example.com`;
 }
 
-function openDb() {
-  return new Database("data/e2e.db", { readonly: true, fileMustExist: true });
-}
-
-/** Lee el último magic link enviado a un email desde la bandeja de desarrollo. */
-export async function latestMagicLink(email: string): Promise<string> {
-  for (let i = 0; i < 30; i++) {
-    const db = openDb();
-    const row = db.prepare('SELECT url FROM dev_mail WHERE "to" = ? ORDER BY id DESC LIMIT 1').get(email) as { url: string } | undefined;
-    db.close();
-    if (row) return row.url;
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error(`No llegó el magic link para ${email}`);
-}
-
-export function magicLinkCount(email: string): number {
-  const db = openDb();
-  const row = db.prepare('SELECT COUNT(*) c FROM dev_mail WHERE "to" = ?').get(email) as { c: number };
-  db.close();
-  return row.c;
-}
-
-export async function requestLink(page: Page, email: string, next?: string) {
-  await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+export async function fillCredentials(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Enviarme un enlace mágico" }).click();
-  await expect(page.getByText("Revisa tu email")).toBeVisible();
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
 }
 
-/** Flujo completo de login por magic link. Devuelve el email usado. */
-export async function login(page: Page, email = uniqueEmail()) {
-  await requestLink(page, email);
-  const url = await latestMagicLink(email);
-  await page.goto(new URL(url).pathname + new URL(url).search);
-  await page.getByRole("button", { name: "Entrar a Forja" }).click();
-  await page.waitForURL("**/app");
+/** Crea una cuenta nueva desde /registro y deja la sesión iniciada. Devuelve el email. */
+export async function register(page: Page, email = uniqueEmail(), password = PASSWORD, next?: string) {
+  await page.goto(next ? `/registro?next=${encodeURIComponent(next)}` : "/registro");
+  await fillCredentials(page, email, password);
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.waitForURL(next ? `**${next}` : "**/app");
   return email;
 }
+
+/** Entra con una cuenta existente desde /login. */
+export async function signIn(page: Page, email: string, password = PASSWORD, next?: string) {
+  await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+  await fillCredentials(page, email, password);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+}
+
+/** Atajo para los tests que solo necesitan un usuario con sesión iniciada. */
+export const login = (page: Page, email = uniqueEmail()) => register(page, email);
+
+export const alert = (page: Page) => page.locator('[role="alert"]:not(#__next-route-announcer__)');
 
 /** Comprueba que la página no tiene scroll horizontal (layout responsive). */
 export async function expectNoHorizontalOverflow(page: Page) {

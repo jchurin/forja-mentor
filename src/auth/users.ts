@@ -22,6 +22,7 @@ export async function findOrCreateUserByEmail(email: string, profile?: { name?: 
   const user = {
     id: newId(),
     email: normalized,
+    passwordHash: null,
     name: profile?.name ?? null,
     image: profile?.image ?? null,
     goalRoleId: null,
@@ -30,4 +31,29 @@ export async function findOrCreateUserByEmail(email: string, profile?: { name?: 
   };
   await db.insert(schema.users).values(user).run();
   return user;
+}
+
+/** Crea una cuenta con contraseña. Devuelve null si el email ya está registrado. */
+export async function createUserWithPassword(email: string, passwordHash: string) {
+  const normalized = normalizeEmail(email);
+  const id = newId();
+  const res = await db
+    .insert(schema.users)
+    .values({ id, email: normalized, passwordHash, name: null, image: null, goalRoleId: null, weeklyHours: null, createdAt: new Date() })
+    .onConflictDoNothing({ target: schema.users.email })
+    .run();
+  return res.rowsAffected > 0 ? { id } : null;
+}
+
+export async function findCredentials(email: string) {
+  return db
+    .select({ id: schema.users.id, passwordHash: schema.users.passwordHash })
+    .from(schema.users)
+    .where(eq(schema.users.email, normalizeEmail(email)))
+    .get();
+}
+
+export async function hasPassword(userId: string) {
+  const row = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, userId)).get();
+  return Boolean(row?.passwordHash);
 }

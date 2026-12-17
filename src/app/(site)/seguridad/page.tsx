@@ -7,7 +7,7 @@ export default function Seguridad() {
       <p>Resumen de cómo protegemos tu cuenta, tus datos y la plataforma. Si encuentras una vulnerabilidad, escríbenos a <code>security@forja.dev</code>: respondemos en 72 horas y no tomamos acciones contra investigaciones de buena fe.</p>
       <h2>Tu cuenta</h2>
       <ul>
-        <li>Sin contraseñas: enlaces de un solo uso que vencen en 15 minutos o tu cuenta de Google.</li>
+        <li>Contraseñas guardadas con scrypt (función lenta y que consume memoria, resistente a ataques por fuerza bruta), nunca en texto plano. Mismo mensaje y mismo tiempo de respuesta exista o no la cuenta, y límite de intentos por conexión y por email.</li>
         <li>Las sesiones se guardan cifradas con hash; puedes cerrar sesión en todos tus dispositivos.</li>
         <li>Límites de intentos para frenar ataques automatizados.</li>
       </ul>
