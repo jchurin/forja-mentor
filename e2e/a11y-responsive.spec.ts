@@ -80,3 +80,26 @@ test.describe("Accesibilidad (WCAG 2.2 AA) y responsive", () => {
     await expect(page.locator("html")).toHaveClass(/light/);
   });
 });
+
+test.describe("Responsive: evaluación con código largo", () => {
+  test("ni las preguntas ni el repaso desbordan la pantalla", async ({ page }) => {
+    await login(page);
+    await page.goto("/app/evaluaciones?skill=javascript");
+    await page.locator('input[name="selfLevel"][value="2"]').check();
+    await page.getByRole("button", { name: "Empezar evaluación" }).click();
+    await page.waitForURL(/\/app\/evaluaciones\/[A-Za-z0-9_-]+$/);
+    await expectNoHorizontalOverflow(page);
+    for (const r of await page.locator('input[type="radio"][value="0"]').all()) await r.check();
+    await page.getByRole("button", { name: "Enviar respuestas" }).click();
+    await page.getByTestId("assessment-result").waitFor();
+    await expectNoHorizontalOverflow(page);
+    // Cada título del repaso queda dentro de su tarjeta.
+    const escapes = await page.locator("ol > li").evaluateAll((items) =>
+      items.filter((li) => {
+        const box = li.getBoundingClientRect();
+        return [...li.querySelectorAll("*")].some((el) => el.getBoundingClientRect().right > box.right + 1);
+      }).length,
+    );
+    expect(escapes).toBe(0);
+  });
+});

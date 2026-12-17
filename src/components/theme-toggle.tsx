@@ -18,7 +18,7 @@ export function ThemeToggle({ initial }: { initial: Theme }) {
     <button
       type="button"
       onClick={() => setTheme(next[theme])}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink"
       aria-label={`${labels[theme]}. Cambiar a ${labels[next[theme]].toLowerCase()}`}
       title={labels[theme]}
     >

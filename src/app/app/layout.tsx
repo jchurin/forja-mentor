@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const initial = (user.name ?? user.email).trim().charAt(0).toUpperCase();
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
           <Link href="/app" aria-label="Forja, panel"><Logo /></Link>
           <div className="ml-auto flex items-center gap-1">

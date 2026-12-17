@@ -35,7 +35,7 @@ export function InlineCheck({ question, options, answer, explanation }: { questi
               <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 font-bold">
                 {state === "right" ? "✓" : state === "wrong" ? "✗" : ""}
               </span>
-              <span><Inline text={o} /></span>
+              <span className="min-w-0 flex-1"><Inline text={o} /></span>
             </button>
           );
         })}

@@ -103,7 +103,7 @@ export default async function LessonPage({ params }: Params) {
           {lesson.keyTakeaways.map((k, i) => (
             <li key={i} className="flex gap-3">
               <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-ember" />
-              <span><Inline text={k} /></span>
+              <span className="min-w-0 flex-1"><Inline text={k} /></span>
             </li>
           ))}
         </ul>

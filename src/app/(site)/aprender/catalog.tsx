@@ -47,7 +47,7 @@ export function Catalog({ items, groups }: { items: CatalogItem[]; groups: strin
               type="button"
               aria-pressed={group === g}
               onClick={() => setGroup(g)}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${group === g ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink-2 hover:text-ink"}`}
+              className={`min-h-11 shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium sm:min-h-9 ${group === g ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink-2 hover:text-ink"}`}
             >
               {g}
             </button>

@@ -133,7 +133,7 @@ export default function Home() {
                   return (
                     <li key={t.id}>
                       {track ? (
-                        <Link href={`/aprender/${track.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent">
+                        <Link href={`/aprender/${track.slug}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium sm:min-h-9 hover:border-accent hover:text-accent">
                           <span aria-hidden="true">{track.icon}</span>
                           {t.name}
                         </Link>

@@ -20,7 +20,7 @@ export async function getTheme() {
 export async function SiteHeader() {
   const [user, theme] = await Promise.all([getCurrentUser(), getTheme()]);
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur supports-[backdrop-filter]:bg-bg/70">
+    <header className="sticky top-0 z-30 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-bg/70">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href="/" aria-label="Forja, inicio" className="text-ink">
           <Logo />
