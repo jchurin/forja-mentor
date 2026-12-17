@@ -34,8 +34,8 @@ const faqs = [
     a: "Sí. Los tracks de diseño de sistemas, algoritmos y arquitectura cubren los temas que suelen aparecer en entrevistas para roles semi-senior y senior.",
   },
   {
-    q: "¿Necesito contraseña para entrar?",
-    a: "No. Entras con un enlace mágico que llega a tu email o con tu cuenta de Google.",
+    q: "¿Cómo protegen mi cuenta?",
+    a: "Creas tu cuenta con tu email y una contraseña. La guardamos con scrypt, un algoritmo pensado para resistir ataques de fuerza bruta, y nunca en texto plano.",
   },
 ];
 
@@ -85,7 +85,7 @@ export default function Home() {
             {` ${technologies.length} tecnologías, ${allLessons.length} lecciones y ${exerciseCount} ejercicios de código con tests, en español.`}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <LinkButton href="/login" size="lg">Crear mi roadmap gratis</LinkButton>
+            <LinkButton href="/registro" size="lg">Crear mi roadmap gratis</LinkButton>
             <LinkButton href="/mentor" size="lg" variant="secondary">No sé por dónde empezar</LinkButton>
           </div>
         </div>
@@ -227,8 +227,8 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="rounded-3xl bg-accent px-6 py-12 text-center text-accent-ink sm:px-12">
           <h2 className="text-3xl font-bold sm:text-4xl">Tu próxima etapa empieza hoy</h2>
-          <p className="mx-auto mt-3 max-w-xl opacity-90">Crea tu cuenta en segundos con tu email o con Google. Sin contraseñas.</p>
-          <Link href="/login" className="mt-6 inline-flex h-12 items-center rounded-lg bg-white px-6 font-semibold text-[#1b2a8c] hover:bg-white/90">
+          <p className="mx-auto mt-3 max-w-xl opacity-90">Crea tu cuenta gratis en segundos con tu email y una contraseña.</p>
+          <Link href="/registro" className="mt-6 inline-flex h-12 items-center rounded-lg bg-white px-6 font-semibold text-[#1b2a8c] hover:bg-white/90">
             Crear mi cuenta
           </Link>
         </div>

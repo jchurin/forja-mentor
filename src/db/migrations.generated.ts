@@ -7,5 +7,9 @@ export const migrations: { name: string; sql: string }[] = [
   {
     "name": "0002_exercises_audit.sql",
     "sql": "CREATE TABLE IF NOT EXISTS exercise_submissions (\n  id TEXT PRIMARY KEY,\n  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  exercise_id TEXT NOT NULL,\n  skill_id TEXT NOT NULL,\n  passed INTEGER NOT NULL,\n  total INTEGER NOT NULL,\n  accepted INTEGER NOT NULL,\n  code TEXT NOT NULL,\n  created_at INTEGER NOT NULL\n);\nCREATE INDEX IF NOT EXISTS submissions_user_idx ON exercise_submissions(user_id, exercise_id, created_at);\nCREATE TABLE IF NOT EXISTS exercise_solved (\n  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  exercise_id TEXT NOT NULL,\n  skill_id TEXT NOT NULL,\n  solved_at INTEGER NOT NULL,\n  PRIMARY KEY (user_id, exercise_id)\n);\nCREATE INDEX IF NOT EXISTS solved_user_skill_idx ON exercise_solved(user_id, skill_id);\nCREATE TABLE IF NOT EXISTS audit_log (\n  id INTEGER PRIMARY KEY AUTOINCREMENT,\n  user_id TEXT,\n  event TEXT NOT NULL,\n  ip_hash TEXT,\n  meta TEXT,\n  created_at INTEGER NOT NULL\n);\nCREATE INDEX IF NOT EXISTS audit_user_idx ON audit_log(user_id, created_at);\nCREATE INDEX IF NOT EXISTS audit_event_idx ON audit_log(event, created_at);\n"
+  },
+  {
+    "name": "0003_passwords.sql",
+    "sql": "-- Login con email y contraseña: reemplaza a los enlaces mágicos (Railway no permite SMTP).\nALTER TABLE users ADD COLUMN password_hash TEXT;\nDROP TABLE IF EXISTS magic_links;\nDROP TABLE IF EXISTS dev_mail;\n"
   }
 ];

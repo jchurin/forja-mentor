@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { secureContext } from "@/lib/env";
@@ -11,7 +11,10 @@ export const SESSION_COOKIE = secureContext ? "__Host-forja_session" : "forja_se
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000; // 30 días
 const RENEW_THRESHOLD = 15 * 24 * 60 * 60 * 1000; // renovar si quedan < 15 días
 
-export type SessionUser = typeof schema.users.$inferSelect;
+// El hash de la contraseña nunca sale de la capa de auth (ni a componentes ni a exportaciones).
+const { passwordHash: _omit, ...publicUserColumns } = getTableColumns(schema.users);
+export { publicUserColumns };
+export type SessionUser = Omit<typeof schema.users.$inferSelect, "passwordHash">;
 
 export async function issueSession(userId: string) {
   const token = randomToken(32);
@@ -40,7 +43,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   if (!token || token.length > 128) return null;
   const id = sha256(token);
   const row = await db
-    .select({ session: schema.sessions, user: schema.users })
+    .select({ session: schema.sessions, user: publicUserColumns })
     .from(schema.sessions)
     .innerJoin(schema.users, eq(schema.sessions.userId, schema.users.id))
     .where(eq(schema.sessions.id, id))

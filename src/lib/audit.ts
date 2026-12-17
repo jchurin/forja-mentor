@@ -4,9 +4,13 @@ import { sha256 } from "@/lib/crypto";
 import { clientIp } from "@/lib/request";
 
 export type AuditEvent =
-  | "auth.magic_link.requested"
-  | "auth.magic_link.rate_limited"
+  | "auth.register"
+  | "auth.register.rate_limited"
   | "auth.login"
+  | "auth.login.failed"
+  | "auth.login.rate_limited"
+  | "auth.password.changed"
+  | "auth.password.rate_limited"
   | "auth.login.google"
   | "auth.logout"
   | "auth.logout_all"

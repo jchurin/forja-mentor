@@ -3,6 +3,8 @@ import { requireUser } from "@/auth/session";
 import { deleteAccount, logoutEverywhere } from "@/actions/profile";
 import { Button, PageHeader, Panel } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
+import { PasswordForm } from "./password-form";
+import { hasPassword } from "@/auth/users";
 
 export const metadata: Metadata = { title: "Perfil" };
 
@@ -15,6 +17,11 @@ export default async function PerfilPage({ searchParams }: { searchParams: Promi
       <Panel>
         <h2 className="mb-4 text-xl font-semibold">Datos personales</h2>
         <ProfileForm name={user.name ?? ""} weeklyHours={user.weeklyHours} />
+      </Panel>
+      <Panel>
+        <h2 className="text-xl font-semibold">Contraseña</h2>
+        <p className="mt-1 text-ink-2">Por ahora no hay recuperación por email: guárdala en tu gestor de contraseñas.</p>
+        <PasswordForm hasPassword={await hasPassword(user.id)} />
       </Panel>
       <Panel>
         <h2 className="text-xl font-semibold">Seguridad</h2>

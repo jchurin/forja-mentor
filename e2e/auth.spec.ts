@@ -1,76 +1,124 @@
 import { test, expect } from "@playwright/test";
-import { latestMagicLink, login, requestLink, uniqueEmail } from "./helpers";
+import { alert, fillCredentials, login, PASSWORD, register, signIn, uniqueEmail } from "./helpers";
 
 test.describe("Autenticación", () => {
-  test("magic link: registro, entrada al panel y salida", async ({ page }) => {
-    const email = await login(page);
+  test("registro, panel, salida y nueva entrada con contraseña", async ({ page }) => {
+    const email = await register(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Hola");
-    // la sesión persiste al recargar
     await page.reload();
     await expect(page).toHaveURL(/\/app$/);
     await page.getByRole("button", { name: "Salir" }).click();
     await expect(page).toHaveURL(/\/$/);
     await page.goto("/app");
     await expect(page).toHaveURL(/\/login\?next=%2Fapp/);
-    expect(email).toContain("@example.com");
+    await fillCredentials(page, email, PASSWORD);
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+    await page.waitForURL("**/app");
   });
 
-  test("email inválido muestra error accesible", async ({ page }) => {
-    await page.goto("/login");
-    await page.getByLabel("Email").fill("no-es-un-email");
-    await page.getByRole("button", { name: "Enviarme un enlace mágico" }).click();
-    await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toContainText("email válido");
+  test("contraseña incorrecta y email inexistente dan el mismo mensaje", async ({ page }) => {
+    const email = await register(page);
+    await page.getByRole("button", { name: "Salir" }).click();
+    await signIn(page, email, "otra-clave-incorrecta");
+    const wrong = await alert(page).innerText();
+    await signIn(page, uniqueEmail("nadie"), "otra-clave-incorrecta");
+    const missing = await alert(page).innerText();
+    expect(wrong).toBe("El email o la contraseña no son correctos.");
+    expect(missing).toBe(wrong);
+    await expect(page.getByLabel("Contraseña", { exact: true })).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel("Email")).toHaveValue(/nadie-/);
+  });
+
+  test("validaciones del registro con errores accesibles", async ({ page }) => {
+    await page.goto("/registro");
+    await fillCredentials(page, "no-es-un-email", PASSWORD);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(alert(page)).toContainText("email válido");
     await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+
+    const email = uniqueEmail();
+    await fillCredentials(page, email, "corta");
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(alert(page)).toContainText("al menos 10 caracteres");
+
+    await fillCredentials(page, email, email);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(alert(page)).toContainText("no puede ser tu email");
+
+    await fillCredentials(page, email, "1234567890");
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(alert(page)).toContainText("demasiado común");
   });
 
-  test("abrir el enlace (GET) no lo consume: protege de escáneres de correo", async ({ page }) => {
-    const email = uniqueEmail();
-    await requestLink(page, email);
-    const url = new URL(await latestMagicLink(email));
-    await page.goto(url.pathname + url.search);
-    await page.goto(url.pathname + url.search);
-    await expect(page.getByText(email)).toBeVisible();
-    await page.getByRole("button", { name: "Entrar a Forja" }).click();
-    await page.waitForURL("**/app");
-  });
-
-  test("el enlace es de un solo uso", async ({ page, browser }) => {
-    const email = uniqueEmail();
-    await requestLink(page, email);
-    const url = new URL(await latestMagicLink(email));
-    await page.goto(url.pathname + url.search);
-    await page.getByRole("button", { name: "Entrar a Forja" }).click();
-    await page.waitForURL("**/app");
+  test("no se puede registrar dos veces el mismo email (ni pisar su contraseña)", async ({ page, browser }) => {
+    const email = await register(page);
     const other = await browser.newPage();
-    await other.goto(new URL(url.pathname + url.search, page.url()).toString());
-    await expect(other.getByRole("heading", { name: "Este enlace ya no es válido" })).toBeVisible();
+    await other.goto(new URL("/registro", page.url()).toString());
+    await fillCredentials(other, email, "clave-de-un-atacante");
+    await other.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(alert(other)).toContainText("Ya existe una cuenta");
+    await signIn(other, email, "clave-de-un-atacante");
+    await expect(alert(other)).toContainText("no son correctos");
     await other.close();
   });
 
-  test("token inválido o manipulado es rechazado", async ({ page }) => {
-    await page.goto("/auth/verify?token=" + "A".repeat(43));
-    await expect(page.getByRole("heading", { name: "Este enlace ya no es válido" })).toBeVisible();
-    await page.goto("/auth/verify?token=<script>alert(1)</script>");
-    await expect(page.getByRole("heading", { name: "Este enlace ya no es válido" })).toBeVisible();
+  test("email sin distinguir mayúsculas", async ({ page }) => {
+    const email = await register(page);
+    await page.getByRole("button", { name: "Salir" }).click();
+    await signIn(page, `  ${email.toUpperCase()} `);
+    await page.waitForURL("**/app");
   });
 
-  test("redirige al destino pedido tras login (next)", async ({ page }) => {
-    const email = uniqueEmail();
-    await requestLink(page, email, "/app/reportes");
-    const url = new URL(await latestMagicLink(email));
-    await page.goto(url.pathname + url.search);
-    await page.getByRole("button", { name: "Entrar a Forja" }).click();
-    await page.waitForURL("**/app/reportes");
-  });
-
-  test("botón de Google visible; si no está configurado, informa y no rompe", async ({ page, request }) => {
+  test("mostrar y ocultar la contraseña", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByText("Continuar con Google")).toBeVisible();
+    const input = page.getByLabel("Contraseña", { exact: true });
+    await expect(input).toHaveAttribute("type", "password");
+    await page.getByRole("button", { name: "Mostrar" }).click();
+    await expect(input).toHaveAttribute("type", "text");
+    await page.getByRole("button", { name: "Ocultar" }).click();
+    await expect(input).toHaveAttribute("type", "password");
+  });
+
+  test("redirige al destino pedido (next) al registrarse y al entrar", async ({ page }) => {
+    const email = await register(page, uniqueEmail(), PASSWORD, "/app/reportes");
+    await page.getByRole("button", { name: "Salir" }).click();
+    await signIn(page, email, PASSWORD, "/app/plan");
+    await page.waitForURL("**/app/plan");
+  });
+
+  test("cambiar la contraseña cierra las demás sesiones", async ({ page, browser }) => {
+    const email = await register(page);
+    const other = await browser.newPage();
+    await signIn(other, email);
+    await other.waitForURL("**/app");
+
+    await page.goto("/app/perfil");
+    await page.getByLabel("Contraseña actual").fill("no-es-la-clave");
+    await page.getByLabel("Contraseña nueva").fill("una-clave-nueva-larga");
+    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(alert(page)).toContainText("actual no es correcta");
+    await page.getByLabel("Contraseña actual").fill(PASSWORD);
+    await page.getByLabel("Contraseña nueva").fill("una-clave-nueva-larga");
+    await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "tu contraseña cambió" })).toBeVisible();
+
+    await page.goto("/app");
+    await expect(page).toHaveURL(/\/app$/); // esta sesión sigue
+    await other.goto(new URL("/app", page.url()).toString());
+    await expect(other).toHaveURL(/\/login/); // la otra se cerró
+    await signIn(other, email, "una-clave-nueva-larga");
+    await other.waitForURL("**/app");
+    await other.close();
+  });
+
+  test("Google: oculto si no está configurado, y la ruta responde sin romper", async ({ page, request }) => {
+    await page.goto("/login");
+    await expect(page.getByText("Continuar con Google")).toHaveCount(0);
     const res = await request.get("/api/auth/google", { maxRedirects: 0 });
     expect(res.status()).toBe(307);
     expect(res.headers()["location"]).toContain("/login?error=google-disabled");
     await page.goto("/login?error=google-disabled");
-    await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toContainText("Google no está configurado");
+    await expect(alert(page).first()).toContainText("Google no está configurado");
   });
 
   test("callback de Google sin state válido es rechazado (CSRF OAuth)", async ({ request }) => {
@@ -79,9 +127,11 @@ test.describe("Autenticación", () => {
     expect(res.headers()["location"]).toMatch(/\/login\?error=/);
   });
 
-  test("usuario logueado que visita /login va a su panel", async ({ page }) => {
+  test("usuario con sesión que visita /login o /registro va a su panel", async ({ page }) => {
     await login(page);
     await page.goto("/login");
+    await expect(page).toHaveURL(/\/app$/);
+    await page.goto("/registro");
     await expect(page).toHaveURL(/\/app$/);
   });
 });

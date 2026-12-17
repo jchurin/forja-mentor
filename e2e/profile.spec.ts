@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { login } from "./helpers";
+import { login, signIn } from "./helpers";
 
 test.describe("Perfil y cuenta", () => {
   test("editar perfil y ver el saludo actualizado", async ({ page }) => {
@@ -20,7 +20,8 @@ test.describe("Perfil y cuenta", () => {
     // segundo dispositivo con la misma cuenta
     const ctxB = await browser.newContext();
     const b = await ctxB.newPage();
-    await login(b, email);
+    await signIn(b, email);
+    await b.waitForURL("**/app");
     await a.goto("/app/perfil");
     await a.getByRole("button", { name: "Cerrar sesión en todos los dispositivos" }).click();
     await a.waitForURL(/\/login/);

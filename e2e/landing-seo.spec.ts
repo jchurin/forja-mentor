@@ -9,8 +9,8 @@ test.describe("Landing y SEO", () => {
     await expect(page.getByRole("heading", { name: "Cómo funciona" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Preguntas frecuentes" })).toBeVisible();
     await page.getByRole("link", { name: "Crear mi roadmap gratis" }).click();
-    await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole("heading", { name: "Entra a Forja" })).toBeVisible();
+    await expect(page).toHaveURL(/\/registro/);
+    await expect(page.getByRole("heading", { name: "Crea tu cuenta" })).toBeVisible();
   });
 
   test("FAQ se expande con teclado", async ({ page }) => {

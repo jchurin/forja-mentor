@@ -34,12 +34,11 @@ con la base SQLite/libSQL en un volumen persistente. Sin servidores que administ
 | `DATABASE_URL` | `file:/data/forja.db` | ya está en la imagen |
 | `RUNNER_DOCKER` | `0` (online no hay Docker para Python, Java, etc.) | ya está en la imagen |
 | `AUDIT_SALT` | texto aleatorio largo | Claude (generado) |
-| `SMTP_URL`, `EMAIL_FROM` | proveedor de email para los magic links | **Juan, en el panel** (es un secreto) |
 | `APP_URL` | solo con dominio propio | Juan |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcional | Juan |
 
-Sin SMTP el sitio funciona (lecciones, rutas y roadmap son públicos), pero no se puede iniciar
-sesión por email: el formulario muestra "No pudimos enviar el email".
+No hace falta SMTP: Railway bloquea el SMTP saliente en los planes Free, Trial y Hobby, por eso
+las cuentas son con email y contraseña.
 
 ## Probar la imagen localmente
 

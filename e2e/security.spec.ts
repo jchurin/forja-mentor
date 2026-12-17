@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { latestMagicLink, login, magicLinkCount, requestLink, uniqueEmail } from "./helpers";
+import { alert, login, PASSWORD, register, signIn } from "./helpers";
 
 test.describe("Seguridad", () => {
   test("headers de seguridad y CSP con nonce", async ({ request }) => {
@@ -57,41 +57,37 @@ test.describe("Seguridad", () => {
   });
 
   test("sin open redirect en el parámetro next", async ({ page }) => {
-    const email = uniqueEmail();
+    const email = await register(page);
     for (const evil of ["//evil.example", "https://evil.example", "/\\evil.example"]) {
-      await requestLink(page, email, evil);
+      await page.getByRole("button", { name: "Salir" }).click();
+      await signIn(page, email, PASSWORD, evil);
+      await page.waitForURL("**/app");
+      expect(new URL(page.url()).host).toBe("localhost:3100");
     }
-    const url = new URL(await latestMagicLink(email));
-    await page.goto(url.pathname + url.search);
-    await page.getByRole("button", { name: "Entrar a Forja" }).click();
-    await page.waitForURL("**/app");
-    expect(new URL(page.url()).host).toBe("localhost:3100");
   });
 
-  test("rate limit de magic links por email", async ({ page }) => {
-    const email = uniqueEmail("rl");
-    for (let i = 0; i < 5; i++) await requestLink(page, email);
-    await page.goto("/login");
-    await page.getByLabel("Email").fill(email);
-    await page.getByRole("button", { name: "Enviarme un enlace mágico" }).click();
-    await expect(page.locator('[role="alert"]:not(#__next-route-announcer__)')).toContainText("Demasiados intentos");
-    expect(magicLinkCount(email)).toBe(5);
+  test("rate limit de intentos de login por email", async ({ page }) => {
+    const email = await register(page);
+    await page.getByRole("button", { name: "Salir" }).click();
+    for (let i = 0; i < 10; i++) {
+      await signIn(page, email, `clave-incorrecta-${i}`);
+      await expect(alert(page)).toContainText("no son correctos");
+    }
+    // Ni siquiera la contraseña correcta entra mientras dura el bloqueo.
+    await signIn(page, email, PASSWORD);
+    await expect(alert(page)).toContainText("Demasiados intentos");
   });
 
-  test("la misma respuesta para emails nuevos y existentes (sin enumeración)", async ({ page, browser }) => {
-    const email = await login(page);
-    const other = await browser.newPage();
-    await other.goto(new URL("/login", page.url()).toString());
-    await other.getByLabel("Email").fill(email);
-    await other.getByRole("button", { name: "Enviarme un enlace mágico" }).click();
-    const existing = await other.getByRole("status").innerText();
-    await other.goto(new URL("/login", page.url()).toString());
-    const fresh = uniqueEmail();
-    await other.getByLabel("Email").fill(fresh);
-    await other.getByRole("button", { name: "Enviarme un enlace mágico" }).click();
-    const newOne = await other.getByRole("status").innerText();
-    expect(existing.replace(email, "X")).toBe(newOne.replace(fresh, "X"));
-    await other.close();
+  test("el hash de la contraseña nunca llega al navegador", async ({ page }) => {
+    await login(page);
+    for (const path of ["/app", "/app/perfil"]) {
+      await page.goto(path);
+      const html = await page.content();
+      expect(html).not.toContain("scrypt$");
+      expect(html).not.toMatch(/passwordHash|password_hash/);
+    }
+    const res = await page.request.get("/api/me/export");
+    expect(await res.text()).not.toMatch(/scrypt\$|passwordHash|password_hash/);
   });
 
   test("una evaluación ajena no es accesible (IDOR) y las respuestas no viajan al cliente", async ({ browser }) => {
