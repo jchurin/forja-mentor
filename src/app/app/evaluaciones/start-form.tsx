@@ -29,7 +29,7 @@ export function StartAssessmentForm({ skills, defaultSkill, levels }: { skills: 
         <div className="grid gap-2 sm:grid-cols-5">
           {levels.map((l) => (
             <label key={l.n} className="flex cursor-pointer gap-3 rounded-xl border border-line bg-bg p-3 has-[:checked]:border-accent has-[:checked]:bg-accent-soft sm:flex-col sm:gap-1">
-              <span className="flex items-center gap-2">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <input type="radio" name="selfLevel" value={l.n} required className="accent-[var(--accent)]" />
                 <span className="font-display text-lg font-bold">{l.n}</span>
                 <span className="font-semibold">{l.name}</span>

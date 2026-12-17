@@ -30,7 +30,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
     return (
       <div className="mx-auto max-w-3xl">
         <p className="text-sm text-ink-2"><Link href="/app/evaluaciones" className="hover:underline">Evaluaciones</Link> / {skill?.name}</p>
-        <h1 className="mt-2 text-3xl font-bold">Evaluación de {skill?.name}</h1>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Evaluación de {skill?.name}</h1>
         <p className="mt-2 text-ink-2">
           Te autoevaluaste en nivel {a.selfLevel} ({levelNames[a.selfLevel]}). Responde las {questions.length} preguntas; las que dejes sin responder cuentan como incorrectas.
         </p>
@@ -45,7 +45,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
                 {q.options.map((opt, j) => (
                   <label key={j} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 hover:border-ink-2 has-[:checked]:border-accent has-[:checked]:bg-accent-soft">
                     <input type="radio" name={`q_${q.id}`} value={j} className="mt-1 accent-[var(--accent)]" />
-                    <span><Inline text={opt} /></span>
+                    <span className="min-w-0 flex-1"><Inline text={opt} /></span>
                   </label>
                 ))}
               </div>
@@ -68,7 +68,7 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto max-w-3xl">
       <p className="text-sm text-ink-2"><Link href="/app/evaluaciones" className="hover:underline">Evaluaciones</Link> / {skill?.name}</p>
-      <h1 className="mt-2 text-3xl font-bold">Resultado: {skill?.name}</h1>
+      <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Resultado: {skill?.name}</h1>
       <Panel className="mt-6" as="div">
         <div className="grid gap-6 sm:grid-cols-3" data-testid="assessment-result">
           <div>
@@ -102,8 +102,10 @@ export default async function AssessmentPage({ params }: { params: Promise<{ id:
             <li key={q.id} className="rounded-2xl border border-line bg-surface p-5">
               <p className="flex items-start gap-2 font-semibold">
                 <span aria-hidden="true" className={ok ? "text-success" : "text-danger"}>{ok ? "✓" : "✗"}</span>
-                <span className="sr-only">{ok ? "Correcta:" : "Incorrecta:"}</span>
-                <Inline text={q.prompt} />
+                <span className="min-w-0 flex-1">
+                  <span className="sr-only">{ok ? "Correcta: " : "Incorrecta: "}</span>
+                  <Inline text={q.prompt} />
+                </span>
               </p>
               <p className="mt-2 text-sm text-ink-2"><Inline text={q.explanation} /></p>
             </li>
