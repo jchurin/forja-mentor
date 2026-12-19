@@ -134,7 +134,7 @@ app.post("/recuperar-clave", limiteLogin, enviarEnlaceDeRecuperacion);`,
     summary: "Por qué pedir algo más que la contraseña frena la mayoría de los robos de cuentas, qué tipos de segundo factor existen y qué cambia con las passkeys.",
     skillId: "seguridad",
     level: "principiante",
-    minutes: 7,
+    minutes: 8,
     module: "Quién eres: autenticación",
     objective: "elegir entre SMS, app de códigos, llave física y passkeys según el riesgo, y explicar por qué una passkey resiste el phishing.",
     blocks: [
@@ -397,7 +397,7 @@ app.post("/logout", (req, res, next) => {
       { type: "h2", text: "Firmado no es lo mismo que secreto" },
       {
         type: "p",
-        text: "Un JWT tiene tres partes separadas por puntos: un encabezado, los datos y la firma. Los datos solo están codificados, no cifrados: cualquiera que tenga el token puede leerlos. La firma no los oculta; solo garantiza que no se modificaron.",
+        text: "Un JWT tiene tres partes separadas por puntos: un encabezado, los datos y la firma. Los datos solo están codificados en un formato de texto (Base64URL) que cualquiera revierte sin clave: no están cifrados, así que quien tenga el token puede leerlos. La firma no los oculta; solo garantiza que no se modificaron.",
       },
       {
         type: "check",
@@ -438,7 +438,7 @@ const { payload } = await jwtVerify(token, clave, {
       },
       {
         type: "p",
-        text: "`sub` es el identificador del usuario. El emisor (`issuer`) dice quién creó el token y la audiencia (`audience`), para quién es. Fijar `algorithms` evita que alguien envíe un token que diga «no tengo firma» o use otro algoritmo. `jwtVerify` también rechaza tokens vencidos.",
+        text: "`sub` es el identificador del usuario. El emisor (`issuer`) dice quién creó el token y la audiencia (`audience`), para quién es. `HS256` es un algoritmo de firma que usa una sola clave secreta para firmar y verificar. Fijar `algorithms` evita que alguien envíe un token que diga «no tengo firma» o use otro algoritmo. `jwtVerify` también rechaza tokens vencidos.",
       },
       {
         type: "callout",

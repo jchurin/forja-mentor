@@ -305,12 +305,12 @@ for (var entrada : conteo.entrySet()) {
       {
         type: "term",
         term: "Interfaz funcional",
-        definition: "una interfaz con un solo método abstracto. Cualquier lambda con la forma correcta puede ocupar su lugar.",
+        definition: "una interfaz con un solo método sin código, que hay que implementar. Cualquier lambda con la forma correcta puede ocupar su lugar.",
       },
       {
         type: "callout",
         tone: "analogy",
-        text: "Una lambda es como dejarle una nota a quien controla la entrada de un recital: «solo deja pasar a los que tengan entrada VIP». No le das una persona nueva: le das una regla, y él la aplica a cada uno que llega.",
+        text: "Una lambda es como dejarle una nota a quien controla la entrada de un recital: «solo deja pasar a los que tengan entrada VIP». No le das una persona nueva: le das una regla, y esa persona la aplica a cada uno que llega.",
       },
       { type: "h2", text: "Pasar una condición" },
       {
@@ -358,7 +358,7 @@ var activos = filtrar(turnos, t -> !t.cancelado());`,
       },
       {
         type: "p",
-        text: "No hace falta memorizarlas: el tipo del parámetro en la documentación te dice qué forma tiene que tener la lambda. `Comparator`, que vas a usar en la próxima lección para ordenar, también es una interfaz funcional.",
+        text: "En la tabla, `T` y `R` representan tipos: en un `Predicate<Turno>`, `T` es `Turno`. No hace falta memorizarlas: el tipo del parámetro en la documentación te dice qué forma tiene que tener la lambda. `Comparator`, que vas a usar en la próxima lección para ordenar, también es una interfaz funcional.",
       },
       { type: "h2", text: "Referencias a métodos" },
       {
@@ -467,7 +467,7 @@ nombres.sort(String.CASE_INSENSITIVE_ORDER);    // ana, Beto, Pía`,
           "Cualquiera: en los empates el orden es al azar.",
         ],
         answer: 1,
-        explanation: "El primer criterio (puntaje) empata, así que decide el segundo: menor distancia primero. Si todos los criterios empatan, `sort` mantiene el orden original, pero acá la distancia desempata.",
+        explanation: "El primer criterio (puntaje) empata, así que decide el segundo: menor distancia primero. Si todos los criterios empatan, `sort` mantiene el orden original, pero aquí la distancia desempata.",
       },
       {
         type: "p",
@@ -533,7 +533,7 @@ int masUrgente = urgencias.poll();         // 1: siempre el menor`,
           "Un `HashMap` con el pedido como clave.",
         ],
         answer: 1,
-        explanation: "Una cola común respeta el orden de llegada, y un `HashMap` no tiene orden. `PriorityQueue` siempre entrega el «menor» según el comparador: acá, la hora prometida más cercana.",
+        explanation: "Una cola común respeta el orden de llegada, y un `HashMap` no tiene orden. `PriorityQueue` siempre entrega el «menor» según el comparador: aquí, la hora prometida más cercana.",
       },
       { type: "h2", text: "Lo que viene" },
       {
@@ -636,11 +636,11 @@ List<String> top3 = totalPorCliente.entrySet().stream()
       },
       {
         type: "p",
-        text: "`groupingBy` arma un mapa: la clave es el cliente y el valor, lo que diga el segundo colector; acá, la suma de sus totales. Otros colectores útiles son `counting()` para contar, `averagingLong` para promediar y `joining(\", \")` para unir textos.",
+        text: "`groupingBy` arma un mapa: la clave es el cliente y el valor, lo que diga el segundo colector; aquí, la suma de sus totales. Otros colectores útiles son `counting()` para contar, `averagingLong` para promediar y `joining(\", \")` para unir textos.",
       },
       {
         type: "p",
-        text: "Después, las entradas del mapa se recorren con otro stream para ordenarlas por valor, quedarse con tres y extraer los nombres. Es el pedido del gerente en dos expresiones.",
+        text: "Después, las entradas del mapa se recorren con otro stream para ordenarlas por valor, quedarse con tres y extraer los nombres. El `<String, Long>` le indica a Java los tipos de la clave y del valor, que en esa posición no puede deducir solo.",
       },
       {
         type: "try",
@@ -672,7 +672,7 @@ List<String> top3 = totalPorCliente.entrySet().stream()
         options: [
           "Bien hecho: los streams paralelos siempre son más rápidos.",
           "Con tan pocos datos, repartir el trabajo entre hilos cuesta más que la suma: hay que medir antes de paralelizar.",
-          "No compila con listas chicas.",
+          "No compila con listas pequeñas.",
         ],
         answer: 1,
         explanation: "Un stream paralelo reparte el trabajo en un grupo de hilos que comparte toda la aplicación. Solo conviene con muchos datos y operaciones costosas por elemento, y siempre midiendo. Para 50 números, el secuencial gana.",
@@ -768,7 +768,7 @@ int n = mayor(List.of(4, 9, 2));                     // 9`,
       { type: "h2", text: "Comodines: extends y super" },
       {
         type: "p",
-        text: "Acá aparece una sorpresa: una `List<Integer>` **no** es una `List<Number>`, aunque todo `Integer` sea un `Number`. Si lo fuera, podrías meter un `Double` en una lista de enteros usando la variable de tipo `List<Number>`.",
+        text: "Aquí aparece una sorpresa: una `List<Integer>` **no** es una `List<Number>`, aunque todo `Integer` sea un `Number`. Si lo fuera, podrías meter un `Double` en una lista de enteros usando la variable de tipo `List<Number>`.",
       },
       {
         type: "term",
@@ -1001,7 +1001,7 @@ static void agregarCero(List<? super Integer> destino) {   // solo escribe
         tone: "analogy",
         text: "Un recurso es como un libro de la biblioteca: lo usas todo lo que necesites, pero hay que devolverlo. Si cada lector se olvida de devolver uno, en algún momento la biblioteca se queda sin libros para prestar.",
       },
-      { type: "h2", text: "Archivos chicos: Path y Files" },
+      { type: "h2", text: "Archivos pequeños: Path y Files" },
       {
         type: "code",
         lang: "java",
@@ -1027,7 +1027,7 @@ boolean existe = Files.exists(ruta);`,
           "Leer los bytes uno por uno en un bucle.",
         ],
         answer: 0,
-        explanation: "Para archivos chicos, cargar todo de una vez es lo más claro, y `readAllLines` se ocupa de abrir y cerrar. El procesamiento línea por línea vale la pena cuando el archivo es grande.",
+        explanation: "Para archivos pequeños, cargar todo de una vez es lo más claro, y `readAllLines` se ocupa de abrir y cerrar. El procesamiento línea por línea vale la pena cuando el archivo es grande.",
       },
       { type: "h2", text: "try-with-resources: cerrar siempre" },
       {

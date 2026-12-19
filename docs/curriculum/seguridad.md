@@ -3,7 +3,7 @@
 **Para quién:** personas que ya programan algo (un backend chico, una app web) y nunca estudiaron seguridad. No hace falta saber nada de ataques ni de criptografía.  
 **Al terminar vas a poder:** reconocer en tu propio código las vulnerabilidades más comunes (inyección, XSS, control de acceso roto, CSRF, SSRF) y corregirlas; guardar contraseñas y manejar sesiones o tokens de forma segura; proteger secretos, dependencias, configuración y logs de una app en producción; sumar pruebas de seguridad a tu pipeline y hacer un modelado de amenazas ligero antes de construir una funcionalidad.  
 **Antes conviene:** Fundamentos de programación y HTTP y APIs. Ayuda haber hecho un backend pequeño (Node.js, Python o el que uses).  
-**Duración estimada:** 2 horas 50 minutos (170 minutos).
+**Duración estimada:** 2 horas 51 minutos (171 minutos).
 
 ## Temario
 
@@ -26,7 +26,7 @@
 |---|---|---|---|---|
 | 7 | `seguridad-guardar-contrasenas` Cómo guardar contraseñas | Al terminar vas a poder explicar por qué una contraseña se guarda como hash lento con sal y usar Argon2id para registrar y verificar usuarios. | 8 | — |
 | 8 | `seguridad-contrasenas-fuertes-y-limite-de-intentos` Contraseñas fuertes y límite de intentos | Al terminar vas a poder definir una política de contraseñas moderna y frenar ataques de fuerza bruta con límites de intentos y mensajes genéricos. | 8 | — |
-| 9 | `seguridad-mfa-y-passkeys` Verificación en dos pasos y passkeys | Al terminar vas a poder elegir entre SMS, app de códigos, llave física y passkeys según el riesgo, y explicar por qué una passkey resiste el phishing. | 7 | — |
+| 9 | `seguridad-mfa-y-passkeys` Verificación en dos pasos y passkeys | Al terminar vas a poder elegir entre SMS, app de códigos, llave física y passkeys según el riesgo, y explicar por qué una passkey resiste el phishing. | 8 | — |
 | 10 | `seguridad-sesiones-y-cookies` Sesiones y cookies seguras | Al terminar vas a poder configurar una cookie de sesión con `HttpOnly`, `Secure` y `SameSite`, y regenerar e invalidar la sesión en el momento correcto. | 8 | — |
 | 11 | `seguridad-jwt-sin-sustos` Tokens JWT sin sustos | Al terminar vas a poder decidir entre sesiones y JWT para un caso concreto y verificar un JWT fijando algoritmo, emisor, audiencia y vencimiento. | 8 | — |
 

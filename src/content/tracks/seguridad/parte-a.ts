@@ -123,7 +123,7 @@ const lessons: Lesson[] = [
     blocks: [
       {
         type: "p",
-        text: "En la tienda de la panadería, el formulario de compra solo permite elegir entre 1 y 10 unidades. Un día ves un pedido de −5 medialunas, con un total negativo. ¿Cómo pasó, si el formulario no lo permite?",
+        text: "En la tienda de la panadería, el formulario de compra solo permite elegir entre 1 y 10 unidades. Un día ves un pedido de −5 panes, con un total negativo. ¿Cómo pasó, si el formulario no lo permite?",
       },
       {
         type: "p",

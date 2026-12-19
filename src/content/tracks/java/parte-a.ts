@@ -74,11 +74,11 @@ public class Main {
         System.out.println("Hola, " + nombre);
     }
 }`,
-        caption: "El programa más chico con la forma clásica que vas a ver en los proyectos de equipo.",
+        caption: "El programa más pequeño con la forma clásica que vas a ver en los proyectos de equipo.",
       },
       {
         type: "p",
-        text: "Todo el código Java vive dentro de una **clase**; acá se llama `Main` y tiene que coincidir con el nombre del archivo. El método `main` es la puerta de entrada: la JVM empieza a ejecutar desde ahí. `System.out.println` imprime una línea en la terminal. Las palabras `public` y `static` las vas a entender en las próximas lecciones; por ahora, son parte de la fórmula.",
+        text: "Todo el código Java vive dentro de una **clase**; aquí se llama `Main` y tiene que coincidir con el nombre del archivo. El método `main` es la puerta de entrada: la JVM empieza a ejecutar desde ahí. `System.out.println` imprime una línea en la terminal. Las palabras `public` y `static` las vas a entender en las próximas lecciones; por ahora, son parte de la fórmula.",
       },
       {
         type: "code",
@@ -562,7 +562,7 @@ while (intentos < 3 && !conectar()) {       // mientras falle, reintenta
     blocks: [
       {
         type: "p",
-        text: "Tu programa del cine ya calcula precios, pero el mismo cálculo aparece copiado en tres lugares: la boletería, la app y el reporte del día. Un día cambia el descuento de los lunes y alguien actualiza dos copias y se olvida de la tercera. Los métodos existen para que cada regla viva en un solo lugar.",
+        text: "Tu programa del cine ya calcula precios, pero el mismo cálculo aparece copiado en tres lugares: la taquilla, la app y el reporte del día. Un día cambia el descuento de los lunes y alguien actualiza dos copias y se olvida de la tercera. Los métodos existen para que cada regla viva en un solo lugar.",
       },
       {
         type: "term",
@@ -623,7 +623,8 @@ while (intentos < 3 && !conectar()) {       // mientras falle, reintenta
       {
         type: "code",
         lang: "java",
-        code: `static void duplicar(int n) { n = n * 2; }
+        code: `// Dentro de una clase, como Cine
+static void duplicar(int n) { n = n * 2; }
 static void ponerEnCero(int[] numeros) { numeros[0] = 0; }
 
 int x = 5;
@@ -652,7 +653,7 @@ ponerEnCero(datos);     // datos[0] ahora es 0: el arreglo es el mismo`,
         items: [
           "Un método, una tarea: si el nombre necesita una «y», probablemente son dos métodos.",
           "Nombres con un verbo, en `camelCase`: `calcularTotal`, `enviarCorreo`.",
-          "Pocos parámetros: más de cuatro suele indicar que faltan agrupar datos en un objeto.",
+          "Pocos parámetros: más de cuatro suele indicar que falta agrupar datos en un objeto.",
         ],
       },
       {
@@ -919,7 +920,7 @@ public class EnvioExpress extends Envio {
       },
       {
         type: "p",
-        text: "`super.costo(km)` llama a la versión de la clase padre y `EnvioExpress` la duplica. Parece cómodo, y en casos chicos lo es. Pero la herencia ata fuerte: si alguien cambia `Envio`, puede romper `EnvioExpress` sin haberla tocado.",
+        text: "`super.costo(km)` llama a la versión de la clase padre y `EnvioExpress` la duplica. Parece cómodo, y en casos pequeños lo es. Pero la herencia ata fuerte: si alguien cambia `Envio`, puede romper `EnvioExpress` sin haberla tocado.",
       },
       { type: "h2", text: "Preferir composición" },
       {
@@ -954,7 +955,7 @@ public class EnvioExpress extends Envio {
           { label: "Relación", values: ["«Es un»: un envío express es un envío", "«Tiene un»: el servicio tiene un notificador"] },
           { label: "Cambiar el comportamiento", values: ["Requiere otra subclase", "Pasas otro objeto"] },
           { label: "Acoplamiento", values: ["Alto: depende del código del padre", "Bajo: depende solo de la interfaz"] },
-          { label: "Cuándo usarla", values: ["Jerarquías chicas pensadas para eso", "La opción por defecto"] },
+          { label: "Cuándo usarla", values: ["Jerarquías pequeñas pensadas para eso", "La opción por defecto"] },
         ],
       },
       {
