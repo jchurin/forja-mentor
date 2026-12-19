@@ -9,7 +9,7 @@ import { Catalog, type CatalogItem } from "./catalog";
 export const metadata: Metadata = {
   title: "Aprende las 50 tecnologías más usadas en ingeniería de software",
   description:
-    "Rutas gratuitas en español con lecciones, ejercicios de código con tests y evaluaciones: JavaScript, Python, Java, C#, Go, Rust, React, Spring, Docker, Kubernetes, AWS, SQL y más.",
+    "Rutas gratuitas en español con lecciones cortas, ejercicios de código con tests y evaluaciones: JavaScript, Python, Java, C#, Go, Rust, React, Spring, Docker, Kubernetes, AWS, SQL e ingeniería de IA (LLMs, RAG y agentes).",
   alternates: { canonical: "/aprender" },
 };
 
