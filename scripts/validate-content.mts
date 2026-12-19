@@ -86,6 +86,10 @@ async function validateSkill(skillId: string) {
     const guided = track.format === "guiado";
     if (guided && track.lessons.length < 15) err(`[${skillId}] formato guiado: ${track.lessons.length} lecciones; mínimo 15 (lecciones cortas, un concepto cada una)`);
     if (track.fastTrack && !track.lessons.some((l) => l.slug === track.fastTrack!.fromSlug)) err(`[${skillId}] fastTrack.fromSlug no existe en la ruta`);
+    for (const [old, target] of Object.entries(track.legacySlugs ?? {})) {
+      if (track.lessons.some((l) => l.slug === old)) err(`[${skillId}] legacySlugs: "${old}" sigue siendo una lección actual`);
+      if (!track.lessons.some((l) => l.slug === target)) err(`[${skillId}] legacySlugs: "${old}" apunta a "${target}", que no existe en la ruta`);
+    }
     const exIds = new Set(((await load<Exercise[]>(join(ROOT, `src/content/exercises/${skillId}.ts`))) ?? []).map((e) => e.id));
     for (const l of track.lessons) {
       const p = `[${skillId}] lección ${l.slug}`;

@@ -10,7 +10,8 @@ export type SkillCategory =
   | "devops"
   | "cloud"
   | "arquitectura"
-  | "practicas";
+  | "practicas"
+  | "ia";
 
 export interface Skill {
   id: string;
@@ -91,6 +92,11 @@ export interface Track {
   format?: "clasico" | "guiado";
   /** Para quien ya tiene experiencia: desde qué lección conviene empezar y por qué */
   fastTrack?: { fromSlug: string; note: string };
+  /**
+   * Slugs de lecciones que ya no existen → lección que hoy cubre ese tema. La página vieja redirige (301),
+   * así no se pierden enlaces ni posicionamiento al reescribir una ruta.
+   */
+  legacySlugs?: Record<string, string>;
 }
 
 export interface QuizQuestion {

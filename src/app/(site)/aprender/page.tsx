@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/aprender" },
 };
 
-const groupOrder = ["Fundamentos y prácticas", "Lenguajes", "Frontend", "Backend", "Mobile", "Bases de datos", "DevOps", "Cloud"];
+const groupOrder = ["Fundamentos y prácticas", "Inteligencia artificial", "Lenguajes", "Frontend", "Backend", "Mobile", "Bases de datos", "DevOps", "Cloud"];
 
 export default async function AprenderPage() {
   const user = await getCurrentUser();
