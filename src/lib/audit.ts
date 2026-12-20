@@ -18,6 +18,11 @@ export type AuditEvent =
   | "account.exported"
   | "exercise.submitted"
   | "runner.rate_limited"
+  | "auth.recovery_codes.generated"
+  | "auth.recover.rate_limited"
+  | "auth.recover.failed"
+  | "auth.recover.success"
+  | "profile.public_changed"
   | "security.csrf_blocked";
 
 /**

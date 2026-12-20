@@ -120,10 +120,12 @@ export function LineChart({
   points,
   title,
   unit = "",
+  xLabel = "Semana",
 }: {
   points: { label: string; value: number }[];
   title: string;
   unit?: string;
+  xLabel?: string;
 }) {
   const w = 640;
   const h = 240;
@@ -166,7 +168,7 @@ export function LineChart({
           </>
         )}
       </svg>
-      <DataTable caption={title} head={["Semana", `Valor${unit ? ` (${unit.trim()})` : ""}`]} rows={points.map((p) => [p.label, p.value])} />
+      <DataTable caption={title} head={[xLabel, `Valor${unit ? ` (${unit.trim()})` : ""}`]} rows={points.map((p) => [p.label, p.value])} />
     </figure>
   );
 }

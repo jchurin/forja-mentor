@@ -59,8 +59,8 @@ export function HeatBar({ value, label, className = "" }: { value: number; label
   );
 }
 
-export function Panel({ children, className = "", as: As = "section" }: { children: ReactNode; className?: string; as?: "section" | "div" | "article" }) {
-  return <As className={`rounded-2xl border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</As>;
+export function Panel({ children, className = "", as: As = "section", id }: { children: ReactNode; className?: string; as?: "section" | "div" | "article"; id?: string }) {
+  return <As id={id} className={`scroll-mt-24 rounded-2xl border border-line bg-surface p-5 sm:p-6 ${className}`}>{children}</As>;
 }
 
 export function Pill({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "accent" | "ember" | "success" | "danger" }) {

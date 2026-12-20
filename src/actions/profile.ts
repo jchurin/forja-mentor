@@ -9,6 +9,7 @@ import { createSession, destroySession, requireUser } from "@/auth/session";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { hashPassword, passwordProblem, verifyPassword, PASSWORD_MAX } from "@/auth/password";
+import { regenerateRecoveryCodes } from "@/auth/recovery";
 
 const profileSchema = z.object({
   name: z.string().trim().max(60),
@@ -75,3 +76,19 @@ export async function changePassword(_prev: PasswordState, formData: FormData): 
   return { ok: true };
 }
 
+
+export type RecoveryState = { codes?: string[]; error?: string };
+
+/** Genera códigos nuevos (invalida los anteriores). Pide la contraseña: una sesión robada no alcanza para tomar la cuenta. */
+export async function createRecoveryCodes(_prev: RecoveryState, formData: FormData): Promise<RecoveryState> {
+  const user = await requireUser("/app/perfil");
+  if (!(await rateLimit(`recovery-gen:${user.id}`, 10, 60 * 60 * 1000))) return { error: "Demasiados intentos. Espera un rato." };
+  const current = String(formData.get("current") ?? "");
+  if (current.length > PASSWORD_MAX * 4) return { error: "La contraseña es demasiado larga." };
+  const row = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, user.id)).get();
+  if (row?.passwordHash && !(await verifyPassword(current, row.passwordHash))) return { error: "La contraseña no es correcta." };
+  const codes = await regenerateRecoveryCodes(user.id);
+  await audit("auth.recovery_codes.generated", user.id);
+  revalidatePath("/app", "layout");
+  return { codes };
+}

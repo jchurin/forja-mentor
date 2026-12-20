@@ -1,3 +1,4 @@
+import { TrackEvent } from "@/components/track-event";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,6 +44,7 @@ export default async function TrackPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <TrackEvent name="track_view" refId={track.slug} />
       <JsonLd
         data={[
           {

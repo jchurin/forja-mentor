@@ -10,6 +10,8 @@ import { LessonBlocks, Inline } from "@/components/rich-text";
 import { Breadcrumbs, Button, LinkButton, Pill } from "@/components/ui";
 import { JsonLd } from "@/components/json-ld";
 import { site } from "@/lib/site";
+import { TrackEvent } from "@/components/track-event";
+import { LessonFeedback } from "@/components/lesson-feedback";
 
 type Params = { params: Promise<{ track: string; lesson: string }> };
 
@@ -113,6 +115,9 @@ export default async function LessonPage({ params }: Params) {
           ))}
         </ul>
       </section>
+
+      <TrackEvent name="lesson_view" refId={slug} endName="lesson_end" />
+      <LessonFeedback slug={slug} />
 
       {practice.length > 0 && (
         <section className="mt-8 rounded-2xl border border-line bg-surface p-5 sm:p-6" aria-labelledby="practica-leccion">
