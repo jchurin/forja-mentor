@@ -1,4 +1,5 @@
 import "server-only";
+import { dayIn } from "@/lib/time-zone";
 import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { allLessons, lessonsForSkill, roadmap, skills, tracks } from "@/content";
@@ -110,7 +111,7 @@ export async function trackProgress(userId: string) {
   }));
 }
 
-export async function recordActivity(userId: string, type: "lesson" | "assessment" | "plan" | "milestone" | "exercise", ref: string, xp: number) {
+export async function recordActivity(userId: string, type: "lesson" | "assessment" | "plan" | "milestone" | "exercise" | "review", ref: string, xp: number) {
   await db.insert(schema.activity).values({ userId, type, ref, xp, createdAt: new Date() }).run();
 }
 
@@ -138,19 +139,41 @@ export async function weeklyActivity(userId: string, weeks = 12) {
   return buckets;
 }
 
-export async function totals(userId: string) {
+/** Días con actividad (en la zona horaria de la persona), racha actual y la mejor racha. */
+export function streaks(dates: Date[], timeZone: string | null | undefined, now = new Date()) {
+  const days = new Set(dates.map((d) => dayIn(d, timeZone)));
+  const step = (day: string, delta: number) => {
+    const d = new Date(`${day}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
+  };
+  // Racha actual: días seguidos terminando hoy (o ayer, si hoy todavía no hubo actividad).
+  let cursor = dayIn(now, timeZone);
+  if (!days.has(cursor)) cursor = step(cursor, -1);
+  let current = 0;
+  while (days.has(cursor)) {
+    current++;
+    cursor = step(cursor, -1);
+  }
+  let best = 0;
+  for (const d of days) {
+    if (days.has(step(d, -1))) continue; // no es el inicio de una racha
+    let len = 0;
+    let c = d;
+    while (days.has(c)) {
+      len++;
+      c = step(c, 1);
+    }
+    best = Math.max(best, len);
+  }
+  return { activeDays: days.size, current, best, activeToday: days.has(dayIn(now, timeZone)) };
+}
+
+export async function totals(userId: string, timeZone?: string | null) {
   const rows = await db.select().from(schema.activity).where(eq(schema.activity.userId, userId)).all();
   const xp = rows.reduce((s, r) => s + r.xp, 0);
-  const days = new Set(rows.map((r) => r.createdAt.toISOString().slice(0, 10)));
-  // racha: días consecutivos con actividad terminando hoy o ayer
-  let streak = 0;
-  const d = new Date();
-  if (!days.has(d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() - 1);
-  while (days.has(d.toISOString().slice(0, 10))) {
-    streak++;
-    d.setUTCDate(d.getUTCDate() - 1);
-  }
-  return { xp, activeDays: days.size, streak, lessonsTotal: allLessons.length };
+  const st = streaks(rows.map((r) => r.createdAt), timeZone);
+  return { xp, activeDays: st.activeDays, streak: st.current, bestStreak: st.best, activeToday: st.activeToday, lessonsTotal: allLessons.length };
 }
 
 function startOfWeek(d: Date) {

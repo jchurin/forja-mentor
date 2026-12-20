@@ -9,6 +9,10 @@ export const users = sqliteTable("users", {
   image: text("image"),
   goalRoleId: text("goal_role_id"),
   weeklyHours: integer("weekly_hours"),
+  /** IANA (p. ej. America/Argentina/Buenos_Aires), validada contra Intl. */
+  timeZone: text("time_zone"),
+  /** Identificador aleatorio del perfil público; nulo = perfil privado. */
+  publicId: text("public_id").unique(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
@@ -55,7 +59,7 @@ export const activity = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    type: text("type", { enum: ["lesson", "assessment", "plan", "milestone", "exercise"] }).notNull(),
+    type: text("type", { enum: ["lesson", "assessment", "plan", "milestone", "exercise", "review"] }).notNull(),
     ref: text("ref").notNull(),
     xp: integer("xp").notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
@@ -146,4 +150,53 @@ export const auditLog = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("audit_user_idx").on(t.userId, t.createdAt), index("audit_event_idx").on(t.event, t.createdAt)],
+);
+
+export const recoveryCodes = sqliteTable(
+  "recovery_codes",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.codeHash] })],
+);
+
+export const eventCounts = sqliteTable(
+  "event_counts",
+  {
+    day: text("day").notNull(),
+    name: text("name").notNull(),
+    ref: text("ref").notNull(),
+    count: integer("count").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.name, t.ref] })],
+);
+
+export const lessonFeedback = sqliteTable(
+  "lesson_feedback",
+  {
+    id: text("id").primaryKey(),
+    lessonSlug: text("lesson_slug").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    helpful: integer("helpful", { mode: "boolean" }).notNull(),
+    comment: text("comment"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("feedback_lesson_idx").on(t.lessonSlug, t.createdAt)],
+);
+
+export const reviewItems = sqliteTable(
+  "review_items",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    questionId: text("question_id").notNull(),
+    skillId: text("skill_id").notNull(),
+    intervalDays: integer("interval_days").notNull(),
+    dueAt: integer("due_at", { mode: "timestamp_ms" }).notNull(),
+    lapses: integer("lapses").notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] }), index("review_due_idx").on(t.userId, t.dueAt)],
 );

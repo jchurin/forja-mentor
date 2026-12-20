@@ -90,17 +90,16 @@ test.describe("Ejercicios de código", () => {
     await expect(page.getByTestId("submit-verdict")).toContainText("¡Solución aceptada!");
   });
 
-  test("Python en contenedor aislado (si el runner está instalado)", async ({ page }) => {
+  test("Python corre online en WebAssembly: falla el inicial y se acepta la solución", async ({ page }) => {
     const ex = await pick("python", "io");
     await login(page);
     await page.goto(`/aprender/${await trackSlugFor("python")}/practica/${ex.id}`);
+    await page.getByRole("button", { name: "Ejecutar tests" }).click();
+    await expect(page.getByTestId("run-summary")).toContainText(/de \d+ tests correctos/, { timeout: 30_000 });
+    await expect(page.getByTestId("run-results")).not.toContainText("versión online");
     await setCode(page, ex.solution);
     await page.getByRole("button", { name: "Enviar solución" }).click();
-    const results = page.getByTestId("run-results");
-    await expect(results).toContainText(/Solución aceptada|no está instalado|versión online/, { timeout: 60_000 });
-    const text = await results.innerText();
-    test.skip(text.includes("no está instalado") || text.includes("versión online"), "Runner de Python no disponible en este entorno");
-    await expect(page.getByTestId("submit-verdict")).toContainText("¡Solución aceptada!");
+    await expect(page.getByTestId("submit-verdict")).toContainText("¡Solución aceptada!", { timeout: 30_000 });
   });
 
   test("el borrador se conserva al recargar", async ({ page }) => {

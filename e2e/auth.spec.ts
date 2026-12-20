@@ -93,11 +93,11 @@ test.describe("Autenticación", () => {
     await other.waitForURL("**/app");
 
     await page.goto("/app/perfil");
-    await page.getByLabel("Contraseña actual").fill("no-es-la-clave");
+    await page.getByLabel("Contraseña actual", { exact: true }).fill("no-es-la-clave");
     await page.getByLabel("Contraseña nueva").fill("una-clave-nueva-larga");
     await page.getByRole("button", { name: "Cambiar contraseña" }).click();
     await expect(alert(page)).toContainText("actual no es correcta");
-    await page.getByLabel("Contraseña actual").fill(PASSWORD);
+    await page.getByLabel("Contraseña actual", { exact: true }).fill(PASSWORD);
     await page.getByLabel("Contraseña nueva").fill("una-clave-nueva-larga");
     await page.getByRole("button", { name: "Cambiar contraseña" }).click();
     await expect(page.getByRole("status").filter({ hasText: "tu contraseña cambió" })).toBeVisible();

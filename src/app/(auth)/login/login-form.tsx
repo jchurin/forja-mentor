@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { login, register, type AuthState } from "../actions";
 import { Button, buttonClass } from "@/components/ui";
 import { EmailField, PasswordField } from "@/components/password-field";
@@ -14,6 +14,12 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "regis
   const error = state.status === "error" ? state : null;
   const generalError = error && !error.field ? error.message : undefined;
   const nextQuery = next !== "/app" ? `?next=${encodeURIComponent(next)}` : "";
+  const [timeZone, setTimeZone] = useState("");
+  useEffect(() => {
+    try {
+      setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone ?? "");
+    } catch {}
+  }, []);
 
   return (
     <div className="mt-6 space-y-5">
@@ -30,6 +36,7 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "regis
       )}
       <form action={action} noValidate className="space-y-4">
         <input type="hidden" name="next" value={next} />
+        <input type="hidden" name="timeZone" value={timeZone} />
         {generalError && (
           <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm">{generalError}</p>
         )}
@@ -41,6 +48,11 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "regis
           hint={isLogin ? undefined : "Al menos 10 caracteres. Una frase larga es más fácil de recordar y más segura."}
           error={error?.field === "password" ? error.message : undefined}
         />
+        {isLogin && (
+          <p className="-mt-1 text-right text-sm">
+            <Link href="/recuperar" className="font-semibold text-accent hover:underline">¿Olvidaste tu contraseña?</Link>
+          </p>
+        )}
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
           {pending ? (isLogin ? "Entrando…" : "Creando tu cuenta…") : isLogin ? "Entrar" : "Crear cuenta"}
         </Button>

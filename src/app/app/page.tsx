@@ -8,6 +8,11 @@ import { roleById, skillById } from "@/content";
 import { RadarChart, StatTile } from "@/components/charts";
 import { RoadmapLine } from "@/components/roadmap-line";
 import { HeatBar, LinkButton, Panel } from "@/components/ui";
+import { dueCount } from "@/server/review";
+import { earnedBadges } from "@/server/badges";
+import { BadgeGrid } from "@/components/badge-grid";
+import { remainingRecoveryCodes } from "@/auth/recovery";
+import { hasPassword } from "@/auth/users";
 
 export const metadata: Metadata = { title: "Mi panel" };
 
@@ -18,10 +23,11 @@ export default async function Dashboard() {
   const done = await completedLessonSlugs(user.id);
   const solved = await solvedExerciseIds(user.id);
   const recs = mentorRecommendations(statuses, plan, done, solved);
-  const t = await totals(user.id);
+  const t = await totals(user.id, user.timeZone);
   const rm = roadmapStatus(statuses);
   const tracks = (await trackProgress(user.id)).filter((p) => p.done > 0 && p.done < p.total).slice(0, 3);
   const firstName = user.name?.split(" ")[0];
+  const [due, badges, codesLeft, withPassword] = await Promise.all([dueCount(user.id), earnedBadges(user.id, user.timeZone), remainingRecoveryCodes(user.id), hasPassword(user.id)]);
 
   const radarSkills = plan
     ? plan.items.map((i) => i.skillId)
@@ -41,12 +47,35 @@ export default async function Dashboard() {
         </p>
       </header>
 
+      {withPassword && codesLeft === 0 && (
+        <p role="note" className="flex flex-col gap-3 rounded-2xl border border-ember/50 bg-ember-soft p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="recovery-banner">
+          <span><strong>Protege tu cuenta.</strong> Forja no manda emails: si olvidas tu contraseña, solo un código de recuperación te deja volver a entrar.</span>
+          <LinkButton href="/app/perfil#recuperacion" size="sm" variant="secondary">Generar códigos</LinkButton>
+        </p>
+      )}
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatTile
+          label="Racha"
+          value={`${t.streak} ${t.streak === 1 ? "día" : "días"}`}
+          hint={t.activeToday ? `Hoy ya sumaste · mejor: ${t.bestStreak}` : t.streak > 0 ? "Aprende algo hoy para no cortarla" : `Mejor racha: ${t.bestStreak}`}
+        />
         <StatTile label="Experiencia" value={`${t.xp} XP`} />
         <StatTile label="Lecciones completadas" value={`${done.size}`} hint={`de ${t.lessonsTotal}`} />
-        <StatTile label="Ejercicios resueltos" value={`${solved.size}`} hint={`Racha: ${t.streak} ${t.streak === 1 ? "día" : "días"}`} />
-        <StatTile label="Habilidades validadas" value={statuses.filter((s) => s.validatedLevel > 0).length} hint={`de ${statuses.length}`} />
+        <StatTile label="Ejercicios resueltos" value={`${solved.size}`} hint={`${statuses.filter((s) => s.validatedLevel > 0).length} habilidades validadas`} />
       </div>
+
+      {due > 0 && (
+        <Panel className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-xl font-semibold">Repaso de hoy</h2>
+            <p className="text-ink-2" data-testid="review-due">
+              {due} {due === 1 ? "pregunta que fallaste vuelve" : "preguntas que fallaste vuelven"} hoy. Unos minutos alcanzan para fijarlas.
+            </p>
+          </div>
+          <LinkButton href="/app/repaso">Repasar ahora</LinkButton>
+        </Panel>
+      )}
 
       <Panel>
         <h2 className="text-xl font-semibold">Qué hacer ahora</h2>
@@ -115,6 +144,15 @@ export default async function Dashboard() {
           </Panel>
         </div>
       </div>
+
+      <Panel>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-xl font-semibold">Insignias</h2>
+          <Link href="/app/perfil#publico" className="text-sm font-semibold text-accent hover:underline">Compartir mis insignias</Link>
+        </div>
+        <BadgeGrid badges={badges.slice(-6).reverse()} empty="Completa tu primera lección para ganar la primera." />
+        {badges.length > 6 && <p className="mt-3 text-sm text-ink-2">Y {badges.length - 6} más en tu perfil público.</p>}
+      </Panel>
 
       <Panel>
         <h2 className="mb-6 text-xl font-semibold">Tu lugar en el roadmap</h2>

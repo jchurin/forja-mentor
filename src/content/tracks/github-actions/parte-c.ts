@@ -312,8 +312,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "\${{ inputs.node-version }}", cache: npm }
       - run: npm ci && npm test`,
         caption: "El equipo de plataforma mantiene este archivo en un repositorio central.",
@@ -439,7 +439,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with: { node-version: "\${{ inputs.node-version }}", cache: npm }
     - run: npm ci --no-audit --no-fund
       shell: bash               # obligatorio en cada run de una acción compuesta`,
@@ -449,7 +449,7 @@ runs:
         type: "code",
         lang: "yaml",
         code: `steps:
-  - uses: actions/checkout@v6
+  - uses: actions/checkout@v7
   - uses: ./.github/actions/preparar-node   # acción local del mismo repo
     with: { node-version: "22" }
   - run: npm run e2e`,
@@ -610,8 +610,8 @@ updates:
       },
       {
         type: "try",
-        prompt: "Revisas un workflow con estas tres líneas: `actions/checkout@v6`, `alguien/deploy@main` y `otro/lint@v2`. Ordénalas de mayor a menor riesgo y di qué harías con cada una.",
-        answer: "Mayor riesgo: `alguien/deploy@main`, una rama que cambia sin aviso; fíjala por SHA o reemplázala. Después, `otro/lint@v2`, una etiqueta movible de un tercero; fíjala por SHA. Menor riesgo: `actions/checkout@v6`, oficial; la etiqueta es aceptable, aunque también podrías fijar el SHA.",
+        prompt: "Revisas un workflow con estas tres líneas: `actions/checkout@v7`, `alguien/deploy@main` y `otro/lint@v2`. Ordénalas de mayor a menor riesgo y di qué harías con cada una.",
+        answer: "Mayor riesgo: `alguien/deploy@main`, una rama que cambia sin aviso; fíjala por SHA o reemplázala. Después, `otro/lint@v2`, una etiqueta movible de un tercero; fíjala por SHA. Menor riesgo: `actions/checkout@v7`, oficial; la etiqueta es aceptable, aunque también podrías fijar el SHA.",
       },
       {
         type: "check",
@@ -722,7 +722,7 @@ updates:
       {
         type: "callout",
         tone: "warning",
-        text: "Regla práctica: con `pull_request_target`, nunca hagas checkout del código del PR (`ref: github.event.pull_request.head.sha`) ni lo ejecutes. Para correr tests, usa `pull_request`, que no recibe secretos en forks.",
+        text: "Regla práctica: con `pull_request_target`, nunca hagas checkout del código del PR (`ref: github.event.pull_request.head.sha`) ni lo ejecutes. Para correr tests, usa `pull_request`, que no recibe secretos en forks. La v7 de `actions/checkout` ya bloquea el checkout de PRs de forks en `pull_request_target`, pero no te apoyes solo en eso: otras acciones o un `git fetch` manual no lo bloquean.",
       },
       {
         type: "try",

@@ -349,7 +349,7 @@ def create_app(overrides: dict | None = None) -> Flask:
       },
       {
         type: "p",
-        text: "Genérala con `python -c \"import secrets; print(secrets.token_hex(32))\"`, usa una distinta por entorno y entrégala por variable de entorno o con el gestor de secretos de tu plataforma. Si se filtra, cámbiala: Flask admite `SECRET_KEY_FALLBACKS` para que las sesiones firmadas con la clave anterior sigan valiendo durante el cambio.",
+        text: "Genérala con `python -c \"import secrets; print(secrets.token_hex(32))\"`, usa una distinta por entorno y entrégala por variable de entorno o con el gestor de secretos de tu plataforma. Para rotarla de forma planificada, Flask 3.1 admite `SECRET_KEY_FALLBACKS`: las sesiones firmadas con la clave anterior siguen valiendo durante el cambio. Si se filtra, en cambio, reemplázala sin dejar la vieja como respaldo: se cierran todas las sesiones, y es lo correcto.",
       },
       {
         type: "callout",

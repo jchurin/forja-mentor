@@ -11,7 +11,7 @@ export default async function ReportesPage() {
   const user = await requireUser("/app/reportes");
   const statuses = await skillStatuses(user.id);
   const weekly = await weeklyActivity(user.id, 12);
-  const t = await totals(user.id);
+  const t = await totals(user.id, user.timeZone);
   const history = await finishedAssessments(user.id);
   const tracks = await trackProgress(user.id);
   const rm = roadmapStatus(statuses);

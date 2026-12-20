@@ -28,7 +28,7 @@ export function SideNav() {
   return (
     <nav aria-label="Panel" className="hidden lg:block">
       <ul className="space-y-1">
-        {[...appLinks, { href: "/roadmap", label: "Roadmap", icon: "M5 12h14M12 5l7 7-7 7" }, { href: "/mentor", label: "Mentor", icon: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0" }].map((l) => {
+        {[...appLinks, { href: "/app/repaso", label: "Repaso", icon: "M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" }, { href: "/roadmap", label: "Roadmap", icon: "M5 12h14M12 5l7 7-7 7" }, { href: "/mentor", label: "Mentor", icon: "M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0" }].map((l) => {
           const active = isActive(pathname, l.href);
           return (
             <li key={l.href}>

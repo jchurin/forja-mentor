@@ -11,6 +11,7 @@ import { questionById, questionsForSkill, quizSizeFor } from "@/content/quiz-ban
 import { newId } from "@/lib/crypto";
 import { rateLimit } from "@/lib/rate-limit";
 import { recordActivity } from "@/server/progress";
+import { scheduleMissed } from "@/server/review";
 
 const ATTEMPT_TTL = 30 * 60 * 1000;
 
@@ -102,7 +103,12 @@ export async function submitAssessment(formData: FormData) {
     .set({ answers, score, validatedLevel, verdict, finishedAt: new Date() })
     .where(and(eq(schema.assessments.id, id), isNull(schema.assessments.finishedAt)))
     .run();
-  if (res.rowsAffected > 0) await recordActivity(user.id, "assessment", a.skillId, 15 + Math.round(score / 5));
+  if (res.rowsAffected > 0) {
+    await recordActivity(user.id, "assessment", a.skillId, 15 + Math.round(score / 5));
+    // Lo que falló vuelve mañana al repaso espaciado.
+    const missed = a.questionIds.filter((qid, i) => questionById.get(qid) && answers[i] !== questionById.get(qid)!.answer);
+    await scheduleMissed(user.id, missed.map((questionId) => ({ questionId, skillId: a.skillId })));
+  }
   revalidatePath("/app", "layout");
   redirect(`/app/evaluaciones/${id}`);
 }

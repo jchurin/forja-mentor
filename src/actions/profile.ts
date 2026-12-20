@@ -9,6 +9,8 @@ import { createSession, destroySession, requireUser } from "@/auth/session";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { hashPassword, passwordProblem, verifyPassword, PASSWORD_MAX } from "@/auth/password";
+import { regenerateRecoveryCodes } from "@/auth/recovery";
+import { randomToken } from "@/lib/crypto";
 
 const profileSchema = z.object({
   name: z.string().trim().max(60),
@@ -75,3 +77,30 @@ export async function changePassword(_prev: PasswordState, formData: FormData): 
   return { ok: true };
 }
 
+
+export type RecoveryState = { codes?: string[]; error?: string };
+
+/** Genera códigos nuevos (invalida los anteriores). Pide la contraseña: una sesión robada no alcanza para tomar la cuenta. */
+export async function createRecoveryCodes(_prev: RecoveryState, formData: FormData): Promise<RecoveryState> {
+  const user = await requireUser("/app/perfil");
+  if (!(await rateLimit(`recovery-gen:${user.id}`, 10, 60 * 60 * 1000))) return { error: "Demasiados intentos. Espera un rato." };
+  const current = String(formData.get("current") ?? "");
+  if (current.length > PASSWORD_MAX * 4) return { error: "La contraseña es demasiado larga." };
+  const row = await db.select({ passwordHash: schema.users.passwordHash }).from(schema.users).where(eq(schema.users.id, user.id)).get();
+  if (row?.passwordHash && !(await verifyPassword(current, row.passwordHash))) return { error: "La contraseña no es correcta." };
+  const codes = await regenerateRecoveryCodes(user.id);
+  await audit("auth.recovery_codes.generated", user.id);
+  revalidatePath("/app", "layout");
+  return { codes };
+}
+
+/** Perfil público de insignias: opcional. Al apagarlo y volver a prenderlo cambia el enlace. */
+export async function setPublicProfile(formData: FormData) {
+  const user = await requireUser("/app/perfil");
+  if (!(await rateLimit(`public:${user.id}`, 20, 60 * 60 * 1000))) redirect("/app/perfil?error=rate#publico");
+  const on = formData.get("public") === "1";
+  await db.update(schema.users).set({ publicId: on ? randomToken(16) : null }).where(eq(schema.users.id, user.id)).run();
+  await audit("profile.public_changed", user.id, { public: on });
+  revalidatePath("/app/perfil");
+  redirect("/app/perfil#publico");
+}

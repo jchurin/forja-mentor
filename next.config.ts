@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   experimental: { serverActions: { bodySizeLimit: "256kb" } },
-  serverExternalPackages: ["@libsql/client", "libsql", "quickjs-emscripten", "sql.js", "sucrase", "yaml", "node-html-parser"],
+  serverExternalPackages: ["@libsql/client", "libsql", "quickjs-emscripten", "sql.js", "sucrase", "yaml", "node-html-parser", "@aws-sdk/client-s3", "pyodide"],
   // El sandbox de JS/TS/SQL corre en un proceso Node aparte que carga estos archivos por ruta:
   // hay que incluirlos explícitamente en el bundle de las funciones serverless.
   outputFileTracingIncludes: {
