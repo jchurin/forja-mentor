@@ -182,7 +182,7 @@ const lessons: Lesson[] = [
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready" --health-interval 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci && npm run test:integracion
         env:
           DATABASE_URL: postgres://postgres:test@localhost:5432/postgres`,
@@ -284,8 +284,8 @@ const lessons: Lesson[] = [
         os: [ubuntu-latest, windows-latest]
         node: [22, 24]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: "\${{ matrix.node }}", cache: npm }
       - run: npm ci && npm test`,
         caption: "2 sistemas × 2 versiones = 4 jobs que corren en paralelo.",
@@ -413,7 +413,7 @@ const lessons: Lesson[] = [
       {
         type: "code",
         lang: "yaml",
-        code: `- uses: actions/setup-node@v6
+        code: `- uses: actions/setup-node@v7
   with:
     node-version: 24
     cache: npm               # también pnpm o yarn
@@ -444,7 +444,7 @@ const lessons: Lesson[] = [
       {
         type: "code",
         lang: "yaml",
-        code: `- uses: actions/cache@v4
+        code: `- uses: actions/cache@v6
   with:
     path: ~/.cache/ms-playwright        # navegadores de Playwright
     key: \${{ runner.os }}-pw-\${{ hashFiles('package-lock.json') }}
@@ -530,7 +530,7 @@ const lessons: Lesson[] = [
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci && npm run build
       - uses: actions/upload-artifact@v4
         with: { name: web, path: dist/, retention-days: 7 }
@@ -555,7 +555,7 @@ const lessons: Lesson[] = [
       {
         type: "callout",
         tone: "info",
-        text: "Los ejemplos usan la versión `v4` de las acciones de artefactos, que es la que pide el ejercicio de esta lección. Si en el README ves una versión mayor más nueva, se usa igual; desde la v4, los nombres de artefacto no pueden repetirse dentro de un run.",
+        text: "Los ejemplos usan la versión `v4` de las acciones de artefactos, que es la que pide el ejercicio de esta lección. Ya hay versiones mayores más nuevas (revisa el README y sus notas de versión); para estos ejemplos se usan igual. Desde la v4, los nombres de artefacto no pueden repetirse dentro de un run.",
       },
       {
         type: "check",
@@ -689,7 +689,7 @@ const lessons: Lesson[] = [
     env:
       REGION: \${{ vars.REGION }}              # variable: no sensible
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Publicar en npm
         env:
           NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}   # solo en este step
@@ -774,7 +774,7 @@ jobs:
   test:
     runs-on: ubuntu-latest    # hereda contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci && npm test
   comentar:
     needs: test

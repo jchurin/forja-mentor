@@ -427,6 +427,11 @@ REST_FRAMEWORK = {
         text: "Con `IsAuthenticated` como permiso por defecto, todo endpoint exige estar identificado, y abres a propósito lo público con `permission_classes = [AllowAny]`. La sesión sirve para una web en tu mismo dominio y exige CSRF, igual que los formularios. Para apps móviles se usan tokens: un código que la app manda en cada petición. Una variante muy usada es el JWT, un token firmado que el servidor verifica sin buscarlo en la base, con el paquete `djangorestframework-simplejwt`.",
       },
       {
+        type: "callout",
+        tone: "warning",
+        text: "`TokenAuthentication` guarda los tokens en una tabla propia. Para usarla, agrega `\"rest_framework.authtoken\"` a `INSTALLED_APPS` y corre `python manage.py migrate`; sin eso, la tabla no existe y el login con token falla.",
+      },
+      {
         type: "check",
         question: "Un compañero agrega un endpoint nuevo y se olvida de poner `permission_classes`. Con la configuración de arriba, ¿qué pasa si alguien lo llama sin iniciar sesión?",
         options: [

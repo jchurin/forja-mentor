@@ -430,7 +430,7 @@ def get_settings() -> Settings:
       },
       {
         type: "p",
-        text: "`BaseSettings` funciona como un modelo de Pydantic, pero llena los campos desde variables de entorno: `database_url` lee `APP_DATABASE_URL` por el `env_prefix`. Valida los tipos igual que siempre. En desarrollo también lee un archivo `.env`. Se instala aparte: `pip install pydantic-settings`.",
+        text: "`BaseSettings` funciona como un modelo de Pydantic, pero llena los campos desde variables de entorno: `database_url` lee `APP_DATABASE_URL` por el `env_prefix`. Valida los tipos igual que siempre. En desarrollo también lee un archivo `.env`. Es un paquete aparte de Pydantic: las versiones recientes de `fastapi[standard]` ya lo incluyen, y si instalaste FastAPI sin extras lo agregas con `pip install pydantic-settings`.",
       },
       {
         type: "p",

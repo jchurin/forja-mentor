@@ -594,7 +594,6 @@ class PedidoControllerTest {
         type: "code",
         lang: "java",
         code: `@DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Testcontainers
 class PedidoRepositoryTest {
     @Container
@@ -612,7 +611,7 @@ class PedidoRepositoryTest {
       },
       {
         type: "p",
-        text: "`@DataJpaTest` carga solo lo de JPA: entidades, repositorios y Flyway. `@Container` levanta PostgreSQL antes de los tests. `@ServiceConnection` le pasa a Spring la dirección y la contraseña del contenedor, sin que escribas nada. `Replace.NONE` evita que Spring cambie tu base por una en memoria.",
+        text: "`@DataJpaTest` carga solo lo de JPA: entidades, repositorios y Flyway. `@Container` levanta PostgreSQL antes de los tests. `@ServiceConnection` le pasa a Spring la dirección y la contraseña del contenedor, sin que escribas nada. Como esa base viene de un contenedor, `@DataJpaTest` no la cambia por una en memoria. En tutoriales viejos verás además `@AutoConfigureTestDatabase(replace = Replace.NONE)`: con `@ServiceConnection` ya no hace falta.",
       },
       {
         type: "p",

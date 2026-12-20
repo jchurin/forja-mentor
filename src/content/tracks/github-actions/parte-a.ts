@@ -146,7 +146,7 @@ jobs:
     runs-on: ubuntu-latest    # runner: en qué máquina
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6   # step: descarga tu código
+      - uses: actions/checkout@v7   # step: descarga tu código
       - run: npm ci                 # step: instala dependencias
       - run: npm test               # step: corre los tests`,
         caption: "Un workflow mínimo. El archivo va en la carpeta .github/workflows/ de tu repositorio.",
@@ -410,8 +410,8 @@ jobs:
         type: "code",
         lang: "yaml",
         code: `steps:
-  - uses: actions/checkout@v6      # dueño/repositorio@versión
-  - uses: actions/setup-node@v6
+  - uses: actions/checkout@v7      # dueño/repositorio@versión
+  - uses: actions/setup-node@v7
     with:                          # parámetros (inputs) de la acción
       node-version: 24
       cache: npm                   # guarda las descargas de npm entre runs
@@ -423,7 +423,7 @@ jobs:
         type: "list",
         items: [
           "`actions/checkout`: la acción `checkout` del usuario `actions`, que es GitHub.",
-          "`@v6`: la versión de la acción que quieres usar.",
+          "`@v7`: la versión de la acción que quieres usar.",
           "`with`: los parámetros. Cada acción documenta los suyos en su página de GitHub.",
           "`cache: npm`: guarda los paquetes descargados para que el próximo run instale más rápido.",
         ],
@@ -435,7 +435,7 @@ jobs:
       },
       {
         type: "check",
-        question: "Tu proyecto usa Node 22 y el workflow tiene `uses: actions/setup-node@v6` sin `with`. ¿Qué problema puede aparecer?",
+        question: "Tu proyecto usa Node 22 y el workflow tiene `uses: actions/setup-node@v7` sin `with`. ¿Qué problema puede aparecer?",
         options: [
           "Ninguno: setup-node siempre adivina la versión correcta.",
           "Que no quede claro qué versión de Node se usa; hay que indicarla con `node-version`.",
@@ -447,7 +447,7 @@ jobs:
       { type: "h2", text: "Siempre con una versión fija" },
       {
         type: "p",
-        text: "Lo que va después de la `@` dice qué versión del código de la acción se ejecuta. Puedes poner una etiqueta de versión, como `@v6`, o el identificador exacto de un commit, llamado SHA. Lo que nunca debes poner es el nombre de una rama, como `@main`.",
+        text: "Lo que va después de la `@` dice qué versión del código de la acción se ejecuta. Puedes poner una etiqueta de versión, como `@v7`, o el identificador exacto de un commit, llamado SHA. Lo que nunca debes poner es el nombre de una rama, como `@main`.",
       },
       {
         type: "compare",
@@ -455,19 +455,19 @@ jobs:
         columns: ["Qué pasa"],
         rows: [
           { label: "@main", values: ["Cada run puede traer código distinto, sin revisión. Evítalo."] },
-          { label: "@v6", values: ["Usa la última versión compatible de la v6. Cómodo para acciones oficiales."] },
+          { label: "@v7", values: ["Usa la última versión compatible de la v7. Cómodo para acciones oficiales."] },
           { label: "@ y el SHA de 40 caracteres", values: ["Siempre el mismo código exacto. Lo recomendado para acciones de terceros."] },
         ],
       },
       {
         type: "callout",
         tone: "info",
-        text: "Las acciones oficiales publican versiones mayores nuevas cada tanto (`v4`, `v5`, `v6`…). La forma de usarlas casi no cambia. Revisa el README de cada acción para ver su versión actual. Si un ejercicio te pide una versión concreta, como `@v4`, úsala: lo que aprendes es igual.",
+        text: "Las acciones oficiales publican versiones mayores nuevas cada tanto (`v5`, `v6`, `v7`…). La forma de usarlas casi no cambia. Revisa el README de cada acción para ver su versión actual. Si un ejercicio te pide una versión concreta, como `@v4`, úsala: lo que aprendes es igual.",
       },
       {
         type: "try",
         prompt: "Escribe los steps de un CI para un proyecto Node que use Node 22, active la caché de npm, instale con `npm ci` y corra `npm test`. Usa versiones fijas en las acciones.",
-        answer: "`- uses: actions/checkout@v6`, luego `- uses: actions/setup-node@v6` con `with:` `node-version: 22` y `cache: npm`, después `- run: npm ci` y `- run: npm test`. Usa `npm ci` y no `npm install`: instala exactamente lo del lockfile y falla si no coincide.",
+        answer: "`- uses: actions/checkout@v7`, luego `- uses: actions/setup-node@v7` con `with:` `node-version: 22` y `cache: npm`, después `- run: npm ci` y `- run: npm test`. Usa `npm ci` y no `npm install`: instala exactamente lo del lockfile y falla si no coincide.",
       },
       {
         type: "callout",
@@ -494,7 +494,7 @@ jobs:
     keyTakeaways: [
       "Una acción es un paso reutilizable; se usa con `uses: dueño/repo@versión`.",
       "Los parámetros de una acción se pasan con `with`; cada acción documenta sus inputs.",
-      "Fija siempre una versión (`@v6` o un SHA); nunca uses una rama como `@main`.",
+      "Fija siempre una versión (`@v7` o un SHA); nunca uses una rama como `@main`.",
       "En CI instala con `npm ci` y activa la caché de npm con `cache: npm` en setup-node.",
     ],
     practice: ["github-actions-primer-ci"],
@@ -867,12 +867,12 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci && npm run lint
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: npm ci && npm test
   build:
     needs: [lint, test]          # espera a que ambos terminen bien
@@ -935,7 +935,7 @@ jobs:
     outputs:
       numero: \${{ steps.leer.outputs.numero }}  # publica el output del step
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - id: leer                                 # id para referirse al step
         run: echo "numero=$(jq -r .version package.json)" >> "$GITHUB_OUTPUT"
   anunciar:
