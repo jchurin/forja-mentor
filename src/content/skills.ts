@@ -17,6 +17,11 @@ export const skills: Skill[] = [
   { id: "apis", kind: "concepto", name: "HTTP y APIs", category: "backend", description: "Protocolo HTTP, diseño de APIs REST, autenticación y versionado." },
   { id: "devops", kind: "concepto", name: "DevOps, CI/CD y observabilidad", category: "devops", description: "Integración y entrega continua, observabilidad y cultura DevOps." },
   { id: "arquitectura", kind: "concepto", name: "Arquitectura de software", category: "arquitectura", description: "Principios SOLID, capas, patrones de diseño y arquitectura limpia." },
+  // ── Ingeniería de IA ─────────────────────────────────────
+  { id: "llm-apps", kind: "concepto", name: "LLMs en aplicaciones", category: "ia", description: "Cómo funcionan los modelos de lenguaje y cómo integrarlos en un producto: APIs, tokens y costos, prompts, salida estructurada, streaming y uso de herramientas." },
+  { id: "rag", kind: "concepto", name: "RAG y búsqueda semántica", category: "ia", description: "Embeddings, fragmentación de documentos, bases vectoriales, búsqueda híbrida y re-ranking para responder con tus propios datos." },
+  { id: "ai-agents", kind: "concepto", name: "Agentes de IA", category: "ia", description: "El ciclo de un agente, herramientas y MCP, manejo de contexto, planificación, límites y supervisión humana." },
+  { id: "llm-evals", kind: "concepto", name: "Evals, seguridad y LLMOps", category: "ia", description: "Medir la calidad de un sistema con LLMs, prevenir inyección de prompts y fugas de datos, y operar con costos y latencia bajo control." },
   { id: "diseno-sistemas", kind: "concepto", name: "Diseño de sistemas", category: "arquitectura", description: "Escalabilidad, caché, colas, bases de datos distribuidas y trade-offs de diseño." },
 
   // ── Lenguajes (17) ────────────────────────────────────────
@@ -96,4 +101,5 @@ export const categoryLabels: Record<Skill["category"], string> = {
   cloud: "Cloud",
   arquitectura: "Arquitectura",
   practicas: "Prácticas",
+  ia: "Inteligencia artificial",
 };

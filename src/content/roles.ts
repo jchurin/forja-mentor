@@ -2,7 +2,7 @@ export interface CareerRole {
   id: string;
   title: string;
   /** Agrupación para la interfaz */
-  area: "Frontend" | "Backend" | "Full-stack" | "Mobile" | "Infraestructura" | "Datos" | "Sistemas" | "Arquitectura";
+  area: "Frontend" | "Backend" | "Full-stack" | "Mobile" | "Infraestructura" | "Datos" | "Sistemas" | "Arquitectura" | "IA";
   description: string;
   skills: { skillId: string; level: number }[];
 }
@@ -47,6 +47,8 @@ export const careerRoles: CareerRole[] = [
     skills: [s("python", 4), s("sql", 4), s("postgresql", 3), s("mongodb", 2), s("elasticsearch", 2), s("redis", 2), s("algoritmos", 3), s("estructuras-datos", 3)] },
   { id: "sistemas", area: "Sistemas", title: "Ingeniería de sistemas (C / C++ / Rust)", description: "Software de bajo nivel, rendimiento y sistemas embebidos.",
     skills: [s("c", 4), s("cpp", 4), s("rust", 3), s("linux", 3), s("algoritmos", 4), s("estructuras-datos", 4)] },
+  { id: "ai-engineer", area: "IA", title: "AI Software Engineer", description: "Productos con modelos de lenguaje: integración de LLMs, RAG, agentes y evaluación en producción.",
+    skills: [s("python", 4), s("typescript", 3), s("apis", 4), s("llm-apps", 4), s("rag", 4), s("ai-agents", 3), s("llm-evals", 4), s("postgresql", 3), s("docker", 3), s("testing", 3), s("seguridad", 3)] },
   { id: "arquitecto", area: "Arquitectura", title: "Senior / Arquitecto/a de software", description: "Diseño de sistemas escalables y decisiones de largo plazo.",
     skills: [s("arquitectura", 4), s("diseno-sistemas", 4), s("seguridad", 3), s("devops", 3), s("kubernetes", 3), s("testing", 4), s("postgresql", 3), s("redis", 3)] },
 ];

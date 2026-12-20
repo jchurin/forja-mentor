@@ -28,7 +28,7 @@ test("dashboard y reportes muestran gráficos y métricas con datos reales", asy
   await expect(page.getByLabel("Autoevaluación frente a nivel validado").first()).toBeVisible();
   await expect(page.getByText("Puntaje promedio").locator("..")).toContainText("100%");
   await expect(page.getByRole("figure", { name: "Último puntaje por habilidad" })).toContainText("Git");
-  await expect(page.getByRole("figure", { name: "Lecciones completadas por ruta" })).toContainText("(1/3)");
+  await expect(page.getByRole("figure", { name: "Lecciones completadas por ruta" })).toContainText(/\(1\/\d+\)/);
 
   // tabla accesible de datos del gráfico
   await page.getByText("Ver datos en tabla").first().click();

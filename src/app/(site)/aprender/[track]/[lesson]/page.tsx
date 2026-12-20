@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { allLessons, lessonBySlug, trackBySlug, skillById } from "@/content";
 import { getCurrentUser } from "@/auth/session";
 import { completedLessonSlugs } from "@/server/progress";
@@ -34,6 +34,11 @@ export default async function LessonPage({ params }: Params) {
   const { track: trackSlug, lesson: slug } = await params;
   const lesson = lessonBySlug.get(slug);
   const track = trackBySlug.get(trackSlug);
+  if (!lesson && track) {
+    // Lección de una versión anterior de la ruta: redirige a la que hoy cubre ese tema.
+    const target = track.legacySlugs?.[slug];
+    if (target && lessonBySlug.get(target)?.trackSlug === trackSlug) permanentRedirect(`/aprender/${trackSlug}/${target}`);
+  }
   if (!lesson || !track || lesson.trackSlug !== trackSlug) notFound();
   const user = await getCurrentUser();
   const isDone = user ? (await completedLessonSlugs(user.id)).has(slug) : false;

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { expectNoHorizontalOverflow, login } from "./helpers";
 
-const publicPages = ["/", "/aprender", "/aprender/react", "/aprender/javascript/javascript-funciones-scope-y-closures", "/aprender/aws/aws-regiones-y-zonas-de-disponibilidad", "/roadmap", "/mentor", "/login", "/registro"];
+const publicPages = ["/", "/aprender", "/aprender/react", "/aprender/javascript/javascript-scope-y-closures", "/aprender/llm-apps", "/aprender/aws/aws-regiones-y-zonas-de-disponibilidad", "/roadmap", "/mentor", "/login", "/registro"];
 const privatePages = ["/app", "/app/plan", "/app/evaluaciones", "/app/reportes", "/app/perfil"];
 
 async function axe(page: import("@playwright/test").Page) {

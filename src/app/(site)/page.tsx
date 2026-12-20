@@ -23,7 +23,7 @@ const faqs = [
   },
   {
     q: "¿Qué tecnologías puedo aprender?",
-    a: "Las 50 tecnologías más usadas en la industria según la encuesta de Stack Overflow 2025: lenguajes como JavaScript, Python, Java, C#, Go y Rust; frameworks como React, Angular, Spring Boot, Django y Laravel; bases de datos como PostgreSQL, MongoDB y Redis; y Docker, Kubernetes, Terraform, AWS, Azure y Google Cloud.",
+    a: "Las 50 tecnologías más usadas en la industria según la encuesta de Stack Overflow 2025: lenguajes como JavaScript, Python, Java, C#, Go y Rust; frameworks como React, Angular, Spring Boot, Django y Laravel; bases de datos como PostgreSQL, MongoDB y Redis; y Docker, Kubernetes, Terraform, AWS, Azure y Google Cloud. Además, rutas de ingeniería de IA: LLMs en aplicaciones, RAG, agentes y evals.",
   },
   {
     q: "¿Cómo funcionan los ejercicios de código?",

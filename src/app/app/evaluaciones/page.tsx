@@ -27,7 +27,7 @@ export default async function EvaluacionesPage({ searchParams }: { searchParams:
       <Panel className="mb-8">
         <h2 className="mb-4 text-xl font-semibold">Nueva evaluación</h2>
         <StartAssessmentForm
-          skills={skills.filter((s) => questionsForSkill(s.id).length > 0).map((s) => ({ id: s.id, name: s.name, group: s.kind === "concepto" ? "Fundamentos y prácticas" : categoryLabels[s.category], questions: questionsForSkill(s.id).length }))}
+          skills={skills.filter((s) => questionsForSkill(s.id).length > 0).map((s) => ({ id: s.id, name: s.name, group: s.kind === "concepto" && s.category !== "ia" ? "Fundamentos y prácticas" : categoryLabels[s.category], questions: questionsForSkill(s.id).length }))}
           defaultSkill={skillById.has(sp.skill ?? "") ? sp.skill : undefined}
           levels={[1, 2, 3, 4, 5].map((n) => ({ n, name: levelNames[n]!, desc: levelDescriptions[n]! }))}
         />
