@@ -40,6 +40,9 @@ export default defineConfig({
       // Permite apuntar el runner a una imagen local de pruebas (p.ej. en CI sin acceso a Docker Hub)
       ...(process.env.RUNNER_IMAGE_ALL ? { RUNNER_IMAGE_ALL: process.env.RUNNER_IMAGE_ALL } : {}),
       RUNNER_CONCURRENCY: "3",
+      ADMIN_EMAILS: "admin-e2e@example.com",
+      DONATE_CAFECITO_URL: "https://cafecito.app/forja-e2e",
+      DONATE_GITHUB_URL: "https://evil.example/no-se-muestra",
     },
   },
 });

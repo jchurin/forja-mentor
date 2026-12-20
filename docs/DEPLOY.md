@@ -32,10 +32,18 @@ con la base SQLite/libSQL en un volumen persistente. Sin servidores que administ
 | Variable | Valor | Quién la carga |
 |---|---|---|
 | `DATABASE_URL` | `file:/data/forja.db` | ya está en la imagen |
-| `RUNNER_DOCKER` | `0` (online no hay Docker para Python, Java, etc.) | ya está en la imagen |
+| `RUNNER_DOCKER` | `0` (online no hay Docker para Java, Go, etc.; Python corre en WebAssembly) | ya está en la imagen |
 | `AUDIT_SALT` | texto aleatorio largo | Claude (generado) |
 | `APP_URL` | solo con dominio propio | Juan |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | opcional | Juan |
+| `ADMIN_EMAILS` | emails con acceso a `/app/admin`, separados por coma | Claude |
+| `DONATE_CAFECITO_URL` / `DONATE_GITHUB_URL` | enlaces https de Cafecito y GitHub Sponsors; sin ellos no se muestran botones | Juan |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | referencias al bucket `forja-backups` (`${{forja-backups.ENDPOINT}}`, etc.) | Claude |
+| `BACKUP_KEY` | 32 bytes en base64 (`openssl rand -base64 32`) para cifrar las copias. Guardarla también fuera de Railway: sin ella las copias no se pueden abrir | Claude |
+
+Copias fuera del volumen: cada copia diaria se comprime, se cifra (AES-256-GCM) y se sube al bucket
+como `backups/forja-AAAA-MM-DD.db.gz.enc`; se conservan 14. Para restaurar una:
+`BACKUP_KEY=... node scripts/restore-backup.mjs forja-AAAA-MM-DD.db.gz.enc forja.db`.
 
 No hace falta SMTP: Railway bloquea el SMTP saliente en los planes Free, Trial y Hobby, por eso
 las cuentas son con email y contraseña.
