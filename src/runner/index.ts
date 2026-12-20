@@ -3,6 +3,7 @@ import { deepEqualJson, normalizeOutput, rowsEqual } from "./compare";
 import { buildContext, runCheck } from "./config";
 import { dockerImageAvailable, runInDocker, runLocallyTrusted } from "./docker";
 import { dockerLanguages } from "./languages";
+import { runPythonWasm } from "./python-wasm";
 import { runSandboxProcess, SandboxTimeout } from "./sandbox-process";
 import type { RunResult, TestResult } from "./types";
 import { MAX_CODE_BYTES } from "./types";
@@ -57,6 +58,8 @@ function summarize(results: TestResult[], extra: Partial<RunResult> = {}): RunRe
 
 export function availability(e: Exercise): Promise<string | null> {
   if (e.kind !== "io" || e.language === "javascript" || e.language === "typescript") return Promise.resolve(null);
+  // Python corre en WebAssembly (Pyodide) salvo que se pida Docker explícitamente.
+  if (e.language === "python" && process.env.RUNNER_PYTHON !== "docker") return Promise.resolve(null);
   const spec = dockerLanguages[e.language];
   if (!spec) return Promise.resolve(`Lenguaje no soportado: ${e.language}`);
   if (process.env.RUNNER_DOCKER === "0" || ((process.env.VERCEL || process.env.RAILWAY_ENVIRONMENT_NAME) && process.env.RUNNER_DOCKER !== "1"))
@@ -145,6 +148,42 @@ async function runIoDocker(e: IoExercise, code: string, tests: (IoTest & { hidde
   return summarize(results);
 }
 
+/** Python en Pyodide: visibles y ocultos en procesos distintos para que la entrada oculta nunca llegue a una salida visible. */
+async function runIoPython(code: string, tests: (IoTest & { hidden: boolean })[]): Promise<RunResult> {
+  const groups = [tests.filter((t) => !t.hidden), tests.filter((t) => t.hidden)].filter((g) => g.length > 0);
+  const results: TestResult[] = [];
+  let abort: { status: TestResult["status"]; error: string } | undefined;
+  for (const group of groups) {
+    if (abort) {
+      for (const t of group) results.push({ name: t.name, hidden: t.hidden, passed: false, status: abort.status, error: abort.error });
+      continue;
+    }
+    const run = await runPythonWasm(code, group.map((t) => t.input));
+    if (run.compileError !== undefined) {
+      return summarize(tests.map((t) => ({ name: t.name, hidden: t.hidden, passed: false, status: "compile_error" })), { compileError: run.compileError || "Error de sintaxis" });
+    }
+    group.forEach((t, i) => {
+      const c = run.cases[i];
+      if (!c) {
+        const why =
+          run.killed === "memory" ? "Memoria excedida (el programa usó demasiada memoria)"
+          : run.killed === "timeout" ? "Tiempo límite excedido (4 s por test)"
+          : run.fatal ?? "Sin resultado";
+        results.push({ name: t.name, hidden: t.hidden, passed: false, status: run.killed ? "timeout" : "error", error: why });
+        if (run.killed) abort = { status: "timeout", error: why };
+        return;
+      }
+      if (c.error) {
+        results.push({ name: t.name, hidden: t.hidden, passed: false, status: "error", input: t.input, stdout: c.stdout, error: c.error, timeMs: c.timeMs });
+        return;
+      }
+      const passed = normalizeOutput(c.stdout ?? "") === normalizeOutput(t.expected);
+      results.push({ name: t.name, hidden: t.hidden, passed, status: passed ? "ok" : "wrong", input: t.input, expected: t.expected, actual: c.stdout, timeMs: c.timeMs });
+    });
+  }
+  return summarize(results);
+}
+
 type SqlJob = { results: { result?: { columns: string[]; rows: (string | number | null)[][] }; error?: string; timeMs: number }[] };
 
 async function runSql(e: SqlExercise, code: string, tests: (SqlTest & { hidden: boolean })[]): Promise<RunResult> {
@@ -203,6 +242,7 @@ export async function runExercise(e: Exercise, code: string, mode: RunMode, opts
     if (e.kind === "function" || e.language === "javascript" || e.language === "typescript") {
       return runIoOrFunctionJs(e, code, tests as never);
     }
+    if (e.language === "python" && process.env.RUNNER_PYTHON !== "docker") return runIoPython(code, tests as (IoTest & { hidden: boolean })[]);
     return runIoDocker(e, code, tests as (IoTest & { hidden: boolean })[], opts);
   });
 }
