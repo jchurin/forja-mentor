@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/json-ld";
 import { site } from "@/lib/site";
 import { TrackEvent } from "@/components/track-event";
 import { LessonFeedback } from "@/components/lesson-feedback";
+import { Donate } from "@/components/donate";
 
 type Params = { params: Promise<{ track: string; lesson: string }> };
 
@@ -149,6 +150,8 @@ export default async function LessonPage({ params }: Params) {
         )}
         <LinkButton href={`/app/evaluaciones?skill=${lesson.skillId}`} variant="ghost">Evaluar {skill?.name}</LinkButton>
       </div>
+
+      {!next && <Donate className="mt-8" />}
 
       <nav aria-label="Lecciones" className="mt-10 grid gap-3 sm:grid-cols-2">
         {prev ? (

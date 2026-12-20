@@ -3,6 +3,7 @@ import { requireUser } from "@/auth/session";
 import { deleteAccount, logoutEverywhere, setPublicProfile } from "@/actions/profile";
 import { CopyLink } from "./copy-link";
 import { site } from "@/lib/site";
+import { Donate } from "@/components/donate";
 import { Button, PageHeader, Panel } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
 import { PasswordForm } from "./password-form";
@@ -68,6 +69,7 @@ export default async function PerfilPage({ searchParams }: { searchParams: Promi
         <p className="mt-1 text-ink-2">Descarga en JSON todo lo que Forja guarda sobre ti.</p>
         <a href="/api/me/export" className="mt-4 inline-flex h-11 items-center rounded-lg border border-line px-4 font-semibold hover:border-ink-2">Descargar mis datos</a>
       </Panel>
+      <Donate />
       <Panel className="border-danger/40">
         <h2 className="text-xl font-semibold text-danger">Eliminar cuenta</h2>
         <p className="mt-1 text-ink-2">Se borran tu progreso, planes y evaluaciones de forma permanente. Escribe tu email para confirmar.</p>

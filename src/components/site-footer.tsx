@@ -1,3 +1,4 @@
+import { Donate } from "@/components/donate";
 import Link from "next/link";
 import { tracks } from "@/content";
 import { Logo } from "./logo";
@@ -11,6 +12,7 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xs text-sm text-ink-2">
             Un mentor para convertirte en el ingeniero o ingeniera de software que quieres ser. En español y gratis.
           </p>
+          <Donate variant="compact" className="mt-5 max-w-xs" />
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           <div>

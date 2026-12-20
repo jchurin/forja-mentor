@@ -1,3 +1,4 @@
+import { Donate } from "@/components/donate";
 import Link from "next/link";
 import { tracks, allLessons, technologies, categoryLabels, trackForSkill } from "@/content";
 import { exerciseCount } from "@/content/exercises-bank";
@@ -222,6 +223,7 @@ export default function Home() {
             </details>
           ))}
         </div>
+        <Donate className="mt-10" />
       </section>
 
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
