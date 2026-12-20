@@ -20,7 +20,7 @@ export default async function AprenderPage() {
   const progress = user ? new Map((await trackProgress(user.id)).map((p) => [p.slug, p])) : null;
   const items: CatalogItem[] = tracks.map((t) => {
     const skill = skillById.get(t.skillIds[0] ?? "");
-    const group = t.kind === "tecnologia" && skill ? categoryLabels[skill.category] : "Fundamentos y prácticas";
+    const group = skill && (t.kind === "tecnologia" || skill.category === "ia") ? categoryLabels[skill.category] : "Fundamentos y prácticas";
     return {
       slug: t.slug,
       title: t.title,

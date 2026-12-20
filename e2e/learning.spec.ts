@@ -89,7 +89,8 @@ test.describe("Lecciones guiadas", () => {
 
   test("todas las rutas usan el formato guiado y las de IA están en el catálogo", async ({ page }) => {
     await page.goto("/aprender");
-    await expect(page.getByRole("heading", { name: "Inteligencia artificial" })).toBeVisible();
+    await page.getByRole("button", { name: "Inteligencia artificial" }).click();
+    await expect(page.getByRole("link", { name: /LLMs en aplicaciones/ }).first()).toBeVisible();
     for (const t of ["llm-apps", "rag", "ai-agents", "llm-evals"]) {
       await page.goto(`/aprender/${t}`);
       await page.getByRole("link", { name: "Empezar la ruta" }).click();
