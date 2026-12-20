@@ -1,6 +1,7 @@
 // ARCHIVO GENERADO por scripts/gen-content-index.mjs — no editar a mano.
 import "server-only";
 import type { Exercise } from "../exercise-types";
+import exercises_ai_agents from "../exercises/ai-agents";
 import exercises_angular from "../exercises/angular";
 import exercises_aspnet from "../exercises/aspnet";
 import exercises_aws from "../exercises/aws";
@@ -28,6 +29,8 @@ import exercises_kotlin from "../exercises/kotlin";
 import exercises_kubernetes from "../exercises/kubernetes";
 import exercises_laravel from "../exercises/laravel";
 import exercises_linux from "../exercises/linux";
+import exercises_llm_apps from "../exercises/llm-apps";
+import exercises_llm_evals from "../exercises/llm-evals";
 import exercises_mongodb from "../exercises/mongodb";
 import exercises_mysql from "../exercises/mysql";
 import exercises_nestjs from "../exercises/nestjs";
@@ -36,6 +39,7 @@ import exercises_nodejs from "../exercises/nodejs";
 import exercises_php from "../exercises/php";
 import exercises_postgresql from "../exercises/postgresql";
 import exercises_python from "../exercises/python";
+import exercises_rag from "../exercises/rag";
 import exercises_react_native from "../exercises/react-native";
 import exercises_react from "../exercises/react";
 import exercises_redis from "../exercises/redis";
@@ -52,4 +56,4 @@ import exercises_terraform from "../exercises/terraform";
 import exercises_typescript from "../exercises/typescript";
 import exercises_vue from "../exercises/vue";
 
-export const allExercises: Exercise[][] = [exercises_angular, exercises_aspnet, exercises_aws, exercises_azure, exercises_bash, exercises_c, exercises_cpp, exercises_csharp, exercises_dart, exercises_django, exercises_docker, exercises_elasticsearch, exercises_express, exercises_fastapi, exercises_flask, exercises_flutter, exercises_gcp, exercises_git, exercises_github_actions, exercises_go, exercises_html_css, exercises_java, exercises_javascript, exercises_kotlin, exercises_kubernetes, exercises_laravel, exercises_linux, exercises_mongodb, exercises_mysql, exercises_nestjs, exercises_nextjs, exercises_nodejs, exercises_php, exercises_postgresql, exercises_python, exercises_react_native, exercises_react, exercises_redis, exercises_ruby, exercises_rust, exercises_spring, exercises_sql, exercises_sqlite, exercises_sqlserver, exercises_svelte, exercises_swift, exercises_tailwind, exercises_terraform, exercises_typescript, exercises_vue];
+export const allExercises: Exercise[][] = [exercises_ai_agents, exercises_angular, exercises_aspnet, exercises_aws, exercises_azure, exercises_bash, exercises_c, exercises_cpp, exercises_csharp, exercises_dart, exercises_django, exercises_docker, exercises_elasticsearch, exercises_express, exercises_fastapi, exercises_flask, exercises_flutter, exercises_gcp, exercises_git, exercises_github_actions, exercises_go, exercises_html_css, exercises_java, exercises_javascript, exercises_kotlin, exercises_kubernetes, exercises_laravel, exercises_linux, exercises_llm_apps, exercises_llm_evals, exercises_mongodb, exercises_mysql, exercises_nestjs, exercises_nextjs, exercises_nodejs, exercises_php, exercises_postgresql, exercises_python, exercises_rag, exercises_react_native, exercises_react, exercises_redis, exercises_ruby, exercises_rust, exercises_spring, exercises_sql, exercises_sqlite, exercises_sqlserver, exercises_svelte, exercises_swift, exercises_tailwind, exercises_terraform, exercises_typescript, exercises_vue];

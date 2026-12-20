@@ -1,5 +1,6 @@
 // ARCHIVO GENERADO por scripts/gen-content-index.mjs — no editar a mano.
 import type { Track } from "../types";
+import tracks_ai_agents from "../tracks/ai-agents";
 import tracks_angular from "../tracks/angular";
 import tracks_apis_http from "../tracks/apis-http";
 import tracks_arquitectura_software from "../tracks/arquitectura-software";
@@ -32,6 +33,8 @@ import tracks_kotlin from "../tracks/kotlin";
 import tracks_kubernetes from "../tracks/kubernetes";
 import tracks_laravel from "../tracks/laravel";
 import tracks_linux from "../tracks/linux";
+import tracks_llm_apps from "../tracks/llm-apps";
+import tracks_llm_evals from "../tracks/llm-evals";
 import tracks_mongodb from "../tracks/mongodb";
 import tracks_mysql from "../tracks/mysql";
 import tracks_nestjs from "../tracks/nestjs";
@@ -40,6 +43,7 @@ import tracks_nodejs from "../tracks/nodejs";
 import tracks_php from "../tracks/php";
 import tracks_postgresql from "../tracks/postgresql";
 import tracks_python from "../tracks/python";
+import tracks_rag from "../tracks/rag";
 import tracks_react_native from "../tracks/react-native";
 import tracks_react from "../tracks/react";
 import tracks_redis from "../tracks/redis";
@@ -58,4 +62,4 @@ import tracks_testing from "../tracks/testing";
 import tracks_typescript from "../tracks/typescript";
 import tracks_vue from "../tracks/vue";
 
-export const allTracks: Track[] = [tracks_angular, tracks_apis_http, tracks_arquitectura_software, tracks_aspnet, tracks_aws, tracks_azure, tracks_bash, tracks_c, tracks_cpp, tracks_csharp, tracks_dart, tracks_diseno_de_sistemas, tracks_django, tracks_docker_cicd, tracks_docker, tracks_elasticsearch, tracks_express, tracks_fastapi, tracks_flask, tracks_flutter, tracks_fundamentos_programacion, tracks_gcp, tracks_git_colaboracion, tracks_github_actions, tracks_go, tracks_html_css, tracks_java, tracks_javascript, tracks_kotlin, tracks_kubernetes, tracks_laravel, tracks_linux, tracks_mongodb, tracks_mysql, tracks_nestjs, tracks_nextjs, tracks_nodejs, tracks_php, tracks_postgresql, tracks_python, tracks_react_native, tracks_react, tracks_redis, tracks_ruby, tracks_rust, tracks_seguridad, tracks_spring, tracks_sql_bases_de_datos, tracks_sqlite, tracks_sqlserver, tracks_svelte, tracks_swift, tracks_tailwind, tracks_terraform, tracks_testing, tracks_typescript, tracks_vue];
+export const allTracks: Track[] = [tracks_ai_agents, tracks_angular, tracks_apis_http, tracks_arquitectura_software, tracks_aspnet, tracks_aws, tracks_azure, tracks_bash, tracks_c, tracks_cpp, tracks_csharp, tracks_dart, tracks_diseno_de_sistemas, tracks_django, tracks_docker_cicd, tracks_docker, tracks_elasticsearch, tracks_express, tracks_fastapi, tracks_flask, tracks_flutter, tracks_fundamentos_programacion, tracks_gcp, tracks_git_colaboracion, tracks_github_actions, tracks_go, tracks_html_css, tracks_java, tracks_javascript, tracks_kotlin, tracks_kubernetes, tracks_laravel, tracks_linux, tracks_llm_apps, tracks_llm_evals, tracks_mongodb, tracks_mysql, tracks_nestjs, tracks_nextjs, tracks_nodejs, tracks_php, tracks_postgresql, tracks_python, tracks_rag, tracks_react_native, tracks_react, tracks_redis, tracks_ruby, tracks_rust, tracks_seguridad, tracks_spring, tracks_sql_bases_de_datos, tracks_sqlite, tracks_sqlserver, tracks_svelte, tracks_swift, tracks_tailwind, tracks_terraform, tracks_testing, tracks_typescript, tracks_vue];

@@ -40,8 +40,7 @@ test.describe("Aprender y progreso", () => {
   });
 
   test("bloques de código se muestran accesibles y con scroll propio", async ({ page }) => {
-    await page.goto("/aprender/javascript");
-    await page.getByTestId("lesson-list").locator("a").first().click();
+    await page.goto("/aprender/javascript/javascript-scope-y-closures");
     const pre = page.locator("pre").first();
     await expect(pre).toBeVisible();
     await expect(pre).toHaveAttribute("tabindex", "0");
@@ -79,5 +78,32 @@ test.describe("Lecciones guiadas", () => {
     await expect(ft).toContainText("¿Ya tienes experiencia?");
     await ft.getByRole("link").click();
     await expect(page).toHaveURL(/aws-iam-minimo-privilegio/);
+  });
+
+  test("una lección de la versión anterior redirige a la que hoy cubre el tema", async ({ page }) => {
+    const res = await page.goto("/aprender/javascript/javascript-funciones-scope-y-closures");
+    expect(res?.ok()).toBeTruthy();
+    await expect(page).toHaveURL(/\/aprender\/javascript\/javascript-scope-y-closures$/);
+    await expect(page.getByTestId("lesson-objective")).toBeVisible();
+  });
+
+  test("todas las rutas usan el formato guiado y las de IA están en el catálogo", async ({ page }) => {
+    await page.goto("/aprender");
+    await expect(page.getByRole("heading", { name: "Inteligencia artificial" })).toBeVisible();
+    for (const t of ["llm-apps", "rag", "ai-agents", "llm-evals"]) {
+      await page.goto(`/aprender/${t}`);
+      await page.getByRole("link", { name: "Empezar la ruta" }).click();
+      await expect(page.getByTestId("lesson-objective")).toBeVisible();
+      await expect(page.getByTestId("inline-check").first()).toBeVisible();
+    }
+  });
+
+  test("plan de carrera AI Software Engineer con las rutas de IA", async ({ page }) => {
+    await login(page);
+    await page.goto("/app/plan");
+    await page.getByLabel(/AI Software Engineer/).check();
+    await page.getByRole("button", { name: /Crear (mi )?plan/ }).click();
+    await expect(page.getByText("LLMs en aplicaciones").first()).toBeVisible();
+    await expect(page.getByText("RAG y búsqueda semántica").first()).toBeVisible();
   });
 });
