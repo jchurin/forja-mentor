@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/auth/session";
-import { deleteAccount, logoutEverywhere } from "@/actions/profile";
+import { deleteAccount, logoutEverywhere, setPublicProfile } from "@/actions/profile";
+import { CopyLink } from "./copy-link";
+import { site } from "@/lib/site";
 import { Button, PageHeader, Panel } from "@/components/ui";
 import { ProfileForm } from "./profile-form";
 import { PasswordForm } from "./password-form";
@@ -42,6 +44,17 @@ export default async function PerfilPage({ searchParams }: { searchParams: Promi
           Forja no manda emails. Si olvidas tu contraseña, uno de estos códigos te deja crear una nueva. Cada código sirve una vez.
         </p>
         <RecoveryCodes remaining={await remainingRecoveryCodes(user.id)} hasPassword={withPassword} />
+      </Panel>
+      <Panel id="publico">
+        <h2 className="text-xl font-semibold">Perfil público</h2>
+        <p className="mt-1 text-ink-2">
+          Comparte tus insignias con un enlace. Muestra tu nombre y tus insignias; nada más (ni tu email ni tu actividad). No aparece en buscadores.
+        </p>
+        {user.publicId && <CopyLink url={`${site.url}/p/${user.publicId}`} />}
+        <form action={setPublicProfile} className="mt-4">
+          <input type="hidden" name="public" value={user.publicId ? "0" : "1"} />
+          <Button variant="secondary">{user.publicId ? "Hacer privado" : "Crear mi enlace público"}</Button>
+        </form>
       </Panel>
       <Panel>
         <h2 className="text-xl font-semibold">Seguridad</h2>

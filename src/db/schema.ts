@@ -59,7 +59,7 @@ export const activity = sqliteTable(
   {
     id: integer("id").primaryKey({ autoIncrement: true }),
     userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-    type: text("type", { enum: ["lesson", "assessment", "plan", "milestone", "exercise"] }).notNull(),
+    type: text("type", { enum: ["lesson", "assessment", "plan", "milestone", "exercise", "review"] }).notNull(),
     ref: text("ref").notNull(),
     xp: integer("xp").notNull(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),

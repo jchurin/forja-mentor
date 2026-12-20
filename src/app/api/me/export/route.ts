@@ -13,7 +13,7 @@ export async function GET() {
   await audit("account.exported", user.id);
   const plans = await db.select().from(schema.careerPlans).where(eq(schema.careerPlans.userId, user.id)).all();
   const data = {
-    user: { email: user.email, name: user.name, createdAt: user.createdAt },
+    user: { email: user.email, name: user.name, timeZone: user.timeZone, publicProfile: Boolean(user.publicId), createdAt: user.createdAt },
     lessons: await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, user.id)).all(),
     assessments: await db
       .select({
@@ -40,6 +40,17 @@ export async function GET() {
       .from(schema.exerciseSubmissions)
       .where(eq(schema.exerciseSubmissions.userId, user.id))
       .all(),
+    lessonFeedback: await db
+      .select({ lessonSlug: schema.lessonFeedback.lessonSlug, helpful: schema.lessonFeedback.helpful, comment: schema.lessonFeedback.comment, createdAt: schema.lessonFeedback.createdAt })
+      .from(schema.lessonFeedback)
+      .where(eq(schema.lessonFeedback.userId, user.id))
+      .all(),
+    review: await db
+      .select({ questionId: schema.reviewItems.questionId, skillId: schema.reviewItems.skillId, intervalDays: schema.reviewItems.intervalDays, dueAt: schema.reviewItems.dueAt })
+      .from(schema.reviewItems)
+      .where(eq(schema.reviewItems.userId, user.id))
+      .all(),
+    // Los códigos de recuperación no se exportan: solo guardamos su hash y no sirven fuera de Forja.
   };
   return new NextResponse(JSON.stringify(data, null, 2), {
     headers: {

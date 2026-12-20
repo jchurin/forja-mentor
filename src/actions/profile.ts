@@ -10,6 +10,7 @@ import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
 import { hashPassword, passwordProblem, verifyPassword, PASSWORD_MAX } from "@/auth/password";
 import { regenerateRecoveryCodes } from "@/auth/recovery";
+import { randomToken } from "@/lib/crypto";
 
 const profileSchema = z.object({
   name: z.string().trim().max(60),
@@ -91,4 +92,15 @@ export async function createRecoveryCodes(_prev: RecoveryState, formData: FormDa
   await audit("auth.recovery_codes.generated", user.id);
   revalidatePath("/app", "layout");
   return { codes };
+}
+
+/** Perfil público de insignias: opcional. Al apagarlo y volver a prenderlo cambia el enlace. */
+export async function setPublicProfile(formData: FormData) {
+  const user = await requireUser("/app/perfil");
+  if (!(await rateLimit(`public:${user.id}`, 20, 60 * 60 * 1000))) redirect("/app/perfil?error=rate#publico");
+  const on = formData.get("public") === "1";
+  await db.update(schema.users).set({ publicId: on ? randomToken(16) : null }).where(eq(schema.users.id, user.id)).run();
+  await audit("profile.public_changed", user.id, { public: on });
+  revalidatePath("/app/perfil");
+  redirect("/app/perfil#publico");
 }
