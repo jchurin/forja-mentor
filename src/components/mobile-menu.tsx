@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
-export function MobileMenu({ links }: { links: { href: string; label: string }[] }) {
+export function MobileMenu({ links, hideFrom = "md", label = "Menú principal" }: { links: { href: string; label: string }[]; hideFrom?: "md" | "lg"; label?: string }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const pathname = usePathname();
@@ -16,7 +16,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
   return (
-    <div className="md:hidden">
+    <div className={hideFrom === "lg" ? "lg:hidden" : "md:hidden"}>
       <button
         type="button"
         aria-expanded={open}
@@ -30,7 +30,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
         </svg>
       </button>
       {open && (
-        <nav id={id} aria-label="Menú principal" className="absolute inset-x-0 top-16 z-40 border-b border-line bg-surface px-4 pb-4 shadow-lg">
+        <nav id={id} aria-label={label} className="absolute inset-x-0 top-16 z-40 border-b border-line bg-surface px-4 pb-4 shadow-lg">
           <ul className="flex flex-col">
             {links.map((l) => (
               <li key={l.href}>
