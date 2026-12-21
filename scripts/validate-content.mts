@@ -28,7 +28,7 @@ const warn = (m: string) => warnings.push(m);
 
 const toolFor: Record<string, string> = {
   python: "python3", java: "javac", cpp: "g++", c: "gcc", go: "go", rust: "rustc", php: "php", ruby: "ruby", bash: "bash",
-  csharp: "dotnet", kotlin: "kotlinc", swift: "swiftc", dart: "dart",
+  csharp: "dotnet", kotlin: "kotlinc", swift: "swiftc", dart: "dart", cobol: "cobc",
 };
 const hasTool = (t: string) => {
   try { execFileSync("sh", ["-c", `command -v ${t}`], { stdio: "ignore" }); return true; } catch { return false; }

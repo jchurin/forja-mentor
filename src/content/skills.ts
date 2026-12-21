@@ -35,6 +35,7 @@ export const skills: Skill[] = [
   { id: "csharp", kind: "tecnologia", name: "C#", category: "lenguajes", description: "Tipos, LINQ, async/await, genéricos, records, pattern matching y el runtime .NET." },
   { id: "cpp", kind: "tecnologia", name: "C++", category: "lenguajes", description: "Memoria, RAII, punteros inteligentes, STL, templates, move semantics y C++ moderno." },
   { id: "c", kind: "tecnologia", name: "C", category: "lenguajes", description: "Punteros, memoria manual, estructuras, el preprocesador y programación de sistemas." },
+  { id: "cobol", kind: "tecnologia", name: "COBOL", category: "lenguajes", description: "El lenguaje de bancos, seguros y gobiernos: datos con PIC, decimales exactos, archivos, procesos batch, JCL, CICS y DB2, y modernización." },
   { id: "php", kind: "tecnologia", name: "PHP", category: "lenguajes", description: "PHP moderno: tipos, POO, Composer, PSR, seguridad web y rendimiento." },
   { id: "go", kind: "tecnologia", name: "Go", category: "lenguajes", description: "Tipos, interfaces, goroutines, canales, manejo de errores, módulos y servicios HTTP." },
   { id: "rust", kind: "tecnologia", name: "Rust", category: "lenguajes", description: "Ownership, borrowing, lifetimes, traits, manejo de errores, concurrencia segura y Cargo." },

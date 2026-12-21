@@ -107,4 +107,17 @@ test.describe("Lecciones guiadas", () => {
     await expect(page.getByText("LLMs en aplicaciones").first()).toBeVisible();
     await expect(page.getByText("RAG y búsqueda semántica").first()).toBeVisible();
   });
+
+  test("COBOL: ruta guiada en el catálogo y plan Mainframe", async ({ page }) => {
+    await page.goto("/aprender/cobol");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("COBOL");
+    await page.getByRole("link", { name: "Empezar la ruta" }).click();
+    await expect(page.getByTestId("lesson-objective")).toBeVisible();
+    await expect(page.getByTestId("inline-check").first()).toBeVisible();
+    await login(page);
+    await page.goto("/app/plan");
+    await page.getByLabel(/Mainframe \(COBOL\)/).check();
+    await page.getByRole("button", { name: /Crear (mi )?plan/ }).click();
+    await expect(page.getByText("COBOL").first()).toBeVisible();
+  });
 });

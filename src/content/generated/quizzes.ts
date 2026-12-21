@@ -11,6 +11,7 @@ import quizzes_aws from "../quizzes/aws";
 import quizzes_azure from "../quizzes/azure";
 import quizzes_bash from "../quizzes/bash";
 import quizzes_c from "../quizzes/c";
+import quizzes_cobol from "../quizzes/cobol";
 import quizzes_cpp from "../quizzes/cpp";
 import quizzes_csharp from "../quizzes/csharp";
 import quizzes_dart from "../quizzes/dart";
@@ -65,4 +66,4 @@ import quizzes_testing from "../quizzes/testing";
 import quizzes_typescript from "../quizzes/typescript";
 import quizzes_vue from "../quizzes/vue";
 
-export const allQuizzes: QuizQuestion[][] = [quizzes_ai_agents, quizzes_algoritmos, quizzes_angular, quizzes_apis, quizzes_arquitectura, quizzes_aspnet, quizzes_aws, quizzes_azure, quizzes_bash, quizzes_c, quizzes_cpp, quizzes_csharp, quizzes_dart, quizzes_devops, quizzes_diseno_sistemas, quizzes_django, quizzes_docker, quizzes_elasticsearch, quizzes_estructuras_datos, quizzes_express, quizzes_fastapi, quizzes_flask, quizzes_flutter, quizzes_gcp, quizzes_git, quizzes_github_actions, quizzes_go, quizzes_html_css, quizzes_java, quizzes_javascript, quizzes_kotlin, quizzes_kubernetes, quizzes_laravel, quizzes_linux, quizzes_llm_apps, quizzes_llm_evals, quizzes_mongodb, quizzes_mysql, quizzes_nestjs, quizzes_nextjs, quizzes_nodejs, quizzes_php, quizzes_postgresql, quizzes_programacion, quizzes_python, quizzes_rag, quizzes_react_native, quizzes_react, quizzes_redis, quizzes_ruby, quizzes_rust, quizzes_seguridad, quizzes_spring, quizzes_sql, quizzes_sqlite, quizzes_sqlserver, quizzes_svelte, quizzes_swift, quizzes_tailwind, quizzes_terraform, quizzes_testing, quizzes_typescript, quizzes_vue];
+export const allQuizzes: QuizQuestion[][] = [quizzes_ai_agents, quizzes_algoritmos, quizzes_angular, quizzes_apis, quizzes_arquitectura, quizzes_aspnet, quizzes_aws, quizzes_azure, quizzes_bash, quizzes_c, quizzes_cobol, quizzes_cpp, quizzes_csharp, quizzes_dart, quizzes_devops, quizzes_diseno_sistemas, quizzes_django, quizzes_docker, quizzes_elasticsearch, quizzes_estructuras_datos, quizzes_express, quizzes_fastapi, quizzes_flask, quizzes_flutter, quizzes_gcp, quizzes_git, quizzes_github_actions, quizzes_go, quizzes_html_css, quizzes_java, quizzes_javascript, quizzes_kotlin, quizzes_kubernetes, quizzes_laravel, quizzes_linux, quizzes_llm_apps, quizzes_llm_evals, quizzes_mongodb, quizzes_mysql, quizzes_nestjs, quizzes_nextjs, quizzes_nodejs, quizzes_php, quizzes_postgresql, quizzes_programacion, quizzes_python, quizzes_rag, quizzes_react_native, quizzes_react, quizzes_redis, quizzes_ruby, quizzes_rust, quizzes_seguridad, quizzes_spring, quizzes_sql, quizzes_sqlite, quizzes_sqlserver, quizzes_svelte, quizzes_swift, quizzes_tailwind, quizzes_terraform, quizzes_testing, quizzes_typescript, quizzes_vue];

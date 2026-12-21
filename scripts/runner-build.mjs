@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 
 const images = {
   python: ["python"], java: ["java"], c: ["gcc"], cpp: ["gcc"], go: ["go"], rust: ["rust"], php: ["php"],
-  ruby: ["ruby"], bash: ["bash"], kotlin: ["kotlin"], swift: ["swift"], dart: ["dart"], csharp: ["csharp"],
+  ruby: ["ruby"], bash: ["bash"], kotlin: ["kotlin"], swift: ["swift"], dart: ["dart"], csharp: ["csharp"], cobol: ["cobol"],
 };
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(images);
 try {
