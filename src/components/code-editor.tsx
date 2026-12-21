@@ -39,6 +39,10 @@ async function languageExtension(lang: string): Promise<Extension[]> {
       const [{ StreamLanguage }, { swift }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/swift")]);
       return [StreamLanguage.define(swift)];
     }
+    case "cobol": {
+      const [{ StreamLanguage }, { cobol }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/cobol")]);
+      return [StreamLanguage.define(cobol)];
+    }
     case "bash": {
       const [{ StreamLanguage }, { shell }] = await Promise.all([import("@codemirror/language"), import("@codemirror/legacy-modes/mode/shell")]);
       return [StreamLanguage.define(shell)];

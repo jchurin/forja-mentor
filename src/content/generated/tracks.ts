@@ -9,6 +9,7 @@ import tracks_aws from "../tracks/aws";
 import tracks_azure from "../tracks/azure";
 import tracks_bash from "../tracks/bash";
 import tracks_c from "../tracks/c";
+import tracks_cobol from "../tracks/cobol";
 import tracks_cpp from "../tracks/cpp";
 import tracks_csharp from "../tracks/csharp";
 import tracks_dart from "../tracks/dart";
@@ -62,4 +63,4 @@ import tracks_testing from "../tracks/testing";
 import tracks_typescript from "../tracks/typescript";
 import tracks_vue from "../tracks/vue";
 
-export const allTracks: Track[] = [tracks_ai_agents, tracks_angular, tracks_apis_http, tracks_arquitectura_software, tracks_aspnet, tracks_aws, tracks_azure, tracks_bash, tracks_c, tracks_cpp, tracks_csharp, tracks_dart, tracks_diseno_de_sistemas, tracks_django, tracks_docker_cicd, tracks_docker, tracks_elasticsearch, tracks_express, tracks_fastapi, tracks_flask, tracks_flutter, tracks_fundamentos_programacion, tracks_gcp, tracks_git_colaboracion, tracks_github_actions, tracks_go, tracks_html_css, tracks_java, tracks_javascript, tracks_kotlin, tracks_kubernetes, tracks_laravel, tracks_linux, tracks_llm_apps, tracks_llm_evals, tracks_mongodb, tracks_mysql, tracks_nestjs, tracks_nextjs, tracks_nodejs, tracks_php, tracks_postgresql, tracks_python, tracks_rag, tracks_react_native, tracks_react, tracks_redis, tracks_ruby, tracks_rust, tracks_seguridad, tracks_spring, tracks_sql_bases_de_datos, tracks_sqlite, tracks_sqlserver, tracks_svelte, tracks_swift, tracks_tailwind, tracks_terraform, tracks_testing, tracks_typescript, tracks_vue];
+export const allTracks: Track[] = [tracks_ai_agents, tracks_angular, tracks_apis_http, tracks_arquitectura_software, tracks_aspnet, tracks_aws, tracks_azure, tracks_bash, tracks_c, tracks_cobol, tracks_cpp, tracks_csharp, tracks_dart, tracks_diseno_de_sistemas, tracks_django, tracks_docker_cicd, tracks_docker, tracks_elasticsearch, tracks_express, tracks_fastapi, tracks_flask, tracks_flutter, tracks_fundamentos_programacion, tracks_gcp, tracks_git_colaboracion, tracks_github_actions, tracks_go, tracks_html_css, tracks_java, tracks_javascript, tracks_kotlin, tracks_kubernetes, tracks_laravel, tracks_linux, tracks_llm_apps, tracks_llm_evals, tracks_mongodb, tracks_mysql, tracks_nestjs, tracks_nextjs, tracks_nodejs, tracks_php, tracks_postgresql, tracks_python, tracks_rag, tracks_react_native, tracks_react, tracks_redis, tracks_ruby, tracks_rust, tracks_seguridad, tracks_spring, tracks_sql_bases_de_datos, tracks_sqlite, tracks_sqlserver, tracks_svelte, tracks_swift, tracks_tailwind, tracks_terraform, tracks_testing, tracks_typescript, tracks_vue];

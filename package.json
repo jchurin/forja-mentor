@@ -22,7 +22,7 @@
     "prebuild": "node scripts/gen-content-index.mjs && node scripts/gen-migrations.mjs",
     "predev": "node scripts/gen-content-index.mjs && node scripts/gen-migrations.mjs",
     "security:audit": "npm audit --omit=dev",
-    "content:verify-docker": "tsx scripts/validate-content.mts csharp aspnet kotlin swift dart flutter --docker"
+    "content:verify-docker": "tsx scripts/validate-content.mts csharp aspnet kotlin swift dart flutter cobol --docker"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1194.0",

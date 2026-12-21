@@ -8,6 +8,7 @@ import exercises_aws from "../exercises/aws";
 import exercises_azure from "../exercises/azure";
 import exercises_bash from "../exercises/bash";
 import exercises_c from "../exercises/c";
+import exercises_cobol from "../exercises/cobol";
 import exercises_cpp from "../exercises/cpp";
 import exercises_csharp from "../exercises/csharp";
 import exercises_dart from "../exercises/dart";
@@ -56,4 +57,4 @@ import exercises_terraform from "../exercises/terraform";
 import exercises_typescript from "../exercises/typescript";
 import exercises_vue from "../exercises/vue";
 
-export const allExercises: Exercise[][] = [exercises_ai_agents, exercises_angular, exercises_aspnet, exercises_aws, exercises_azure, exercises_bash, exercises_c, exercises_cpp, exercises_csharp, exercises_dart, exercises_django, exercises_docker, exercises_elasticsearch, exercises_express, exercises_fastapi, exercises_flask, exercises_flutter, exercises_gcp, exercises_git, exercises_github_actions, exercises_go, exercises_html_css, exercises_java, exercises_javascript, exercises_kotlin, exercises_kubernetes, exercises_laravel, exercises_linux, exercises_llm_apps, exercises_llm_evals, exercises_mongodb, exercises_mysql, exercises_nestjs, exercises_nextjs, exercises_nodejs, exercises_php, exercises_postgresql, exercises_python, exercises_rag, exercises_react_native, exercises_react, exercises_redis, exercises_ruby, exercises_rust, exercises_spring, exercises_sql, exercises_sqlite, exercises_sqlserver, exercises_svelte, exercises_swift, exercises_tailwind, exercises_terraform, exercises_typescript, exercises_vue];
+export const allExercises: Exercise[][] = [exercises_ai_agents, exercises_angular, exercises_aspnet, exercises_aws, exercises_azure, exercises_bash, exercises_c, exercises_cobol, exercises_cpp, exercises_csharp, exercises_dart, exercises_django, exercises_docker, exercises_elasticsearch, exercises_express, exercises_fastapi, exercises_flask, exercises_flutter, exercises_gcp, exercises_git, exercises_github_actions, exercises_go, exercises_html_css, exercises_java, exercises_javascript, exercises_kotlin, exercises_kubernetes, exercises_laravel, exercises_linux, exercises_llm_apps, exercises_llm_evals, exercises_mongodb, exercises_mysql, exercises_nestjs, exercises_nextjs, exercises_nodejs, exercises_php, exercises_postgresql, exercises_python, exercises_rag, exercises_react_native, exercises_react, exercises_redis, exercises_ruby, exercises_rust, exercises_spring, exercises_sql, exercises_sqlite, exercises_sqlserver, exercises_svelte, exercises_swift, exercises_tailwind, exercises_terraform, exercises_typescript, exercises_vue];

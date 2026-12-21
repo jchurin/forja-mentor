@@ -29,6 +29,8 @@ export const dockerLanguages: Partial<Record<IoLanguage, LangSpec>> = {
   swift: { label: "Swift 6", file: "main.swift", compile: "swiftc -O -o main main.swift", run: "./main", image: img("swift"), perTestSeconds: 4 },
   dart: { label: "Dart 3", file: "main.dart", compile: "dart compile exe -o main main.dart >/dev/null", run: "./main", image: img("dart"), perTestSeconds: 4 },
   bash: { label: "Bash 5", file: "main.sh", run: "bash main.sh", image: img("bash"), perTestSeconds: 4 },
+  // Formato libre (-free): sin las columnas fijas de las tarjetas perforadas; la ruta explica el formato fijo.
+  cobol: { label: "COBOL (GnuCOBOL 3)", file: "main.cob", compile: "cobc -x -free -o main main.cob", run: "./main", image: img("cobol"), perTestSeconds: 4 },
 };
 
 export const languageLabels: Record<string, string> = {

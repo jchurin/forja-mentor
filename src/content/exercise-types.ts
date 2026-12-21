@@ -31,7 +31,8 @@ export type IoLanguage =
   | "kotlin"
   | "swift"
   | "dart"
-  | "bash";
+  | "bash"
+  | "cobol";
 
 export type ConfigLanguage = "yaml" | "json" | "dockerfile" | "hcl" | "html" | "css" | "text";
 

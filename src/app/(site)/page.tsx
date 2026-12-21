@@ -24,7 +24,7 @@ const faqs = [
   },
   {
     q: "¿Qué tecnologías puedo aprender?",
-    a: "Las 50 tecnologías más usadas en la industria según la encuesta de Stack Overflow 2025: lenguajes como JavaScript, Python, Java, C#, Go y Rust; frameworks como React, Angular, Spring Boot, Django y Laravel; bases de datos como PostgreSQL, MongoDB y Redis; y Docker, Kubernetes, Terraform, AWS, Azure y Google Cloud. Además, rutas de ingeniería de IA: LLMs en aplicaciones, RAG, agentes y evals.",
+    a: "Las 50 tecnologías más usadas en la industria según la encuesta de Stack Overflow 2025: lenguajes como JavaScript, Python, Java, C#, Go y Rust; frameworks como React, Angular, Spring Boot, Django y Laravel; bases de datos como PostgreSQL, MongoDB y Redis; y Docker, Kubernetes, Terraform, AWS, Azure y Google Cloud. Además, COBOL, el lenguaje de los sistemas centrales de bancos, seguros y gobiernos, y rutas de ingeniería de IA: LLMs en aplicaciones, RAG, agentes y evals.",
   },
   {
     q: "¿Cómo funcionan los ejercicios de código?",
@@ -117,7 +117,7 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6" aria-labelledby="que-aprender">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 id="que-aprender" className="text-3xl font-bold sm:text-4xl">Las {technologies.length} tecnologías más usadas</h2>
+            <h2 id="que-aprender" className="text-3xl font-bold sm:text-4xl">{technologies.length} tecnologías para aprender</h2>
             <p className="mt-2 max-w-2xl text-ink-2">
               Seleccionadas a partir de la encuesta de Stack Overflow 2025, más rutas de fundamentos, arquitectura y diseño de sistemas. {tracks.length} rutas en total.
             </p>
