@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Dominio de la web que abre la app (Trusted Web Activity). Debe servir /.well-known/assetlinks.json.
+def hostName = findProperty('forjaHost') ?: 'forja-mentor.up.railway.app'
+def appId = findProperty('forjaAppId') ?: 'app.forja.mentor'
+// versionCode sube con cada compilación de CI (Play exige que sea mayor que el anterior).
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'app.forja.mentor'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId appId
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 100 + buildNumber
+        versionName "1.0.${buildNumber}"
+
+        manifestPlaceholders = [
+            hostName  : hostName,
+            launchUrl : "https://${hostName}/app?app=android".toString(),
+        ]
+        resValue 'string', 'host_name', hostName
+    }
+
+    signingConfigs {
+        release {
+            // La clave de subida llega por variables de entorno (secretos de GitHub); nunca se guarda en el repo.
+            def ks = System.getenv('ANDROID_KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ANDROID_KEYSTORE_PATH')) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation 'com.google.androidbrowserhelper:billing:1.2.0'
+}
