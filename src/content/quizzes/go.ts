@@ -620,7 +620,7 @@ const questions: QuizQuestion[] = [
     id: "go-46",
     skillId: "go",
     difficulty: 2,
-    prompt: "Con `type Usuario struct { Nombre string `json:\"nombre\"`; clave string }`, ¿qué produce `json.Marshal(Usuario{\"Ana\", \"x\"})`?",
+    prompt: "`Usuario` tiene el campo `Nombre string` con la etiqueta `json:\"nombre\"` y el campo `clave string`. ¿Qué produce `json.Marshal(Usuario{\"Ana\", \"x\"})`?",
     options: [
       "`{\"nombre\":\"Ana\"}`",
       "`{\"nombre\":\"Ana\",\"clave\":\"x\"}`",
