@@ -1,3 +1,4 @@
+import { RegisterServiceWorker } from "@/components/register-sw";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { site } from "@/lib/site";
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">
           Saltar al contenido
         </a>
+        <RegisterServiceWorker />
         {children}
       </body>
     </html>

@@ -50,6 +50,9 @@ como `backups/forja-AAAA-MM-DD.db.gz.enc`; se conservan 14. Para restaurar una:
 No hace falta SMTP: Railway bloquea el SMTP saliente en los planes Free, Trial y Hobby, por eso
 las cuentas son con email y contraseña.
 
+La app de Android usa además `ANDROID_PACKAGE_NAME`, `ANDROID_CERT_SHA256` y
+`GOOGLE_PLAY_SERVICE_ACCOUNT`; ver [ANDROID.md](ANDROID.md).
+
 ## Probar la imagen localmente
 
 ```bash
