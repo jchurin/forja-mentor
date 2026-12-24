@@ -7,6 +7,9 @@ import { GEM_PACKS, ordersFor, paymentsEnabled, reconcilePayment } from "@/serve
 import { buyGemsAction } from "@/actions/game";
 import { PageHeader, Panel } from "@/components/ui";
 import { ShopForms } from "./shop-forms";
+import { PlayStore } from "./play-store";
+import { isAndroidApp } from "@/lib/app-context";
+import { PLAY_SKUS, playBillingEnabled } from "@/server/google-play";
 
 export const metadata: Metadata = { title: "Tienda" };
 export const dynamic = "force-dynamic";
@@ -23,6 +26,7 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
   if (pago && payment_id && paymentsEnabled()) await reconcilePayment(payment_id).catch((e) => console.error("[forja] conciliación al volver", e));
   const [t, gems, ledger, orders] = await Promise.all([totals(user.id, user.timeZone), gemBalance(user.id), recentLedger(user.id), ordersFor(user.id)]);
   const enabled = paymentsEnabled();
+  const android = await isAndroidApp();
   const notice: Record<string, string> = {
     ok: "¡Gracias! Cuando Mercado Pago confirme el pago, las gemas aparecen en tu saldo (suele ser al instante).",
     pendiente: "El pago quedó pendiente. Te acreditamos las gemas apenas Mercado Pago lo confirme.",
@@ -52,7 +56,17 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
         gemsPerBlock={GEMS_PER_BLOCK}
       />
 
-      <Panel>
+      {android ? (
+        <Panel>
+          <h2 className="text-xl font-semibold">Comprar gemas</h2>
+          <p className="mt-1 text-ink-2">Con tu cuenta de Google Play. Las gemas se suman a tu cuenta de Forja y las ves en cualquier dispositivo.</p>
+          <PlayStore enabled={playBillingEnabled()} packs={Object.entries(PLAY_SKUS).map(([sku, p]) => ({ sku, label: p.label, gems: p.gems, note: "note" in p ? p.note : undefined }))} />
+          <p className="mt-3 text-xs text-ink-2">
+            Las gemas son un bien digital para usar dentro de Forja. Los reembolsos de compras hechas en la app se gestionan desde Google Play. Todas las lecciones, ejercicios y evaluaciones siguen siendo gratis.
+          </p>
+        </Panel>
+      ) : (
+        <Panel>
         <h2 className="text-xl font-semibold">Comprar gemas</h2>
         <p className="mt-1 text-ink-2">Con Mercado Pago: tarjeta, débito o dinero en cuenta. Precios en pesos argentinos, finales.</p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3" data-testid="gem-packs">
@@ -76,6 +90,7 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
           Todas las lecciones, ejercicios y evaluaciones siguen siendo gratis.
         </p>
       </Panel>
+      )}
 
       <Panel>
         <h2 className="text-xl font-semibold">Movimientos</h2>
@@ -97,7 +112,7 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
             <ul className="mt-2 divide-y divide-line text-sm">
               {orders.map((o) => (
                 <li key={o.id} className="flex justify-between gap-3 py-2">
-                  <span>{o.gems} gemas · {ars(o.amount)} <span className="text-ink-2">· {o.createdAt.toLocaleDateString("es")} · código {o.id.slice(0, 8).toUpperCase()}</span></span>
+                  <span>{o.gems} gemas · {o.currency === "PLAY" ? "Google Play" : ars(o.amount)} <span className="text-ink-2">· {o.createdAt.toLocaleDateString("es")} · código {o.id.slice(0, 8).toUpperCase()}</span></span>
                   <span className="text-ink-2">{{ pending: "Pendiente", approved: "Pagada", rejected: "Rechazada", refunded: "Devuelta" }[o.status]}</span>
                 </li>
               ))}

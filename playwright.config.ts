@@ -46,6 +46,10 @@ export default defineConfig({
       MP_API_BASE: "http://127.0.0.1:3199",
       MP_ACCESS_TOKEN: "e2e-token",
       MP_WEBHOOK_SECRET: "e2e-webhook-secret",
+      GOOGLE_PLAY_API_BASE: "http://127.0.0.1:3198",
+      GOOGLE_PLAY_TEST_TOKEN: "e2e-play-token",
+      GOOGLE_PLAY_SERVICE_ACCOUNT: '{"client_email":"e2e@example.iam.gserviceaccount.com","private_key":"no-se-usa"}',
+      ANDROID_CERT_SHA256: "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99",
     },
   },
 });

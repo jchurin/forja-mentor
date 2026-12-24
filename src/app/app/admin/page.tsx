@@ -120,7 +120,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <ul className="mt-4 divide-y divide-line text-sm">
             {shop.orders.map((r) => (
               <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
-                <span>{r.createdAt.toISOString().slice(0, 10)} · {r.email ?? "cuenta borrada"} · {r.gems} gemas · ${r.amount}</span>
+                <span>{r.createdAt.toISOString().slice(0, 10)} · {r.email ?? "cuenta borrada"} · {r.gems} gemas · {r.paymentId?.startsWith("gp:") ? "Google Play" : `$${r.amount}`}</span>
                 <span className="text-ink-2">{r.status}{r.paymentId ? ` · pago ${r.paymentId}` : ""} · {r.id.slice(0, 8).toUpperCase()}</span>
               </li>
             ))}

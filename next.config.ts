@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
       "./node_modules/sql.js/package.json",
     ],
   },
+  // Digital Asset Links para la app de Android (Trusted Web Activity).
+  async rewrites() {
+    return [{ source: "/.well-known/assetlinks.json", destination: "/api/assetlinks" }];
+  },
   // Los headers de seguridad dinámicos (CSP con nonce) se aplican en src/proxy.ts
   async headers() {
     return [
