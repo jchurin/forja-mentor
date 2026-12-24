@@ -45,9 +45,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué es un test flaky?",
     options: [
       "Un test que tarda más de un minuto",
-      "Un test que pasa o falla de forma intermitente sin que cambie el código",
+      "Un test que pasa o falla de forma intermitente sin cambios en el código",
       "Un test sin aserciones",
-      "Un test que prueba varias funciones a la vez",
+      "Un test que prueba varias funciones a la vez y falla por cualquiera",
     ],
     answer: 1,
     explanation: "Un test flaky da resultados distintos con el mismo código, normalmente por esperas fijas, datos compartidos o dependencias externas.",
@@ -58,9 +58,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Por qué es importante ver fallar un test antes de escribir el código que lo hace pasar?",
     options: [
-      "Porque los frameworks de testing lo exigen",
+      "Porque los frameworks de testing lo exigen para registrar el test",
       "Porque así el test se ejecuta más rápido",
-      "Porque confirma que el test es capaz de detectar la ausencia del comportamiento",
+      "Porque confirma que el test detecta la ausencia del comportamiento",
       "Porque mejora la cobertura de código",
     ],
     answer: 2,
@@ -73,7 +73,7 @@ const questions: QuizQuestion[] = [
     prompt: "Tu app usa PostgreSQL en producción. ¿Qué base de datos conviene usar en los tests de integración?",
     options: [
       "PostgreSQL, por ejemplo levantado en un contenedor para los tests",
-      "SQLite en memoria, porque es más rápida",
+      "SQLite en memoria, porque es más rápida y casi compatible",
       "Ninguna: hay que simular todas las consultas con mocks",
       "La base de datos de producción, para usar datos reales",
     ],
@@ -87,10 +87,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Tras refactorizar una clase sin cambiar su comportamiento, fallan muchos tests porque verificaban cada llamada interna con mocks. ¿Qué indica esto?",
     options: [
-      "Que el refactor introdujo bugs y debe deshacerse",
+      "Que el refactor introdujo bugs y hay que deshacerlo antes de seguir",
       "Que hacen falta todavía más mocks",
       "Que la cobertura era insuficiente",
-      "Que los tests estaban acoplados a la implementación en lugar de al comportamiento",
+      "Que los tests se acoplaron a la implementación, no al comportamiento",
     ],
     answer: 3,
     explanation: "Los buenos tests prueban comportamiento observable; si se rompen con un refactor que no lo cambia, están atados a detalles internos.",
@@ -102,7 +102,7 @@ const questions: QuizQuestion[] = [
     prompt: "¿Cuál es la mejor forma de esperar a que aparezca un elemento en un test e2e?",
     options: [
       "Añadir una espera fija de varios segundos antes de comprobarlo",
-      "Usar una espera basada en una condición, como que el elemento sea visible",
+      "Esperar a que se cumpla una condición, como que el elemento sea visible",
       "Relanzar el test hasta que pase",
       "Desactivar las animaciones y comprobarlo inmediatamente",
     ],

@@ -7,10 +7,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "En Express 5, ¿qué ocurre si un manejador `async` lanza un error con `throw`?",
     options: [
-      "La petición se queda colgada hasta un timeout",
-      "Express captura la promesa rechazada y pasa el error al middleware de errores",
-      "El proceso termina inmediatamente",
-      "Express responde 200 con el mensaje del error",
+      "La petición se queda colgada hasta que vence el timeout del servidor HTTP",
+      "Express captura la promesa rechazada y llama al middleware de errores",
+      "El proceso termina inmediatamente por una promesa rechazada sin manejar",
+      "Express responde 200 con el mensaje del error en el cuerpo",
     ],
     answer: 1,
     explanation:
@@ -22,10 +22,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cómo reconoce Express que un middleware es de manejo de errores?",
     options: [
-      "Porque su nombre empieza por `error`",
-      "Porque se registra con `app.error()`",
-      "Porque devuelve un objeto `Error`",
-      "Porque la función declara exactamente cuatro parámetros: `(err, req, res, next)`",
+      "Porque su nombre empieza por `error` o termina en `Handler`",
+      "Porque se registra con `app.error()` en vez de `app.use()`, al final de todo",
+      "Porque devuelve un objeto `Error` en lugar de llamar a `next()`",
+      "Porque la función declara cuatro parámetros: `(err, req, res, next)`",
     ],
     answer: 3,
     explanation:
@@ -47,10 +47,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Registras `app.use(express.json())` **después** de `app.post(\"/pedidos\", ...)`. ¿Qué verá el manejador de la ruta?",
     options: [
-      "El cuerpo parseado normalmente",
-      "Un error 415 automático",
-      "`req.body` como `undefined`, porque el parser aún no se ha ejecutado",
-      "El cuerpo como string sin parsear",
+      "El cuerpo parseado normalmente, porque `app.use` se aplica a toda la app",
+      "Un error 415 automático por tipo de contenido no soportado",
+      "`req.body` es `undefined`: el parser aún no se ha ejecutado",
+      "El cuerpo como string sin parsear dentro de `req.body`",
     ],
     answer: 2,
     explanation:
@@ -72,10 +72,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué hace realmente CORS?",
     options: [
-      "Impide que cualquier cliente no autorizado llame a tu API",
-      "Cifra las respuestas entre dominios",
-      "Permite de forma controlada que scripts de otros orígenes lean tus respuestas en el navegador",
-      "Sustituye a la autenticación en APIs públicas",
+      "Impide que cualquier cliente no autorizado, incluido curl, llame a tu API REST",
+      "Cifra las respuestas que viajan entre dominios distintos",
+      "Deja que scripts de otros orígenes lean tus respuestas, de forma controlada",
+      "Sustituye a la autenticación en APIs públicas con muchos clientes",
     ],
     answer: 2,
     explanation:
@@ -87,10 +87,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cuál es la principal ventaja de exportar `crearApp()` y llamar a `listen` en otro archivo?",
     options: [
-      "Express arranca más rápido",
-      "Permite usar varios puertos a la vez",
-      "Es obligatorio en Express 5",
-      "Los tests pueden usar la app con supertest e inyectarle dependencias sin abrir un puerto",
+      "Express arranca más rápido porque no carga el servidor HTTP",
+      "Permite escuchar en varios puertos a la vez con el mismo proceso",
+      "Es obligatorio en Express 5, que ya no permite `app.listen` en el mismo módulo",
+      "Los tests usan la app con supertest e inyectan dependencias sin abrir puerto",
     ],
     answer: 3,
     explanation:
@@ -137,10 +137,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Un middleware hace `res.json({ ok: true })` y a continuación `next()`. Una ruta posterior también responde. ¿Qué pasa?",
     options: [
-      "Express ignora la segunda respuesta sin avisar",
-      "Se envían dos cuerpos JSON concatenados",
-      "El cliente recibe solo la segunda respuesta",
-      "Se produce el error `ERR_HTTP_HEADERS_SENT` al intentar responder dos veces",
+      "Express ignora la segunda respuesta sin avisar y mantiene la primera",
+      "Se envían dos cuerpos JSON concatenados en la misma respuesta",
+      "El cliente recibe solo la segunda respuesta, que sobrescribe la primera",
+      "Salta `ERR_HTTP_HEADERS_SENT` al intentar responder por segunda vez",
     ],
     answer: 3,
     explanation:
@@ -152,10 +152,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Tu middleware de validación hace `req.query = datosValidados` en Express 5. ¿Qué problema tiene?",
     options: [
-      "`req.query` es un getter: la asignación no tiene efecto o falla; guarda lo validado en `res.locals`",
-      "Ninguno, es la forma recomendada",
-      "Borra también `req.params`",
-      "Desactiva el parser de query para el resto de peticiones",
+      "`req.query` es un getter: asignarlo no sirve; guarda lo validado en `res.locals`",
+      "Ninguno, es la forma recomendada de sustituir la query por datos ya tipados",
+      "Borra también `req.params` y `req.body` para el resto de la cadena",
+      "Desactiva el parser de query para el resto de peticiones del servidor",
     ],
     answer: 0,
     explanation:
@@ -167,10 +167,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Despliegas 3 réplicas con `express-rate-limit` y su almacén por defecto, `limit: 100` por minuto. ¿Qué ocurre?",
     options: [
-      "El límite global es exactamente 100 por minuto",
-      "Las réplicas sincronizan sus contadores automáticamente",
-      "Cada réplica cuenta por separado y un cliente puede llegar a unas 300 peticiones por minuto",
-      "El rate limiting se desactiva con varias réplicas",
+      "El límite global es exactamente 100 por minuto, repartido entre las réplicas",
+      "Las réplicas sincronizan sus contadores automáticamente a través del balanceador",
+      "Cada réplica cuenta aparte: un cliente puede llegar a unas 300 por minuto",
+      "El rate limiting se desactiva al detectar varias réplicas",
     ],
     answer: 2,
     explanation:
@@ -182,10 +182,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Por qué se llama a `req.session.regenerate()` justo después de un login correcto?",
     options: [
-      "Para renovar la caducidad de la cookie",
-      "Para evitar la fijación de sesión, emitiendo un id nuevo que un atacante no pueda conocer",
-      "Para borrar el hash de la contraseña de memoria",
-      "Porque `express-session` no guarda datos hasta regenerar",
+      "Para renovar la caducidad de la cookie tras cada inicio de sesión correcto",
+      "Para evitar la fijación de sesión con un id nuevo que el atacante no conozca",
+      "Para borrar de la memoria del proceso el hash de la contraseña recién comprobada",
+      "Porque `express-session` no guarda datos en el almacén hasta regenerar",
     ],
     answer: 1,
     explanation:
@@ -197,10 +197,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué aporta el middleware `helmet`?",
     options: [
-      "Valida el cuerpo de las peticiones",
-      "Limita el número de peticiones por IP",
-      "Cifra las cookies de sesión",
-      "Añade cabeceras de seguridad como CSP, HSTS y `nosniff`, y elimina `X-Powered-By`",
+      "Valida el cuerpo de las peticiones contra un esquema de seguridad",
+      "Limita el número de peticiones por IP para frenar los ataques de fuerza bruta",
+      "Cifra las cookies de sesión con una clave que rota cada cierto tiempo",
+      "Añade cabeceras de seguridad (CSP, HSTS, `nosniff`) y quita `X-Powered-By`",
     ],
     answer: 3,
     explanation:
@@ -224,10 +224,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Tu frontend en `https://app.ejemplo.com` envía cookies a la API con `credentials: \"include\"`, y la API responde `Access-Control-Allow-Origin: *`. ¿Qué ocurre?",
     options: [
-      "Funciona, porque `*` incluye todos los orígenes",
-      "Funciona solo para peticiones GET",
-      "El servidor rechaza la petición con 403",
-      "El navegador bloquea la lectura de la respuesta: con credenciales hay que devolver el origen exacto, `Allow-Credentials: true` y `Vary: Origin`",
+      "Funciona, porque `*` incluye todos los orígenes, también el de la app",
+      "Funciona solo para peticiones GET, que no disparan la petición preflight",
+      "El servidor rechaza la petición con 403 porque el origen no coincide con `*`",
+      "El navegador la bloquea: con cookies exige el origen exacto y `Allow-Credentials: true`",
     ],
     answer: 3,
     explanation:
@@ -239,10 +239,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Qué riesgo tiene `app.set(\"trust proxy\", true)` si solo hay un balanceador delante?",
     options: [
-      "Ninguno: es la configuración recomendada",
-      "Desactiva HTTPS",
-      "Express confía en cualquier `X-Forwarded-For` del cliente, que puede falsear su IP y saltarse el rate limiting",
-      "Las cookies dejan de enviarse",
+      "Ninguno: es la configuración recomendada detrás de cualquier balanceador",
+      "Desactiva HTTPS porque Express asume que el proxy ya cifra todo el tráfico interno",
+      "El cliente puede falsear su IP con `X-Forwarded-For` y saltarse el rate limiting",
+      "Las cookies de sesión dejan de enviarse al cliente",
     ],
     answer: 2,
     explanation:
@@ -255,10 +255,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Detrás de un balanceador con 60 s de idle timeout, ves errores 502 esporádicos bajo carga y Node tiene `keepAliveTimeout` por defecto (5 s). ¿Causa probable?",
     options: [
-      "El balanceador no soporta HTTP/1.1",
-      "Node cierra conexiones keep-alive que el balanceador aún cree abiertas y reutiliza",
-      "Express 5 no admite keep-alive",
-      "Falta el middleware `compression`",
+      "El balanceador no soporta HTTP/1.1 y abre una conexión por petición",
+      "Node cierra conexiones keep-alive que el balanceador aún reutiliza",
+      "Express 5 no admite keep-alive y cierra cada conexión al responder",
+      "Falta el middleware `compression` y las respuestas tardan demasiado",
     ],
     answer: 1,
     explanation:
@@ -271,10 +271,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "La ruta `GET /pedidos/:id` verifica el JWT y luego hace `db.pedidos.findById(req.params.id)`. ¿Cuál es el fallo?",
     options: [
-      "Autorización rota a nivel de objeto (IDOR/BOLA): cualquier usuario autenticado puede leer pedidos ajenos; hay que filtrar por el dueño",
-      "El JWT debería verificarse después de la consulta",
-      "`findById` es más lento que `findFirst`",
-      "Los ids en la URL deberían ir en la query string",
+      "IDOR/BOLA: cualquier usuario autenticado puede leer pedidos ajenos; filtra por dueño",
+      "El JWT debería verificarse después de la consulta, cuando ya hay pedido",
+      "`findById` es más lento que `findFirst` y bloquea el pool de conexiones",
+      "Los ids en la URL deberían ir en la query string para no quedar registrados en los logs",
     ],
     answer: 0,
     explanation:
@@ -357,7 +357,7 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué puede hacer un middleware de Express con una petición?",
     options: [
       "Leer o modificar `req` y `res`, responder, o llamar a `next()`",
-      "Solo leer `req`, porque modificarlo rompe las rutas siguientes",
+      "Solo leer `req`, porque modificarlo rompe las rutas que vienen después",
       "Solo responder, porque `next()` es exclusivo de los routers",
       "Solo llamar a `next()`, porque responder es tarea de las rutas",
     ],
@@ -400,7 +400,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Porque `express.json()` deja el cuerpo como texto sin parsear",
       "Porque TypeScript valida los tipos en tiempo de ejecución",
-      "Porque Express rechaza los cuerpos sin un esquema registrado",
+      "Porque Express rechaza los cuerpos que no tienen un esquema registrado",
       "Porque el cliente puede enviar cualquier cosa y así rechazas con 400",
     ],
     answer: 3,
@@ -428,7 +428,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Para crear un segundo servidor que escucha en otro puerto",
       "Para agrupar rutas relacionadas en un módulo que montas con `app.use`",
-      "Para redirigir automáticamente las rutas antiguas a las nuevas",
+      "Para redirigir automáticamente las rutas antiguas a sus versiones nuevas",
       "Para registrar rutas que solo aceptan peticiones GET",
     ],
     answer: 1,
@@ -511,7 +511,7 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué diferencia hay entre `PUT` y `PATCH` en una API REST?",
     options: [
       "`PUT` reemplaza el recurso entero; `PATCH` cambia algunos campos",
-      "`PUT` crea recursos nuevos; `PATCH` solo puede borrar campos",
+      "`PUT` crea recursos nuevos; `PATCH` solo puede borrar campos existentes",
       "`PUT` es para formularios; `PATCH` es para peticiones JSON",
       "`PUT` necesita un body; `PATCH` envía los datos en la URL",
     ],
@@ -526,7 +526,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Ninguna, `use` es solo un alias más antiguo de `get`",
       "`get`: solo GET y ruta exacta; `use`: cualquier método bajo `/x`",
-      "`get` corre antes que cualquier `use`, sin importar el orden",
+      "`get` corre antes que cualquier `use`, sin importar el orden de registro",
       "`use` solo coincide con la ruta exacta y cualquier método",
     ],
     answer: 1,
@@ -581,7 +581,7 @@ const questions: QuizQuestion[] = [
     prompt: "Para `GET /cursos?limite=abc`, ¿qué validación de la query conviene aplicar?",
     options: [
       "`Number(req.query.limite)` sin más, porque `abc` se convierte en 0",
-      "`parseInt(req.query.limite)` y usar el resultado aunque salga `NaN`",
+      "`parseInt(req.query.limite)` y usar el resultado aunque salga `NaN` o negativo",
       "Un esquema que convierta y acote: `z.coerce.number().int().max(100)`",
       "Ninguna, porque Express rechaza las queries no numéricas",
     ],
@@ -594,7 +594,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Registras `app.use(requiereLogin)` antes de `app.use(express.static(\"public\"))`. ¿Qué pasa con `/logo.png`?",
     options: [
-      "Se sirve sin login, porque `static` siempre se ejecuta primero",
+      "Se sirve sin login, porque `static` siempre se ejecuta antes que el resto",
       "Responde 404, porque `static` queda desactivado",
       "Se sirve sin login solo si el archivo existe",
       "También exige iniciar sesión, porque ese middleware corre antes",
@@ -622,7 +622,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Un cliente envía JSON malformado y tu API responde 400 con una página HTML por defecto. ¿Cómo devuelves un error JSON coherente?",
     options: [
-      "Envolviendo `express.json()` en un `try/catch` al registrarlo",
+      "Envolviendo `express.json()` en un `try/catch` al registrarlo en la app",
       "Validando el cuerpo con Zod antes de `express.json()`",
       "Activando `express.json({ strict: false })` en la app",
       "Detectando `err.type === \"entity.parse.failed\"` en tu manejador",
@@ -737,7 +737,7 @@ const questions: QuizQuestion[] = [
       "Express envía `OPTIONS` para negociar el formato de respuesta",
       "El servidor pidió al navegador verificar el certificado TLS",
       "No es una petición simple, así que el navegador hace un preflight",
-      "Todas las peticiones entre orígenes envían `OPTIONS` primero",
+      "Todas las peticiones entre orígenes envían `OPTIONS` primero, sin excepción",
     ],
     answer: 2,
     explanation: "Las peticiones con tipos de contenido distintos de los simples (como JSON) requieren que el navegador pregunte antes con un preflight CORS.",
@@ -762,7 +762,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Quieres probar con supertest el flujo login → ruta protegida, con sesión en cookie. ¿Qué usas?",
     options: [
-      "`request(app)` dos veces, porque supertest guarda la cookie",
+      "`request(app)` dos veces, porque supertest guarda la cookie automáticamente",
       "Dos instancias de la app, una por cada petición",
       "`app.listen()` y un `fetch` manual con la cookie",
       "`request.agent(app)`, que conserva las cookies entre peticiones",
@@ -791,8 +791,8 @@ const questions: QuizQuestion[] = [
     prompt: "Sin un manejador de errores propio, ¿qué cambia en el manejador por defecto de Express con `NODE_ENV=production`?",
     options: [
       "Deja de incluir la traza del error en la respuesta",
-      "Deja de registrar los errores en la consola",
-      "Responde 200 para no exponer los fallos",
+      "Deja de registrar los errores en la consola del servidor",
+      "Responde 200 para no exponer los fallos al cliente",
       "Reinicia el proceso tras cada error 500",
     ],
     answer: 0,
@@ -861,7 +861,7 @@ const questions: QuizQuestion[] = [
     prompt: "¿Por qué conviene fijar la lista de algoritmos permitidos al verificar un JWT?",
     options: [
       "Para que la verificación sea más rápida en tokens grandes",
-      "Para poder rotar la clave sin invalidar tokens viejos",
+      "Para poder rotar la clave de firma sin invalidar los tokens viejos",
       "Para que el atacante no elija el algoritmo con el que se verifica",
       "Para que el token se pueda leer sin la clave",
     ],
@@ -959,7 +959,7 @@ const questions: QuizQuestion[] = [
     prompt: "La ruta `PATCH /perfil` hace `db.usuarios.update(req.usuario.id, req.body)`. ¿Qué riesgo tiene?",
     options: [
       "Inyección SQL, porque `update` concatena los valores",
-      "Ninguno, porque solo modifica el perfil del propio usuario",
+      "Ninguno, porque solo modifica el perfil del propio usuario autenticado",
       "Asignación masiva: el cliente puede cambiar campos como `rol`",
       "CSRF, porque `PATCH` no lleva cuerpo JSON",
     ],
@@ -1015,7 +1015,7 @@ const questions: QuizQuestion[] = [
     prompt: "Un endpoint de login usa `bcrypt.hashSync` y, en picos, sube la latencia de todas las rutas, no solo la del login. ¿Por qué?",
     options: [
       "La versión síncrona bloquea el event loop mientras calcula",
-      "bcrypt abre una conexión nueva a la base en cada hash",
+      "bcrypt abre una conexión nueva a la base de datos en cada hash",
       "El hash ocupa toda la memoria y activa el recolector",
       "Express pausa las demás rutas mientras hay un login",
     ],

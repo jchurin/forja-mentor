@@ -10,7 +10,7 @@ const questions: QuizQuestion[] = [
       "El tiempo exacto en segundos que tarda un programa",
       "La cantidad de líneas de código de un algoritmo",
       "Cómo crece el trabajo de un algoritmo según aumenta el tamaño de la entrada",
-      "El lenguaje de programación más eficiente para un problema",
+      "El lenguaje de programación más eficiente para resolver un problema dado",
     ],
     answer: 2,
     explanation: "Big O describe la tasa de crecimiento del coste en función de n, ignorando constantes y detalles del hardware.",
@@ -66,7 +66,7 @@ const questions: QuizQuestion[] = [
       "Merge sort garantiza O(n log n) en el peor caso y es estable",
       "Merge sort no necesita memoria adicional",
       "Merge sort es O(n) en el peor caso",
-      "Merge sort solo funciona con números enteros",
+      "Merge sort solo funciona con números enteros, no con cadenas",
     ],
     answer: 0,
     explanation:
@@ -90,7 +90,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Ninguno, es una variante equivalente",
       "Solo funciona con listas de tamaño impar",
-      "Devuelve siempre el primer elemento de la lista",
+      "Devuelve siempre el primer elemento de la lista aunque no coincida",
       "Puede quedarse en un bucle infinito y no examinar el último candidato",
     ],
     answer: 3,

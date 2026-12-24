@@ -17,9 +17,9 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué no deberías usar `fs.readFileSync` dentro de un manejador de peticiones HTTP?",
     options: [
-      "Porque bloquea el hilo principal y detiene la atención de otras peticiones",
-      "Porque no puede leer archivos de texto",
-      "Porque está prohibido en módulos ES",
+      "Porque bloquea el hilo principal y frena la atención de otras peticiones",
+      "Porque no puede leer archivos de texto con codificación UTF-8",
+      "Porque está prohibido en módulos ES y solo funciona con `require`",
       "Porque siempre consume más disco",
     ],
     answer: 0,
@@ -43,8 +43,8 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué ventaja tiene `pipeline` de `node:stream/promises` frente a encadenar `.pipe()`?",
     options: [
       "Convierte los streams en síncronos",
-      "Propaga errores y cierra todos los streams si alguno falla, respetando la backpressure",
-      "Carga todo el contenido en memoria para procesarlo más rápido",
+      "Propaga errores y cierra todos los streams si uno falla, con backpressure",
+      "Carga todo el contenido en memoria para procesarlo más rápido y sin pausas",
       "Solo funciona con archivos comprimidos",
     ],
     answer: 1,
@@ -96,8 +96,8 @@ const questions: QuizQuestion[] = [
       "Se produce un `uncaughtException` por un bug al leer una propiedad de `undefined`. ¿Cuál es la respuesta recomendada?",
     options: [
       "Ignorarlo y seguir atendiendo peticiones",
-      "Registrar el error, cerrar de forma ordenada y dejar que el orquestador reinicie el proceso",
-      "Reintentar la operación en bucle hasta que funcione",
+      "Registrar el error, cerrar en orden y dejar que el orquestador lo reinicie",
+      "Reintentar la operación en bucle hasta que funcione y ocultar el error al cliente",
       "Devolver un 200 al cliente para no alarmarlo",
     ],
     answer: 1,
@@ -135,8 +135,8 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué se recomienda `npm ci` en lugar de `npm install` en CI y en producción?",
     options: [
-      "Porque instala exactamente lo que dice el lockfile y falla si no coincide con `package.json`",
-      "Porque actualiza todas las dependencias a su última versión",
+      "Porque instala justo lo del lockfile y falla si no coincide con `package.json`",
+      "Porque actualiza todas las dependencias a su última versión compatible con semver",
       "Porque no necesita conexión con el registro",
       "Porque ignora el archivo `package-lock.json`",
     ],
@@ -152,7 +152,7 @@ const questions: QuizQuestion[] = [
     options: [
       "La condición es falsa",
       "Node lanza un error de tipo",
-      "Node convierte el valor a booleano automáticamente",
+      "Node convierte el valor a booleano automáticamente al leer `process.env`",
       "La condición es verdadera, porque `\"false\"` es un string no vacío",
     ],
     answer: 3,
@@ -168,7 +168,7 @@ const questions: QuizQuestion[] = [
       "El emisor lanza el error y, si nadie lo captura, el proceso termina",
       "El error se ignora en silencio",
       "Node lo registra como advertencia y continúa",
-      "El evento se guarda hasta que alguien se suscriba",
+      "El evento se guarda en cola hasta que alguien se suscriba a `error`",
     ],
     answer: 0,
     explanation:
@@ -180,7 +180,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Usando `import assert from \"node:assert/strict\"`, ¿qué hace `assert.equal(1, \"1\")` dentro de un test?",
     options: [
-      "Pasa, porque los valores son equivalentes",
+      "Pasa, porque `equal` compara con `==` y los valores son equivalentes",
       "Pasa, pero muestra una advertencia",
       "Falla, porque la versión estricta compara con `Object.is`",
       "Lanza un error de sintaxis",
@@ -210,10 +210,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Por qué suele preferirse `process.exitCode = 1` a `process.exit(1)` al terminar un script con error?",
     options: [
-      "Porque `process.exit` no acepta códigos distintos de cero",
+      "Porque `process.exit` no acepta códigos distintos de cero en scripts ESM",
       "Porque `exitCode` reinicia el proceso automáticamente",
       "Porque `process.exit` solo funciona en CommonJS",
-      "Porque `exitCode` deja que el proceso termine de forma natural y vacíe la salida pendiente",
+      "Porque `exitCode` deja que el proceso termine solo y vacíe la salida pendiente",
     ],
     answer: 3,
     explanation:
@@ -240,9 +240,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Qué afirmación sobre `worker_threads` es correcta?",
     options: [
-      "Cada worker tiene su propio V8 y event loop; los mensajes se copian salvo que transfieras buffers o uses `SharedArrayBuffer`",
-      "Los workers comparten todas las variables globales con el hilo principal",
-      "Los workers aceleran las consultas a la base de datos porque la I/O pasa a ser paralela",
+      "Cada worker tiene V8 y event loop propios; los mensajes se copian salvo memoria transferida o compartida",
+      "Los workers comparten todas las variables globales y el mismo event loop con el hilo principal",
+      "Los workers aceleran las consultas a la base de datos porque toda la I/O pasa a ser paralela",
       "Crear un worker por petición HTTP es la práctica recomendada",
     ],
     answer: 0,
@@ -256,7 +256,7 @@ const questions: QuizQuestion[] = [
     prompt: "En Node 22.12+, un archivo CommonJS hace `require(\"./config.mjs\")`. ¿En qué caso falla?",
     options: [
       "Siempre: CommonJS no puede cargar módulos ES",
-      "Si `config.mjs` usa exportaciones con nombre",
+      "Si `config.mjs` usa exportaciones con nombre además de `default`",
       "Si `config.mjs` importa módulos `node:`",
       "Si `config.mjs`, o algo que importa, usa top-level await",
     ],
@@ -297,10 +297,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Arrancas con `node --permission --allow-fs-read=/app server.js`. ¿Qué es cierto?",
     options: [
-      "Escribir en disco o lanzar procesos hijos falla con `ERR_ACCESS_DENIED`, pero no es un aislamiento completo frente a código malicioso",
-      "El proceso queda totalmente aislado y no necesita contenedor",
+      "Escribir o lanzar procesos hijos da `ERR_ACCESS_DENIED`, aunque no es un sandbox completo",
+      "El proceso queda totalmente aislado y ya no necesita un contenedor ni otro sandbox",
       "Solo se bloquean las conexiones de red salientes",
-      "Las dependencias de `node_modules` quedan exentas de las restricciones",
+      "Las dependencias de `node_modules` quedan exentas de las restricciones de lectura",
     ],
     answer: 0,
     explanation:

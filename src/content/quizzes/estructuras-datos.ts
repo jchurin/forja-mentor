@@ -40,9 +40,9 @@ const questions: QuizQuestion[] = [
     prompt:
       "Dentro de un bucle sobre n pedidos buscas el cliente de cada uno con `clientes.find(...)` sobre un array de m clientes. ¿Qué mejora es más eficaz?",
     options: [
-      "Ordenar el array de pedidos antes del bucle",
-      "Construir antes un Map de clientes por id y consultarlo dentro del bucle",
-      "Cambiar `find` por `filter`",
+      "Ordenar el array de pedidos antes del bucle para recorrerlo en orden",
+      "Crear antes un Map de clientes por id y consultarlo en el bucle",
+      "Cambiar `find` por `filter`, que recorre el array más rápido",
       "Recorrer el array de clientes de atrás hacia delante",
     ],
     answer: 1,

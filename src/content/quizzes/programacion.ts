@@ -66,7 +66,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es la causa más habitual de un bucle `while` infinito?",
     options: [
-      "Usar demasiadas variables dentro del bucle",
+      "Usar demasiadas variables dentro del bucle y agotar la memoria",
       "Declarar el bucle dentro de una función",
       "Usar `const` para la variable de la condición",
       "Que nada dentro del bucle haga que la condición llegue a ser falsa",
@@ -82,9 +82,9 @@ const questions: QuizQuestion[] = [
     prompt:
       "Una función `procesarPedido` valida los datos, calcula el total, guarda en la base de datos y envía un email. ¿Cuál es la mejor refactorización para facilitar su testeo?",
     options: [
-      "Extraer la validación y el cálculo como funciones puras, y dejar los efectos en una función orquestadora pequeña",
+      "Extraer validación y cálculo como funciones puras y dejar los efectos en un orquestador",
       "Unir todo en una sola expresión para reducir líneas",
-      "Mover los datos del pedido a variables globales para no pasar parámetros",
+      "Mover los datos del pedido a variables globales para no tener que pasar parámetros",
       "Añadir comentarios explicando cada paso sin cambiar la estructura",
     ],
     answer: 0,
@@ -100,8 +100,8 @@ const questions: QuizQuestion[] = [
     options: [
       "Valores aleatorios entre 0 y 100",
       "Solo un valor típico, como 25",
-      "Los valores frontera 0, 20 y 30, y valores justo por debajo de cada uno",
-      "Únicamente valores negativos muy grandes",
+      "Los valores frontera 0, 20 y 30, y los que quedan justo por debajo",
+      "Únicamente valores negativos muy grandes, que son los más raros",
     ],
     answer: 2,
     explanation:

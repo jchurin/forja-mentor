@@ -95,9 +95,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué hay que regenerar el identificador de sesión justo después de que el usuario inicie sesión?",
     options: [
-      "Para que la cookie ocupe menos espacio",
-      "Para que el navegador la envíe solo por HTTPS",
-      "Para evitar la fijación de sesión, en la que un atacante conoce de antemano el identificador",
+      "Para que la cookie ocupe menos espacio en cada petición",
+      "Para que el navegador la envíe solo por HTTPS a partir de ahí",
+      "Para evitar la fijación de sesión con un id que el atacante ya conoce",
       "Porque los identificadores caducan al cambiar de página",
     ],
     answer: 2,
