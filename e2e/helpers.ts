@@ -13,7 +13,20 @@ export async function fillCredentials(page: Page, email: string, password: strin
 }
 
 /** Crea una cuenta nueva desde /registro y deja la sesión iniciada. Devuelve el email. */
+/** Las celebraciones (racha, logros) tapan la página: en los tests se cierran solas salvo que se quiten con `keepCelebrations`. */
+export async function autoDismissCelebrations(page: Page) {
+  await page.addLocatorHandler(page.getByTestId("celebration"), async (overlay) => {
+    // Puede haber varias en fila (racha, desafío, logro): se cierran todas.
+    for (let i = 0; i < 10 && (await overlay.isVisible()); i++) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(50);
+    }
+  });
+}
+export const keepCelebrations = (page: Page) => page.removeLocatorHandler(page.getByTestId("celebration"));
+
 export async function register(page: Page, email = uniqueEmail(), password = PASSWORD, next?: string) {
+  await autoDismissCelebrations(page);
   await page.goto(next ? `/registro?next=${encodeURIComponent(next)}` : "/registro");
   await fillCredentials(page, email, password);
   await page.getByRole("button", { name: "Crear cuenta" }).click();

@@ -150,7 +150,7 @@ export async function weeklyActivity(userId: string, weeks = 12) {
 }
 
 export const GOAL_OPTIONS = [10, 20, 30, 50] as const;
-export const DEFAULT_GOAL = 20;
+export const DEFAULT_GOAL = 10;
 /** Antes de esta fecha no existía la meta diaria: cualquier actividad cuenta para la racha. */
 export const GOAL_SINCE = "2026-12-24";
 export const MAX_FREEZES = 2;

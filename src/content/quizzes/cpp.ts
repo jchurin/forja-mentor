@@ -7,10 +7,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Al compilar un proyecto aparece `undefined reference to 'util::saludo(...)'`. ¿Qué etapa falló y por qué?",
     options: [
-      "El preprocesador, porque falta un `#include`",
-      "El enlazador, porque la función se declaró pero su definición no se compiló ni enlazó",
-      "El compilador, porque hay un error de sintaxis en la función",
-      "La ejecución, porque la función lanzó una excepción",
+      "El preprocesador, porque falta un `#include` del header de `util`",
+      "El enlazador: la función está declarada, pero su definición no se enlazó",
+      "El compilador, porque hay un error de sintaxis en la declaración de la función",
+      "La ejecución, porque la función lanzó una excepción que nadie capturó",
     ],
     answer: 1,
     explanation:
@@ -22,10 +22,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué ocurre con `int x{3.7};` en C++?",
     options: [
-      "`x` vale 3",
-      "`x` vale 4",
-      "Es un error de compilación por conversión con estrechamiento",
-      "Es comportamiento indefinido",
+      "`x` vale 3, porque se trunca la parte decimal",
+      "`x` vale 4, porque se redondea al entero más cercano",
+      "No compila: es una conversión con estrechamiento",
+      "Es comportamiento indefinido según el estándar",
     ],
     answer: 2,
     explanation:
@@ -37,10 +37,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cuál es la idea central de RAII?",
     options: [
-      "Atar la vida de un recurso a la de un objeto: se adquiere en el constructor y se libera en el destructor",
-      "Usar recolección de basura para liberar memoria automáticamente",
-      "Reservar toda la memoria al inicio del programa",
-      "Evitar el uso de excepciones en todo el código",
+      "Atar el recurso a un objeto: se adquiere al construirlo y se libera al destruirlo",
+      "Usar recolección de basura para liberar la memoria de forma automática",
+      "Reservar toda la memoria al inicio del programa y liberarla al terminar",
+      "Evitar el uso de excepciones en todo el código para no perder recursos",
     ],
     answer: 0,
     explanation:
@@ -51,7 +51,12 @@ const questions: QuizQuestion[] = [
     skillId: "cpp",
     difficulty: 1,
     prompt: "¿Cuál debería ser tu puntero inteligente por defecto para un objeto con un único dueño?",
-    options: ["`std::shared_ptr`", "`std::weak_ptr`", "Un puntero crudo con `new`", "`std::unique_ptr` creado con `std::make_unique`"],
+    options: [
+      "`std::shared_ptr` creado con `std::make_shared`",
+      "`std::weak_ptr` que apunte al objeto creado",
+      "Un puntero crudo con `new` y `delete` manual",
+      "`std::unique_ptr` creado con `std::make_unique`",
+    ],
     answer: 3,
     explanation:
       "`std::unique_ptr` expresa propiedad exclusiva sin costo adicional respecto a un puntero crudo; `shared_ptr` añade un contador atómico.",
@@ -62,10 +67,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué diferencia principal hay entre una referencia (`int&`) y un puntero (`int*`)?",
     options: [
-      "La referencia siempre es más lenta",
-      "El puntero no puede modificar el objeto apuntado",
-      "La referencia debe enlazarse a un objeto al crearse y no puede reasignarse ni ser nula",
-      "No hay diferencia; son sinónimos",
+      "La referencia siempre es más lenta porque agrega una indirección",
+      "El puntero no puede modificar el objeto apuntado, solo leerlo",
+      "La referencia se enlaza al crearse y no puede reasignarse ni ser nula",
+      "No hay diferencia; son sinónimos que el compilador trata igual",
     ],
     answer: 2,
     explanation:
@@ -87,10 +92,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué significa un método declarado como `int saldo() const;`?",
     options: [
-      "Que el método no modifica el estado observable del objeto y puede llamarse sobre objetos constantes",
-      "Que devuelve un valor que no puede cambiarse",
-      "Que se evalúa en tiempo de compilación",
-      "Que el método es estático",
+      "Que el método no modifica el estado observable y sirve sobre objetos `const`",
+      "Que devuelve un valor que no puede cambiarse después de la llamada",
+      "Que se evalúa en tiempo de compilación, como una función `constexpr`",
+      "Que el método es estático y no recibe el puntero `this` del objeto",
     ],
     answer: 0,
     explanation:
@@ -102,10 +107,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué hace realmente `std::move(x)`?",
     options: [
-      "Copia `x` a una nueva ubicación de memoria",
-      "Libera la memoria de `x`",
-      "Mueve `x` a otro hilo",
-      "Convierte `x` en una referencia a rvalue; el movimiento ocurre solo si hay un constructor o asignación de movimiento que lo use",
+      "Copia `x` a una nueva ubicación de memoria y libera la original al salir",
+      "Libera la memoria de `x` y deja la variable vacía de inmediato",
+      "Mueve `x` a otro hilo para que se procese en paralelo",
+      "Convierte `x` en rvalue; solo se mueve si hay un constructor de movimiento",
     ],
     answer: 3,
     explanation:
@@ -117,10 +122,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Escribiste a mano el constructor de movimiento de tu clase sin `noexcept`. ¿Qué efecto puede tener en un `std::vector` de esa clase?",
     options: [
-      "Ninguno, `noexcept` es solo documentación",
-      "No compila",
-      "Al crecer, el vector copiará los elementos en lugar de moverlos para conservar la garantía fuerte de excepciones",
-      "El vector dejará de poder crecer",
+      "Ninguno, `noexcept` es solo documentación y no cambia el código generado",
+      "No compila, porque `std::vector` exige movimiento `noexcept`",
+      "Al crecer, el vector copiará los elementos en lugar de moverlos",
+      "El vector dejará de poder crecer y lanzará `std::length_error`",
     ],
     answer: 2,
     explanation:
@@ -132,10 +137,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Tu clase declara solo un destructor propio. Según la regla de cinco, ¿qué problema aparece?",
     options: [
-      "El compilador deja de generar el movimiento, y la copia generada puede duplicar el recurso y provocar doble liberación",
-      "La clase deja de poder instanciarse",
-      "El destructor no se llamará nunca",
-      "El compilador genera automáticamente una copia profunda correcta",
+      "No se genera el movimiento y la copia implícita puede liberar dos veces el recurso",
+      "La clase deja de poder instanciarse sin un constructor declarado a mano",
+      "El destructor no se llamará nunca porque oculta al generado por el compilador",
+      "El compilador genera automáticamente una copia profunda correcta de los miembros",
     ],
     answer: 0,
     explanation:
@@ -157,10 +162,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es la ventaja principal de restringir un template con un concept como `template <std::integral T>`?",
     options: [
-      "El código generado es más rápido",
-      "Los tipos que no cumplen el requisito producen un error claro en el punto de llamada y la intención queda documentada",
+      "El código generado es más rápido porque se evitan conversiones de tipo",
+      "Un tipo que no cumple da un error claro en la llamada y la intención queda escrita",
       "Permite usar el template sin incluir su definición en el header",
-      "Evita que el template se instancie más de una vez",
+      "Evita que el template se instancie más de una vez por cada tipo distinto",
     ],
     answer: 1,
     explanation:
@@ -172,9 +177,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "En un `std::unordered_map<std::string, int> m`, ¿qué hace la expresión `if (m[\"x\"] > 0)` si la clave no existe?",
     options: [
-      "Lanza `std::out_of_range`",
-      "Es comportamiento indefinido",
-      "Devuelve falso sin modificar el mapa",
+      "Lanza `std::out_of_range` porque la clave no existe",
+      "Es comportamiento indefinido al leer un valor que falta",
+      "Devuelve falso sin modificar el contenido del mapa",
       "Inserta la clave `\"x\"` con valor 0 y luego compara",
     ],
     answer: 3,
@@ -202,10 +207,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué ocurre si un objeto `std::thread` se destruye mientras todavía es joinable (sin `join()` ni `detach()`)?",
     options: [
-      "Se hace `join` automáticamente",
-      "El hilo se cancela de forma segura",
+      "Se hace `join` automáticamente en el destructor",
+      "El hilo se cancela de forma segura antes de destruirse",
       "Se llama a `std::terminate` y el programa aborta",
-      "El hilo se convierte en detached",
+      "El hilo se convierte en detached y sigue corriendo",
     ],
     answer: 2,
     explanation:
@@ -218,9 +223,9 @@ const questions: QuizQuestion[] = [
     prompt: "En CMake moderno, ¿qué significa `target_include_directories(core PUBLIC include)`?",
     options: [
       "Que el directorio se agrega a todos los targets del proyecto",
-      "Que `core` usa el directorio y también los targets que enlacen `core` lo heredan",
-      "Que el directorio solo lo usa `core`",
-      "Que el directorio se instala como público en el sistema",
+      "Que lo usa `core` y también lo heredan los targets que enlacen `core`",
+      "Que el directorio solo lo usa `core` y no se propaga a nadie más",
+      "Que el directorio se instala como público en el sistema al hacer `install`",
     ],
     answer: 1,
     explanation:
@@ -232,10 +237,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Con `-O2`, ¿por qué el compilador puede reducir `bool f(int x) { return x + 1 > x; }` a `return true;`?",
     options: [
-      "Porque `int` se promociona a `long` antes de comparar",
-      "Por un bug conocido de los optimizadores",
+      "Porque `int` se promociona a `long` antes de comparar y nunca desborda",
+      "Por un bug conocido de los optimizadores con comparaciones de enteros",
       "Porque la comparación se evalúa en tiempo de compilación con `x = 0`",
-      "Porque el desbordamiento de enteros con signo es UB, así que el compilador asume que `x + 1` nunca desborda",
+      "Porque el desbordamiento con signo es UB y se asume que no ocurre",
     ],
     answer: 3,
     explanation:
@@ -248,9 +253,9 @@ const questions: QuizQuestion[] = [
     prompt: "Un hilo escribe `dato = 42;` y luego `listo.store(true, std::memory_order_release);`. Otro hace `while (!listo.load(std::memory_order_acquire)) {}` y lee `dato`. ¿Qué se garantiza?",
     options: [
       "Nada; `dato` no es atómico, así que puede leerse cualquier valor",
-      "El segundo hilo ve `dato == 42`, porque release/acquire establece happens-before",
-      "Solo se garantiza en x86",
-      "Hay que declarar `dato` como `volatile` para que funcione",
+      "El segundo hilo ve `dato == 42`: release/acquire da happens-before",
+      "Solo se garantiza en x86, donde los accesos ya están ordenados",
+      "Hay que declarar `dato` como `volatile` para que la lectura funcione",
     ],
     answer: 1,
     explanation:
@@ -307,9 +312,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué se desaconseja escribir `return std::move(resultado);` cuando `resultado` es una variable local?",
     options: [
-      "Porque provoca una copia profunda",
-      "Porque puede impedir la elisión de copia (NRVO); retornar la variable por nombre ya la mueve si no hay elisión",
-      "Porque deja `resultado` en estado indefinido antes de retornar",
+      "Porque provoca una copia profunda del objeto en lugar de moverlo",
+      "Porque puede impedir NRVO, y retornar por nombre ya mueve si no hay elisión",
+      "Porque deja `resultado` en un estado indefinido antes de llegar a retornar",
       "Porque no compila con tipos que tienen constructor de movimiento",
     ],
     answer: 1,
@@ -321,7 +326,12 @@ const questions: QuizQuestion[] = [
     skillId: "cpp",
     difficulty: 2,
     prompt: "Quieres representar el resultado de parsear un número que puede fallar con un error tipado y sin excepciones. ¿Qué tipo de C++23 encaja mejor?",
-    options: ["`std::expected<int, ErrorParseo>`", "`std::optional<int>`", "`std::variant<int>`", "`std::any`"],
+    options: [
+      "`std::expected<int, ErrorParseo>`",
+      "`std::optional<int>`, vacío si falla",
+      "`std::variant<int>` de un solo tipo",
+      "`std::any` con el número adentro",
+    ],
     answer: 0,
     explanation:
       "`std::expected` contiene el valor o un error de tipo `E`; `std::optional` solo indica ausencia sin explicar la causa.",

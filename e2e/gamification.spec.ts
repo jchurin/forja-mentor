@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { createHmac, randomUUID } from "node:crypto";
 import { createClient } from "@libsql/client";
-import { login } from "./helpers";
+import { keepCelebrations, login } from "./helpers";
 
 // Misma base que el servidor de pruebas (ver playwright.config.ts).
 const db = () => createClient({ url: "file:./data/e2e.db" });
@@ -51,7 +51,10 @@ test.describe("Inicio: continuar donde dejaste", () => {
 test.describe("Meta diaria, racha y protectores", () => {
   test("cumplir la meta celebra la racha y completa el desafío del día", async ({ page }) => {
     await login(page);
+    await keepCelebrations(page);
     await page.goto("/app");
+    await page.getByRole("button", { name: "20 XP" }).click();
+    await expect(page.getByRole("button", { name: "20 XP" })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "10 XP" }).click();
     await expect(page.getByRole("button", { name: "10 XP" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("goal-status")).toContainText("Te faltan 10 XP");

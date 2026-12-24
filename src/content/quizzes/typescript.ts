@@ -68,10 +68,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué hace el operador `satisfies` en `const config = {...} satisfies Config`?",
     options: [
-      "Convierte el objeto al tipo `Config` y pierde el tipo inferido",
+      "Convierte el objeto al tipo `Config` y se pierde el tipo inferido original",
       "Valida el objeto en tiempo de ejecución",
       "Desactiva el chequeo de propiedades extra",
-      "Comprueba que el valor cumple `Config` y conserva el tipo más específico inferido",
+      "Comprueba que cumple `Config` sin perder el tipo inferido más específico",
     ],
     answer: 3,
     explanation:
@@ -84,7 +84,7 @@ const questions: QuizQuestion[] = [
     prompt:
       "En un `switch` sobre una unión discriminada, el `default` hace `const imposible: never = valor;`. ¿Qué consigue esto?",
     options: [
-      "Que el código no compile si se añade una variante nueva y no se trata",
+      "Que no compile si se añade una variante nueva sin tratarla",
       "Que el `switch` se ejecute más rápido",
       "Que el valor se convierta automáticamente en `null`",
       "Que TypeScript ignore los casos no tratados",
@@ -130,9 +130,9 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Una función espera `{ nombre: string }` y le pasas una variable `cliente` con `{ nombre: \"Rosa\", vip: true }`. ¿Qué ocurre?",
     options: [
-      "Compila, porque TypeScript usa tipado estructural y el objeto tiene la forma requerida",
+      "Compila: el tipado es estructural y el objeto tiene la forma requerida",
       "Error, porque `vip` es una propiedad de más",
-      "Error, porque la variable no se declaró con el tipo exacto",
+      "Error, porque la variable no se declaró con el tipo exacto del parámetro",
       "Compila solo si usas `as`",
     ],
     answer: 0,
@@ -145,10 +145,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Para qué sirve escribir `import type { Pedido } from \"./pedido.js\"`?",
     options: [
-      "Para importar el módulo solo en desarrollo",
+      "Para importar el módulo solo en desarrollo y no en el bundle final",
       "Para cargar el archivo de forma diferida",
       "Para validar `Pedido` en runtime",
-      "Para indicar que el import solo aporta tipos y se elimina por completo al compilar",
+      "Para indicar que solo aporta tipos y se elimina por completo al compilar",
     ],
     answer: 3,
     explanation:
@@ -159,7 +159,7 @@ const questions: QuizQuestion[] = [
     skillId: "typescript",
     difficulty: 2,
     prompt: "Con `noUncheckedIndexedAccess` activado, ¿qué tipo tiene `precios[\"te\"]` si `precios: Record<string, number>`?",
-    options: ["`number`", "`number | undefined`", "`unknown`", "`never`"],
+    options: ["`number`", "`number | undefined`", "`number | null`", "`number & undefined`"],
     answer: 1,
     explanation:
       "La opción añade `undefined` a los accesos por índice, porque nada garantiza que la clave exista. Te obliga a manejar ese caso.",
@@ -170,7 +170,7 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Tu proyecto usa Vite, que compila los `.ts` sin errores aunque haya fallos de tipos. ¿Qué deberías añadir al pipeline de CI?",
     options: [
-      "Nada, Vite ya comprueba los tipos",
+      "Nada, Vite ya comprueba los tipos al hacer el build de producción",
       "Activar `skipLibCheck`",
       "Un paso `tsc --noEmit` que falle el build si hay errores de tipos",
       "Cambiar `target` a `esnext`",
@@ -185,9 +185,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es la diferencia principal entre `private campo` y `#campo` en una clase TypeScript?",
     options: [
-      "`private` solo existe en el compilador; `#campo` es privado real en runtime",
+      "`private` solo existe en compilación; `#campo` es privado en runtime",
       "Son equivalentes en todos los aspectos",
-      "`#campo` solo funciona en TypeScript, no en JavaScript",
+      "`#campo` solo funciona en TypeScript, no en JavaScript compilado",
       "`private` es más rápido en runtime",
     ],
     answer: 0,
@@ -201,9 +201,9 @@ const questions: QuizQuestion[] = [
     prompt: "Un paquete JavaScript de npm no trae tipos. ¿Cuál es la mejor primera opción?",
     options: [
       "Desactivar `strict`",
-      "Escribir `declare module \"paquete\";` y olvidarse",
-      "Hacer `as any` en cada uso",
-      "Instalar `@types/paquete` si existe en DefinitelyTyped, o escribir un `.d.ts` con las firmas que usas",
+      "Escribir `declare module \"paquete\";` y olvidarse de los tipos",
+      "Hacer `as any` en cada uso del paquete",
+      "Instalar `@types/paquete` o, si no existe, escribir un `.d.ts`",
     ],
     answer: 3,
     explanation:
@@ -216,9 +216,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Por qué conviene validar con un esquema (Zod, Valibot) la respuesta de una API en lugar de usar `as Usuario`?",
     options: [
       "Porque `as` es más lento en runtime",
-      "Porque el esquema comprueba los datos en runtime y genera el tipo estático, mientras que `as` no comprueba nada",
+      "Porque el esquema valida en runtime y genera el tipo; `as` no comprueba nada",
       "Porque `as` no funciona con `fetch`",
-      "Porque los esquemas desactivan el chequeo de tipos",
+      "Porque los esquemas desactivan el chequeo de tipos estático del compilador",
     ],
     answer: 1,
     explanation:
@@ -266,7 +266,7 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué problema resuelve un branded type como `type Email = string & { readonly [marca]: \"Email\" }`?",
     options: [
       "Hace que los strings ocupen menos memoria",
-      "Impide pasar un string cualquiera donde se exige un valor validado, aunque ambos tengan la misma forma",
+      "Impide pasar un string cualquiera donde se exige uno validado",
       "Valida automáticamente el formato del email en runtime",
       "Convierte el string en un objeto en runtime",
     ],
@@ -283,7 +283,7 @@ const questions: QuizQuestion[] = [
       "Porque `@ts-ignore` no funciona en archivos `.ts`",
       "Porque `@ts-expect-error` desactiva `strict` solo en esa línea",
       "Porque `@ts-expect-error` también suprime errores de runtime",
-      "Porque `@ts-expect-error` falla si la línea deja de tener error, evitando supresiones huérfanas",
+      "Porque `@ts-expect-error` falla si la línea deja de tener error",
     ],
     answer: 3,
     explanation:

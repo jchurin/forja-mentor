@@ -8,8 +8,8 @@ const questions: QuizQuestion[] = [
     "prompt": "¿Qué hace `@app.get(\"/salud\")` sobre una función de vista?",
     "options": [
       "Ejecuta la función una vez al arrancar la app",
-      "Registra la función para responder a peticiones GET en `/salud`",
-      "Crea un blueprint llamado `salud`",
+      "Registra la función para atender peticiones GET en `/salud`",
+      "Crea un blueprint llamado `salud` con esa vista",
       "Define un hook que se ejecuta antes de cada petición"
     ],
     "answer": 1,
@@ -21,10 +21,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 1,
     "prompt": "¿Qué ocurre si una vista de Flask devuelve un `dict`?",
     "options": [
-      "Flask lanza un TypeError",
+      "Flask lanza un `TypeError` porque espera `str`",
       "Se renderiza como HTML con `repr`",
-      "Flask lo serializa a JSON con `Content-Type: application/json`",
-      "Se guarda en la sesión"
+      "Lo serializa a JSON (`application/json`)",
+      "Se guarda en la sesión del usuario"
     ],
     "answer": 2,
     "explanation": "Desde Flask 1.1 un `dict` (y desde 2.2 una `list`) se convierte automáticamente en una respuesta JSON."
@@ -35,10 +35,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 1,
     "prompt": "¿Para qué sirve `url_for(\"catalogo.detalle\", producto_id=3)`?",
     "options": [
-      "Para generar la URL del endpoint a partir de su nombre y argumentos",
-      "Para redirigir al usuario",
-      "Para registrar una nueva ruta",
-      "Para validar que el producto existe"
+      "Para generar la URL del endpoint a partir de su nombre",
+      "Para redirigir al usuario a la página del producto",
+      "Para registrar una nueva ruta en el blueprint `catalogo`",
+      "Para validar que el producto existe antes de enlazarlo"
     ],
     "answer": 0,
     "explanation": "`url_for` construye URLs a partir de endpoints, de modo que cambiar un patrón de ruta no rompe los enlaces."
@@ -49,10 +49,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 1,
     "prompt": "¿Por qué no debes usar `flask run --debug` en producción?",
     "options": [
-      "Porque no soporta JSON",
-      "Porque desactiva las plantillas",
-      "Porque solo funciona en Windows",
-      "Porque es un servidor de desarrollo y el depurador permite ejecutar código arbitrario"
+      "Porque no soporta respuestas JSON ni cabeceras personalizadas en las vistas",
+      "Porque desactiva la caché de plantillas y las recompila en cada petición",
+      "Porque solo funciona en Windows y los servidores usan Linux",
+      "Porque es un servidor de desarrollo y su depurador permite ejecutar código remoto"
     ],
     "answer": 3,
     "explanation": "El depurador interactivo de Werkzeug es una puerta de ejecución remota; en producción se usa un servidor WSGI como Gunicorn."
@@ -105,10 +105,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 2,
     "prompt": "¿Cuál es la principal ventaja del patrón application factory (`create_app`)?",
     "options": [
-      "Hace la app más rápida en producción",
+      "Hace la app más rápida en producción al precargar las rutas al importar",
       "Permite crear instancias con configuraciones distintas y evita imports circulares",
-      "Elimina la necesidad de blueprints",
-      "Activa el modo debug automáticamente"
+      "Elimina la necesidad de blueprints porque registra todas las vistas sola",
+      "Activa el modo debug automáticamente cuando detecta un entorno de pruebas"
     ],
     "answer": 1,
     "explanation": "Una función que construye la app permite configuraciones de test o producción aisladas y vincular extensiones con `init_app`."
@@ -147,10 +147,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 2,
     "prompt": "¿Qué afirmación sobre la sesión por defecto de Flask es correcta?",
     "options": [
-      "Es una cookie firmada con `SECRET_KEY`: el cliente puede leerla, pero no modificarla sin invalidar la firma",
-      "Se guarda cifrada en el servidor",
-      "Es una cookie cifrada que nadie puede leer",
-      "Se almacena en la base de datos configurada"
+      "Es una cookie firmada con `SECRET_KEY`: se puede leer, pero no modificar",
+      "Se guarda cifrada en el servidor y la cookie solo lleva un identificador",
+      "Es una cookie cifrada con `SECRET_KEY` que nadie puede leer ni modificar",
+      "Se almacena en la base de datos configurada en `SQLALCHEMY_DATABASE_URI`"
     ],
     "answer": 0,
     "explanation": "La sesión se serializa y firma en una cookie; no guardes en ella datos sensibles porque su contenido es legible."
@@ -161,10 +161,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 2,
     "prompt": "¿Qué hace `app.config.from_prefixed_env()`?",
     "options": [
-      "Carga un archivo `.env` del disco",
-      "Lee las variables de entorno que empiezan por `FLASK_` y las guarda sin el prefijo",
-      "Exporta la configuración como variables de entorno",
-      "Borra la configuración que no tenga prefijo"
+      "Carga un archivo `.env` del disco con las variables del proyecto",
+      "Carga en la config las variables de entorno `FLASK_*`, quitándoles el prefijo",
+      "Exporta la configuración actual como variables de entorno del proceso",
+      "Borra de la configuración las claves que no tengan el prefijo `FLASK_`"
     ],
     "answer": 1,
     "explanation": "`FLASK_SECRET_KEY` pasa a `SECRET_KEY`, e intenta interpretar los valores como JSON."
@@ -189,10 +189,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 2,
     "prompt": "¿Qué hace `@login_required` de Flask-Login si el usuario no ha iniciado sesión?",
     "options": [
-      "Lanza una excepción `PermissionError`",
+      "Lanza una excepción `PermissionError` que debes capturar con `errorhandler`",
       "Muestra la vista igualmente con `current_user = None`",
-      "Redirige a `login_manager.login_view` (o responde 401 si no está configurado)",
-      "Cierra la aplicación"
+      "Redirige a `login_manager.login_view` (o responde 401 si no hay)",
+      "Cierra la sesión y responde 500"
     ],
     "answer": 2,
     "explanation": "Redirige a la vista de login con el parámetro `next`; sin `login_view` configurado responde 401."
@@ -217,10 +217,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "Un usuario guarda como nombre `<script>alert(1)</script>` y lo muestras con `{{ usuario.nombre }}` en `perfil.html`. ¿Qué ocurre?",
     "options": [
-      "Se ejecuta el script: Jinja2 no escapa por defecto",
-      "Se muestra escapado como texto, porque Flask activa el autoescape en plantillas `.html`",
-      "Flask lanza un error de seguridad",
-      "El nombre se elimina del HTML"
+      "Se ejecuta el script: Jinja2 no escapa por defecto si no usas `|e`",
+      "Se muestra como texto: Flask activa el autoescape en plantillas `.html`",
+      "Flask lanza un error de seguridad al renderizar la plantilla",
+      "El nombre se elimina del HTML y queda la etiqueta vacía"
     ],
     "answer": 1,
     "explanation": "El autoescape convierte `<` y `>` en entidades; solo `|safe` o `Markup` lo desactivarían."
@@ -231,10 +231,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "¿Por qué la protección CSRF es necesaria aunque uses cookies de sesión `HttpOnly`?",
     "options": [
-      "Porque `HttpOnly` cifra la cookie pero no la firma",
-      "Porque `HttpOnly` impide el login",
-      "Porque el CSRF solo afecta a APIs con tokens",
-      "Porque el navegador adjunta la cookie a peticiones que otra web le hace enviar, y `HttpOnly` solo impide leerla desde JavaScript"
+      "Porque `HttpOnly` cifra la cookie pero no la firma, y un atacante puede alterarla en tránsito",
+      "Porque `HttpOnly` impide el login en navegadores antiguos y hay que compensarlo con un token",
+      "Porque el CSRF solo afecta a APIs con tokens y `HttpOnly` no cubre las cabeceras `Authorization`",
+      "Porque el navegador adjunta la cookie a peticiones forzadas desde otra web; `HttpOnly` solo impide leerla"
     ],
     "answer": 3,
     "explanation": "CSRF explota que el navegador envía la cookie automáticamente; se mitiga con tokens CSRF (Flask-WTF) y `SameSite`."
@@ -246,9 +246,9 @@ const questions: QuizQuestion[] = [
     "prompt": "Tu app corre en Gunicorn detrás de Nginx y `request.remote_addr` siempre es `127.0.0.1`. ¿Cuál es la solución correcta?",
     "options": [
       "Leer `X-Forwarded-For` directamente y confiar en el primer valor",
-      "Desactivar Nginx",
-      "Envolver la app con `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)`, confiando exactamente en un proxy",
-      "Activar `DEBUG=True`"
+      "Quitar Nginx y exponer Gunicorn directamente en el puerto 80",
+      "Envolver la app con `ProxyFix(app.wsgi_app, x_for=1, x_proto=1)`",
+      "Activar `DEBUG=True` para que Werkzeug muestre la IP real"
     ],
     "answer": 2,
     "explanation": "`ProxyFix` usa las cabeceras del proxy de confianza; confiar ciegamente en `X-Forwarded-For` permite falsificar la IP."
@@ -259,10 +259,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "Tras un login, rediriges a `request.args[\"next\"]` sin validarlo. ¿Qué vulnerabilidad introduces?",
     "options": [
-      "Open redirect: un atacante puede enviar enlaces a tu login que acaban en su web de phishing",
-      "Inyección SQL",
-      "XSS almacenado",
-      "Denegación de servicio"
+      "Open redirect: tu login puede acabar en una web de phishing",
+      "Inyección SQL a través del parámetro `next` de la URL",
+      "XSS almacenado en la sesión del usuario que inicia sesión",
+      "Denegación de servicio por redirecciones en bucle infinito"
     ],
     "answer": 0,
     "explanation": "Valida que `next` sea una ruta relativa interna (sin esquema ni host) antes de redirigir."
@@ -273,10 +273,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "Tienes `@app.after_request` que usa `g.inicio`, fijado en `@app.before_request`. ¿Dónde vive `g`?",
     "options": [
-      "Persiste entre todas las peticiones del mismo usuario",
-      "Es global a todo el proceso y compartido entre hilos",
+      "Persiste entre todas las peticiones del mismo usuario, como la sesión",
+      "Es global a todo el proceso y se comparte entre los hilos del worker",
       "Se guarda en la cookie de sesión",
-      "Vive mientras dura el contexto de aplicación, que en una petición normal es esa petición"
+      "En el contexto de aplicación, que en una petición normal dura esa petición"
     ],
     "answer": 3,
     "explanation": "`g` es un espacio por contexto; para datos entre peticiones usa la sesión, una caché o la base de datos."
@@ -287,10 +287,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "En una lista de pedidos accedes a `pedido.cliente.nombre` para cada uno de 100 pedidos y ves 101 consultas. ¿Cómo lo corriges?",
     "options": [
-      "Aumentando el número de workers de Gunicorn",
-      "Cargando la relación de antemano con `selectinload(Pedido.cliente)` o `joinedload`",
-      "Llamando a `db.session.commit()` dentro del bucle",
-      "Usando `db.create_all()` antes de la consulta"
+      "Aumentando el número de workers de Gunicorn para paralelizar consultas",
+      "Cargando de antemano la relación con `selectinload` o `joinedload` en la consulta",
+      "Llamando a `db.session.commit()` dentro del bucle para vaciar la sesión",
+      "Usando `db.create_all()` antes de la consulta para crear los índices"
     ],
     "answer": 1,
     "explanation": "Es el problema N+1 de la carga perezosa; las opciones de carga anticipada lo reducen a una o dos consultas."
@@ -301,10 +301,10 @@ const questions: QuizQuestion[] = [
     "difficulty": 3,
     "prompt": "Registras `@api_bp.errorhandler(404)` en el blueprint de la API, pero `GET /api/v1/no-existe` sigue devolviendo HTML. ¿Por qué?",
     "options": [
-      "Porque los blueprints no admiten manejadores de error",
-      "Porque el 404 solo se maneja en modo debug",
-      "Porque el 404 de enrutamiento ocurre antes de saber qué blueprint atiende; hay que registrarlo con `app.errorhandler`",
-      "Porque falta llamar a `abort(404)` en `create_app`"
+      "Porque los blueprints no admiten manejadores de error para códigos HTTP estándar",
+      "Porque el 404 solo se maneja con `errorhandler` en modo debug, no en producción",
+      "Porque el 404 de enrutamiento ocurre antes de elegir blueprint; va en `app.errorhandler`",
+      "Porque falta llamar a `abort(404)` en `create_app` para activar el manejador del blueprint"
     ],
     "answer": 2,
     "explanation": "Los manejadores de blueprint solo ven errores lanzados desde sus vistas; los 404/405 de enrutamiento van al manejador de la app."
@@ -401,7 +401,7 @@ const questions: QuizQuestion[] = [
     "options": [
       "Copia `base.html` al final de la página actual",
       "Importa las variables de Python definidas en `base.html`",
-      "Hereda el esqueleto de `base.html` y rellena bloques",
+      "Hereda el esqueleto de `base.html` y sobrescribe sus bloques",
       "Incluye `base.html` solo si existe en disco"
     ],
     "answer": 2,
@@ -428,7 +428,7 @@ const questions: QuizQuestion[] = [
     "prompt": "¿Para qué sirve `flash(\"Pedido guardado\")` en Flask?",
     "options": [
       "Para imprimir un mensaje en la consola del servidor",
-      "Para guardar un aviso que verás en la próxima petición",
+      "Para guardar un aviso que se mostrará en la próxima petición",
       "Para enviar una notificación push al navegador del usuario",
       "Para registrar el mensaje en el log de errores"
     ],
@@ -442,7 +442,7 @@ const questions: QuizQuestion[] = [
     "prompt": "¿Qué es lo correcto con la `SECRET_KEY` de una app Flask en producción?",
     "options": [
       "Que sea una palabra fácil de recordar para el equipo",
-      "Larga, aleatoria y cargada desde una variable de entorno",
+      "Larga, aleatoria y leída desde una variable de entorno",
       "Que esté escrita en `config.py` dentro del repositorio",
       "Que sea la misma en desarrollo, en pruebas y en producción"
     ],

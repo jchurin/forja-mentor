@@ -32,7 +32,7 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cómo debe un componente hijo comunicar un cambio a su padre?",
     options: [
-      "Modificando directamente las props que recibe",
+      "Modificando directamente las props que recibe del padre",
       "Llamando a una función que el padre le pasa como prop",
       "Escribiendo en una variable global",
       "Usando `document.querySelector` sobre el padre",
@@ -74,10 +74,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Para qué sirve la función que devuelve un `useEffect`?",
     options: [
-      "Para deshacer la conexión o suscripción antes de volver a ejecutar el efecto o al desmontar",
-      "Para devolver el valor que mostrará el componente",
-      "Para indicar las dependencias del efecto",
-      "Para ejecutar código antes del primer render",
+      "Para limpiar suscripciones antes de reejecutar el efecto o al desmontar",
+      "Para devolver el valor que mostrará el componente en el render",
+      "Para indicar las dependencias del efecto sin usar el array",
+      "Para ejecutar código antes del primer render del componente",
     ],
     answer: 0,
     explanation:
@@ -90,10 +90,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Un Server Component quiere pasar props a un Client Component marcado con `\"use client\"`. ¿Qué restricción se aplica?",
     options: [
-      "Solo puede pasar strings",
-      "Las props deben ser serializables, por lo que no se admiten funciones normales ni instancias de clase",
-      "No puede pasarle ninguna prop",
-      "Las props deben estar envueltas en `useMemo`",
+      "Solo puede pasar strings; números y objetos se convierten a texto",
+      "Las props deben ser serializables: nada de funciones normales ni clases",
+      "No puede pasarle ninguna prop; debe leer los datos por su cuenta",
+      "Las props deben estar envueltas en `useMemo` para no recrearse",
     ],
     answer: 1,
     explanation:
@@ -108,7 +108,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Un `useEffect` que resetee cada estado cuando cambie `usuarioId`",
       "Recargar la página",
-      "Renderizarlo con `key={usuarioId}` para que React cree una instancia nueva",
+      "Renderizarlo con `key={usuarioId}` para que React lo monte de nuevo",
       "Guardar el estado en un contexto global y borrarlo manualmente",
     ],
     answer: 2,
@@ -121,10 +121,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué diferencia a un input controlado de uno no controlado?",
     options: [
-      "El controlado solo funciona dentro de un `<form>`",
-      "El controlado recibe su `value` del estado de React y lo actualiza en `onChange`; el no controlado guarda el valor en el DOM",
-      "El no controlado no puede leerse al enviar el formulario",
-      "No hay diferencia; son dos nombres para lo mismo",
+      "El controlado solo funciona dentro de un `<form>` con `onSubmit`",
+      "El controlado toma `value` del estado; el no controlado lo deja en el DOM",
+      "El no controlado no puede leerse al enviar el formulario con `FormData`",
+      "No hay diferencia; son dos nombres para lo mismo según la versión",
     ],
     answer: 1,
     explanation:
@@ -136,9 +136,9 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué no se puede llamar a `useState` dentro de un `if`?",
     options: [
-      "Porque `useState` es asíncrono",
+      "Porque `useState` es asíncrono y el `if` se evalúa antes de tiempo",
       "Porque el linter lo prohíbe por estilo, pero funcionaría igual",
-      "Porque React identifica cada hook por su orden de llamada, y una condición puede alterar ese orden entre renders",
+      "Porque React reconoce cada hook por su orden, y un `if` lo puede cambiar",
       "Porque los hooks solo pueden usarse en componentes de clase",
     ],
     answer: 2,
@@ -166,9 +166,9 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Un usuario escribe `<script>alert(1)</script>` como nombre y lo muestras con `<p>{nombre}</p>`. ¿Qué ocurre?",
     options: [
-      "Se muestra el texto literal; React escapa el contenido interpolado",
-      "Se ejecuta el script",
-      "React lanza un error y no renderiza",
+      "Se muestra como texto: React escapa lo interpolado",
+      "Se ejecuta el script al montar el componente",
+      "React lanza un error y no renderiza el párrafo",
       "El navegador elimina la etiqueta y no muestra nada",
     ],
     answer: 0,
@@ -183,7 +183,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Es obligatorio envolverlo en `forwardRef`",
       "Leyendo `document.activeElement` desde el padre",
-      "Recibiendo `ref` como una prop normal y pasándola al `<input>`",
+      "Recibiendo `ref` como prop y pasándola al `<input>`",
       "Guardando el nodo en un contexto global",
     ],
     answer: 2,
@@ -196,9 +196,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Un proveedor renderiza `<TemaContext value={{ tema, cambiar }}>` y su padre se re-renderiza a menudo. ¿Qué problema aparece?",
     options: [
-      "Ninguno, React compara el contenido del objeto",
-      "Cada render crea un objeto nuevo, así que todos los consumidores se re-renderizan aunque `tema` no cambie",
-      "El contexto deja de funcionar tras el primer render",
+      "Ninguno, React compara el contenido del objeto con igualdad profunda",
+      "Cada render crea un objeto nuevo y re-renderiza a todos los consumidores",
+      "El contexto deja de funcionar tras el primer render del padre",
       "Solo se re-renderiza el primer consumidor",
     ],
     answer: 1,
@@ -211,10 +211,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué hace este reducer con la acción `{ type: \"eliminado\", id: \"b\" }`?\n\n`case \"eliminado\": estado.items.splice(estado.items.findIndex(i => i.id === accion.id), 1); return estado;`",
     options: [
-      "Funciona bien porque devuelve el estado",
-      "Lanza un error porque `splice` no existe en arrays",
-      "Crea una copia del array automáticamente",
-      "Muta el estado y devuelve la misma referencia, así que React puede no re-renderizar",
+      "Funciona bien porque devuelve el estado y React lo compara",
+      "Lanza un error porque `splice` no existe en los arrays de React",
+      "Crea una copia del array automáticamente antes de mutarlo",
+      "Muta el estado y devuelve la misma referencia: puede no re-renderizar",
     ],
     answer: 3,
     explanation:
@@ -226,10 +226,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es la principal función de `useTransition`?",
     options: [
-      "Marcar una actualización de estado como no urgente para que React pueda interrumpirla y mantener fluida la interfaz",
-      "Animar la entrada y salida de componentes con CSS",
-      "Retrasar un efecto hasta que termine una animación",
-      "Memorizar el resultado de un cálculo costoso",
+      "Marcar una actualización como no urgente e interrumpible",
+      "Animar la entrada y salida de componentes con transiciones CSS",
+      "Retrasar un efecto hasta que termine una animación en curso",
+      "Memorizar el resultado de un cálculo costoso entre renders",
     ],
     answer: 0,
     explanation:
@@ -242,8 +242,8 @@ const questions: QuizQuestion[] = [
     prompt: "¿Dónde debe llamarse `useFormStatus()` para conocer si un `<form>` se está enviando?",
     options: [
       "En el mismo componente que renderiza el `<form>`",
-      "En un componente renderizado dentro del `<form>`, como su botón de envío",
-      "En cualquier componente de la aplicación",
+      "En un componente dentro del `<form>`, como su botón de envío",
+      "En cualquier componente de la aplicación, vía contexto",
       "Solo dentro de una Server Function",
     ],
     answer: 1,
@@ -256,10 +256,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Un Client Component hace `const datos = use(fetch(\"/api/x\").then(r => r.json()))`. ¿Qué problema tiene?",
     options: [
-      "`use` no acepta promesas",
-      "Ninguno; es el patrón recomendado en React 19",
-      "Cada render crea una promesa nueva, el componente se suspende una y otra vez y no termina de cargar",
-      "Solo falla en producción",
+      "`use` no acepta promesas, solo contextos",
+      "Ninguno; es el patrón recomendado en React 19 para cargar datos",
+      "Cada render crea una promesa nueva y se suspende sin fin",
+      "Solo falla en producción, por el modo estricto",
     ],
     answer: 2,
     explanation:
@@ -271,10 +271,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Tienes una Server Function `borrarProyecto(id)` que solo se llama desde un botón visible para administradores. ¿Qué es correcto?",
     options: [
-      "Es segura porque el botón solo se muestra a administradores",
-      "Es segura porque `\"use server\"` cifra los argumentos",
-      "Basta con validar el `id` en el cliente",
-      "Debe verificar en el servidor la sesión y el permiso del usuario, porque cualquiera puede invocarla directamente",
+      "Es segura porque el botón solo se renderiza para administradores",
+      "Es segura porque `\"use server\"` cifra los argumentos y la sesión",
+      "Basta con validar el `id` en el cliente antes de llamarla",
+      "Debe verificar sesión y permiso en el servidor; cualquiera puede llamarla",
     ],
     answer: 3,
     explanation:
@@ -286,9 +286,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Necesitas mostrar HTML enriquecido escrito por usuarios. ¿Cuál es la opción más segura de las siguientes?",
     options: [
-      "Sanitizar con DOMPurify y una lista de etiquetas y atributos permitidos antes de usar `dangerouslySetInnerHTML`",
+      "Sanitizar con DOMPurify y lista de permitidos antes de `dangerouslySetInnerHTML`",
       "Usar `dangerouslySetInnerHTML` directamente, porque React escapa el HTML",
-      "Eliminar con una expresión regular las etiquetas `<script>`",
+      "Eliminar con una expresión regular las etiquetas `<script>` y `<iframe>`",
       "Insertarlo con `ref.current.innerHTML` en un efecto",
     ],
     answer: 0,
@@ -301,10 +301,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Con React Compiler activado, ¿qué código le impide optimizar un componente de forma segura?",
     options: [
-      "Usar `useState` y `useEffect`",
-      "Mutar durante el render un array recibido por props, como `props.items.sort()`",
+      "Usar `useState` y `useEffect` juntos sin `useMemo` ni `useCallback`",
+      "Mutar en el render un array de props, como `props.items.sort()`",
       "Dividir el componente en otros más pequeños",
-      "Pasar `children` a otro componente",
+      "Pasar `children` a otro componente memorizado",
     ],
     answer: 1,
     explanation:

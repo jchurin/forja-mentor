@@ -22,10 +22,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué hace `setState` en un `StatefulWidget`?",
     options: [
-      "Guarda el estado en disco",
+      "Guarda el estado en disco para sobrevivir reinicios",
       "Reconstruye toda la aplicación desde `main()`",
-      "Marca el widget como sucio y programa un nuevo `build` en el siguiente frame",
-      "Crea un nuevo objeto `State`",
+      "Marca el widget como sucio y programa un nuevo `build`",
+      "Crea un nuevo objeto `State` con los valores nuevos",
     ],
     answer: 2,
     explanation:
@@ -47,10 +47,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cuál es la regla básica del layout en Flutter?",
     options: [
-      "Los hijos deciden su posición y el padre su tamaño",
+      "Los hijos deciden su posición y el padre decide su tamaño",
       "Todos los widgets miden lo que piden en `width` y `height`",
-      "El layout se calcula con CSS",
-      "Las restricciones bajan, los tamaños suben y el padre decide la posición",
+      "El layout se calcula con un motor de CSS tipo flexbox",
+      "Las restricciones bajan, los tamaños suben y el padre posiciona",
     ],
     answer: 3,
     explanation:
@@ -62,10 +62,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Un `Text` largo dentro de un `Row` provoca \"A RenderFlex overflowed\". ¿Cuál es la solución habitual?",
     options: [
-      "Envolver el `Text` en `Expanded` o `Flexible` y usar `overflow: TextOverflow.ellipsis`",
-      "Envolver el `Row` en un `Center`",
-      "Poner el `Text` dentro de un `Stack`",
-      "Darle al `Row` un ancho de `double.infinity`",
+      "Envolver el `Text` en `Expanded` o `Flexible` con `TextOverflow.ellipsis`",
+      "Envolver el `Row` en un `Center` para que reparta el espacio",
+      "Poner el `Text` dentro de un `Stack` para que no empuje a los demás hijos",
+      "Darle al `Row` un ancho de `double.infinity` con un `SizedBox`",
     ],
     answer: 0,
     explanation:
@@ -77,10 +77,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué genera `ColorScheme.fromSeed(seedColor: ...)`?",
     options: [
-      "Un único color primario",
-      "Una paleta aleatoria en cada arranque",
-      "Una paleta completa de roles de Material 3 derivada de un color",
-      "Un tema exclusivo para iOS",
+      "Un único color primario y sus variantes de opacidad",
+      "Una paleta aleatoria distinta en cada arranque de la aplicación",
+      "Todos los roles de color de Material 3 derivados de un color",
+      "Un tema exclusivo para iOS basado en Cupertino",
     ],
     answer: 2,
     explanation:
@@ -92,10 +92,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué conviene usar constructores `const` en widgets?",
     options: [
-      "Porque los widgets `const` se dibujan con la GPU",
-      "Porque una instancia `const` es canónica y Flutter puede saltarse su reconstrucción",
-      "Porque es obligatorio en Dart 3",
-      "Porque permite mutar sus campos después",
+      "Porque los widgets `const` se dibujan con la GPU y no ocupan el hilo de UI",
+      "Porque una instancia `const` es canónica y Flutter se salta su reconstrucción",
+      "Porque es obligatorio en Dart 3 para los widgets sin estado",
+      "Porque permite mutar sus campos después sin llamar a `setState`",
     ],
     answer: 1,
     explanation:
@@ -152,10 +152,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Después de `await api.guardar()` quieres mostrar un `SnackBar`. ¿Qué debes comprobar antes de usar `context`?",
     options: [
-      "Que `context` no sea nulo",
-      "Que la app esté en modo release",
+      "Que `context` no sea nulo después del `await`",
+      "Que la app esté en modo release y no en debug",
       "Que el widget siga montado (`if (!mounted) return;`)",
-      "Que `setState` se haya llamado antes",
+      "Que `setState` se haya llamado antes del `await`",
     ],
     answer: 2,
     explanation:
@@ -177,10 +177,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué ventaja tiene Riverpod frente a Provider?",
     options: [
-      "Los providers no dependen del `BuildContext` y los errores de provider inexistente se detectan en compilación",
-      "Riverpod no necesita ningún widget en la raíz",
-      "Riverpod hace que los widgets nunca se reconstruyan",
-      "Riverpod solo funciona con Bloc",
+      "Los providers no dependen del `BuildContext` y un provider inexistente falla al compilar",
+      "Riverpod no necesita ningún widget en la raíz de la aplicación ni configuración",
+      "Riverpod hace que los widgets nunca se reconstruyan, aunque cambie el estado",
+      "Riverpod solo funciona con Bloc y reemplaza a sus `BlocProvider`",
     ],
     answer: 0,
     explanation:
@@ -232,10 +232,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Un Bloc tiene estado `Equatable`. Un handler hace `state.items.add(x); emit(state);`. ¿Qué ocurre?",
     options: [
-      "La UI se reconstruye con el nuevo item",
-      "No se emite nada nuevo: el estado es el mismo objeto e igual al actual, así que la UI no se entera",
-      "El bloc lanza una excepción por mutar el estado",
-      "Se emiten dos estados",
+      "La UI se reconstruye con el nuevo item porque `emit` siempre notifica a la vista",
+      "No se emite nada: es el mismo objeto e igual al actual, así que la UI no se entera",
+      "El bloc lanza una excepción por mutar el estado dentro de un handler",
+      "Se emiten dos estados: uno por `add` y otro por `emit`",
     ],
     answer: 1,
     explanation:
@@ -247,10 +247,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Una función `async` recorre 5 millones de elementos haciendo cálculos y la UI se congela. ¿Por qué y cómo se arregla?",
     options: [
-      "`async` no crea paralelismo: el bucle bloquea el isolate principal; hay que moverlo a otro isolate con `Isolate.run`",
-      "Falta un `await` dentro del bucle",
-      "Hay que usar `Future.delayed` antes del bucle",
-      "Hay que marcar la función como `sync*`",
+      "`async` no da paralelismo: el bucle bloquea el isolate principal; muévelo con `Isolate.run`",
+      "Falta un `await` dentro del bucle para ceder el control al event loop en cada vuelta",
+      "Hay que usar `Future.delayed` antes del bucle para que la UI pinte primero el frame",
+      "Hay que marcar la función como `sync*` para que procese los elementos de forma perezosa",
     ],
     answer: 0,
     explanation:
@@ -262,10 +262,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Eliminas el primer elemento de una lista de `StatefulWidget` (cada uno con un checkbox interno) sin keys, y el estado marcado aparece en el elemento equivocado. ¿Por qué?",
     options: [
-      "Porque `ListView` no admite widgets con estado",
-      "Porque falta llamar a `setState` en cada elemento",
-      "Porque Flutter empareja Elements por tipo y posición; sin `ValueKey` el estado queda en la posición, no en el dato",
-      "Porque el checkbox debe ser `const`",
+      "Porque `ListView` no admite widgets con estado y recicla sus `State` al hacer scroll",
+      "Porque falta llamar a `setState` en cada elemento tras eliminar el primero de la lista",
+      "Porque Flutter empareja Elements por tipo y posición; sin `ValueKey` el estado sigue a la posición",
+      "Porque el checkbox debe ser `const` para conservar su valor entre reconstrucciones",
     ],
     answer: 2,
     explanation:
@@ -277,10 +277,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "En un test de widgets que muestra un `CircularProgressIndicator` mientras carga, `await tester.pumpAndSettle()` falla por timeout. ¿Por qué?",
     options: [
-      "Porque los tests de widgets no soportan animaciones",
-      "Porque falta envolver el widget en `MaterialApp`",
+      "Porque los tests de widgets no soportan animaciones y las cancelan con un timeout",
+      "Porque falta envolver el widget en `MaterialApp` y el indicador no encuentra su tema",
       "Porque `pumpAndSettle` solo funciona en tests de integración",
-      "Porque el indicador anima indefinidamente y siempre hay frames pendientes; usa `pump` con una duración",
+      "Porque el indicador anima sin fin y siempre hay frames pendientes; usa `pump` con duración",
     ],
     answer: 3,
     explanation:
@@ -302,9 +302,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Compilas con `--dart-define=STRIPE_SECRET_KEY=sk_live_...` y `--obfuscate`. ¿Es seguro?",
     options: [
-      "No: los valores de `--dart-define` quedan en el binario y pueden extraerse; los secretos deben quedarse en el backend",
-      "Sí, porque `--obfuscate` cifra las constantes",
-      "Sí, siempre que la app se publique solo en la App Store",
+      "No: los valores de `--dart-define` quedan en el binario y pueden extraerse",
+      "Sí, porque `--obfuscate` cifra las constantes y los strings del binario",
+      "Sí, siempre que la app se publique solo en la App Store, que cifra los binarios",
       "Sí, porque `String.fromEnvironment` lee la variable en tiempo de ejecución",
     ],
     answer: 0,

@@ -145,7 +145,7 @@ test.describe("Repaso espaciado, racha e insignias", () => {
     await page.waitForURL("**/app/repaso");
     await expect(page.getByRole("button", { name: "Corregir" })).toBeVisible();
     const qs = await page.$$eval('input[type="radio"][name^="q_"]', (els) => [...new Set(els.map((e) => (e as HTMLInputElement).name))]);
-    expect(qs.length).toBe(names.length);
+    expect(qs.length).toBe(Math.min(10, names.length)); // tandas de 10
     // Acierta la primera, deja el resto sin responder.
     await page.locator(`input[name="${qs[0]}"][value="${answerFor.get(qs[0]!.slice(2))}"]`).check();
     await page.getByRole("button", { name: "Corregir" }).click();
@@ -153,9 +153,16 @@ test.describe("Repaso espaciado, racha e insignias", () => {
     await expect(res).toContainText(`Acertaste 1 de ${qs.length}`);
     await expect(res).toContainText("Vuelve en 3 días");
     await expect(res).toContainText("Vuelve en 1 día");
-    // Responder otra vez la misma tanda no cuenta: ya no está vencida.
+    // La tanda corregida ya no está vencida: vuelve otra (si quedaban) sin repetir ninguna de esas.
     await page.goto("/app/repaso");
-    await expect(page.getByTestId("review-empty")).toBeVisible();
+    const rest = names.length - qs.length;
+    if (rest > 0) {
+      const next = await page.$$eval('input[type="radio"][name^="q_"]', (els) => [...new Set(els.map((e) => (e as HTMLInputElement).name))]);
+      expect(next.length).toBe(Math.min(10, rest));
+      expect(next.some((n) => qs.includes(n))).toBe(false);
+    } else {
+      await expect(page.getByTestId("review-empty")).toBeVisible();
+    }
   });
 
   test("insignias, racha y perfil público opcional", async ({ page, browser }) => {
@@ -165,8 +172,8 @@ test.describe("Repaso espaciado, racha e insignias", () => {
     await page.getByRole("button", { name: "Marcar como completada" }).click();
     await expect(page.getByRole("button", { name: "Marcar como pendiente" })).toBeVisible();
     await page.goto("/app");
-    await expect(page.getByText(/^1 día$/)).toBeVisible();
-    await expect(page.getByText("Hoy ya sumaste", { exact: false })).toBeVisible();
+    await expect(page.getByTestId("streak-count")).toContainText("1");
+    await expect(page.getByTestId("goal-status")).toContainText("Meta de hoy cumplida");
     await expect(page.getByTestId("badges")).toContainText("Primera lección");
 
     await page.goto("/app/perfil#publico");

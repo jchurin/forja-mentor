@@ -127,9 +127,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué ocurre con un campo de clase declarado como `#saldo`?",
     options: [
       "Es una convención: se puede leer desde fuera como `obj.saldo`",
-      "Se puede leer desde fuera con `obj['#saldo']`",
-      "Solo es privado cuando se compila con TypeScript",
-      "Es realmente privado: acceder a él fuera de la clase es un error de sintaxis",
+      "Se puede leer desde fuera con `obj['#saldo']` usando corchetes",
+      "Solo es privado cuando se compila con TypeScript en modo estricto",
+      "Es realmente privado: accederlo fuera de la clase es un error de sintaxis",
     ],
     answer: 3,
     explanation:
@@ -143,8 +143,8 @@ const questions: QuizQuestion[] = [
     options: [
       "Porque lanzar strings está prohibido por el lenguaje",
       "Porque los objetos `Error` incluyen el `stack` con el origen del fallo",
-      "Porque un string no se puede capturar con `catch`",
-      "Porque `throw` con string detiene el event loop",
+      "Porque un string lanzado no se puede capturar con `catch`",
+      "Porque `throw` con un string detiene el event loop por completo",
     ],
     answer: 1,
     explanation:
@@ -157,10 +157,10 @@ const questions: QuizQuestion[] = [
     prompt:
       "Dentro de una clase defines `guardar() { console.log(this.id) }` y registras `boton.addEventListener('click', this.guardar)`. ¿Qué ocurre al hacer clic?",
     options: [
-      "Imprime el `id` correctamente",
-      "Lanza un error de sintaxis",
-      "`this` ya no es la instancia: apunta al botón, así que imprime `undefined` o el id del elemento",
-      "El listener nunca se ejecuta",
+      "Imprime el `id` de la instancia correctamente, porque el método es de la clase",
+      "Lanza un error de sintaxis al pasar un método sin paréntesis como callback",
+      "`this` deja de ser la instancia y apunta al botón: imprime `undefined` o su id",
+      "El listener nunca se ejecuta, porque los métodos de clase no son funciones",
     ],
     answer: 2,
     explanation:
@@ -182,10 +182,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué diferencia hay entre `for...in` y `for...of` sobre un array?",
     options: [
-      "`for...in` recorre las claves enumerables (como strings, incluidas heredadas); `for...of` recorre los valores",
-      "Son equivalentes; solo cambia el rendimiento",
-      "`for...of` recorre los índices y `for...in` los valores",
-      "`for...in` solo funciona con `Map`",
+      "`for...in` recorre las claves enumerables (como strings); `for...of`, los valores",
+      "Son equivalentes en resultado; solo cambia el rendimiento en arrays grandes",
+      "`for...of` recorre los índices y `for...in` los valores de cada posición",
+      "`for...in` solo funciona con `Map` y `Set`, no con arrays ni objetos",
     ],
     answer: 0,
     explanation:
@@ -198,9 +198,9 @@ const questions: QuizQuestion[] = [
     prompt:
       "Dentro de un `try`, una función async hace `return guardar()` (sin `await`) y `guardar()` rechaza. ¿Qué pasa con el `catch` de ese `try`?",
     options: [
-      "Captura el error normalmente",
-      "Captura el error solo si es un `TypeError`",
-      "El error se pierde para siempre",
+      "Captura el error normalmente, igual que si hubiera un `await`",
+      "Captura el error solo si es un `TypeError` o un `RangeError`",
+      "El error se pierde para siempre y nadie puede capturarlo",
       "No se ejecuta: el rechazo se propaga a quien llamó a la función",
     ],
     answer: 3,
@@ -213,10 +213,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuándo es preferible un `Map` a un objeto literal como diccionario?",
     options: [
-      "Nunca: los objetos siempre son más rápidos",
-      "Cuando las claves no son strings, vienen del usuario o hay muchas inserciones y borrados",
-      "Solo cuando necesitas serializar a JSON directamente",
-      "Solo cuando las claves son números consecutivos",
+      "Nunca: los objetos siempre son más rápidos para buscar por clave",
+      "Cuando las claves no son strings, vienen del usuario o cambian a menudo",
+      "Solo cuando necesitas serializar el diccionario a JSON directamente",
+      "Solo cuando las claves son números consecutivos que empiezan en 0",
     ],
     answer: 1,
     explanation:
@@ -239,10 +239,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Dentro de la trampa `set` de un `Proxy`, ¿por qué se recomienda `return Reflect.set(target, prop, value, receiver)`?",
     options: [
-      "Porque `target[prop] = value` está prohibido dentro de un Proxy",
-      "Porque `Reflect.set` es más rápido que la asignación",
-      "Porque desactiva las invariantes del Proxy",
-      "Porque respeta setters heredados y el `receiver`, y devuelve el booleano que la trampa debe retornar",
+      "Porque `target[prop] = value` está prohibido dentro de un Proxy y lanza error",
+      "Porque `Reflect.set` es más rápido que la asignación directa sobre el `target`",
+      "Porque desactiva las invariantes del Proxy para que la trampa no falle",
+      "Porque respeta setters heredados y el `receiver`, y devuelve el booleano esperado",
     ],
     answer: 3,
     explanation:
@@ -254,10 +254,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Cuál de estos patrones es la causa más típica de una fuga de memoria en una SPA?",
     options: [
-      "Crear muchos objetos temporales dentro de un `map`",
-      "Usar `const` en lugar de `let`",
-      "Registrar un listener en `window` al montar un componente y no quitarlo al desmontarlo",
-      "Usar `WeakMap` para asociar datos a nodos del DOM",
+      "Crear muchos objetos temporales dentro de un `map` en cada renderizado",
+      "Usar `const` en lugar de `let` para variables que guardan objetos grandes",
+      "Registrar un listener en `window` al montar un componente y no quitarlo nunca",
+      "Usar `WeakMap` para asociar datos a nodos del DOM que luego se eliminan",
     ],
     answer: 2,
     explanation:
@@ -280,10 +280,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Un test de Vitest hace `it('guarda', () => { guardar().then((r) => expect(r.ok).toBe(true)); })`. ¿Cuál es el problema?",
     options: [
-      "`expect` no funciona dentro de `then`",
+      "`expect` no funciona dentro de `then` y la aserción se ignora con un aviso",
       "Ninguno: Vitest espera automáticamente todas las promesas creadas",
-      "Falta un `vi.fn()` para `guardar`",
-      "El test termina antes de que la aserción se ejecute, así que pasa aunque `guardar` falle",
+      "Falta un `vi.fn()` para `guardar`, así que el test llama al código real",
+      "El test termina antes de que corra la aserción, así que pasa aunque `guardar` falle",
     ],
     answer: 3,
     explanation:

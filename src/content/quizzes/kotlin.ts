@@ -8,10 +8,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Cuál es la diferencia entre `val` y `var` en Kotlin?",
     options: [
-      "`val` es para números y `var` para cualquier tipo",
-      "`val` es una referencia de solo lectura y `var` puede reasignarse",
-      "`val` hace el objeto inmutable y `var` lo hace mutable",
-      "No hay diferencia; son sinónimos",
+      "`val` es para números y `var` sirve para cualquier otro tipo",
+      "`val` es una referencia de solo lectura y `var` es reasignable",
+      "`val` hace inmutable el objeto y `var` lo hace mutable",
+      "No hay diferencia real; son sinónimos por compatibilidad",
     ],
     answer: 1,
     explanation:
@@ -42,10 +42,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué genera automáticamente una `data class`?",
     options: [
-      "Solo un constructor vacío",
-      "Getters y setters para todos los campos privados",
-      "`equals`, `hashCode`, `toString`, `copy` y `componentN` a partir del constructor primario",
-      "Una tabla de base de datos",
+      "Solo un constructor vacío y getters para las propiedades declaradas",
+      "Getters y setters para todos los campos privados, como un JavaBean",
+      "`equals`, `hashCode`, `toString`, `copy` y `componentN` del constructor primario",
+      "Una tabla de base de datos con una columna por cada propiedad de la clase",
     ],
     answer: 2,
     explanation:
@@ -57,10 +57,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué Kotlin no tiene operador ternario `cond ? a : b`?",
     options: [
-      "Porque se considera un antipatrón",
+      "Porque se considera un antipatrón difícil de leer",
       "Porque `if` es una expresión que devuelve valor",
-      "Porque se reemplaza por `?:`",
-      "Sí lo tiene desde Kotlin 2.0",
+      "Porque se reemplaza por el operador Elvis `?:`",
+      "Sí lo tiene desde Kotlin 2.0, con la misma sintaxis",
     ],
     answer: 1,
     explanation: "Como `if` devuelve un valor, `val x = if (c) a else b` cumple la misma función.",
@@ -101,10 +101,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Tienes `sealed interface Estado` con tres implementaciones. ¿Qué ventaja da un `when (estado)` sin rama `else`?",
     options: [
-      "Se ejecuta más rápido porque usa una tabla hash",
-      "El compilador avisa si agregas un nuevo caso y olvidas manejarlo",
-      "Permite que otros módulos añadan subclases",
-      "Ninguna; `else` es obligatorio en `when`",
+      "Se ejecuta más rápido porque el compilador usa una tabla hash",
+      "El compilador avisa si agregas un caso nuevo y olvidas manejarlo",
+      "Permite que otros módulos añadan subclases sin tocar el `when`",
+      "Ninguna; `else` es obligatorio en todo `when` usado como expresión",
     ],
     answer: 1,
     explanation:
@@ -178,10 +178,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "En un servicio, ¿por qué es mala idea usar `GlobalScope.launch` para tareas de una petición?",
     options: [
-      "Porque siempre usa el hilo principal",
-      "Porque no puede llamar funciones `suspend`",
+      "Porque siempre usa el hilo principal y bloquea la atención de las demás peticiones",
+      "Porque no puede llamar funciones `suspend` sin envolverlas en `runBlocking`",
       "Porque rompe la concurrencia estructurada: nadie la cancela y sus errores se pierden",
-      "Porque es más lenta que `runBlocking`",
+      "Porque es más lenta que `runBlocking` al crear una coroutine por cada tarea",
     ],
     answer: 2,
     explanation:
@@ -195,10 +195,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué `val animales: List<Animal> = listOf<Gato>()` compila pero `val m: MutableList<Animal> = mutableListOf<Gato>()` no?",
     options: [
-      "Porque `List` está declarada como `List<out E>` (covariante) y `MutableList` es invariante",
-      "Porque `listOf` hace un cast inseguro en tiempo de ejecución",
-      "Porque `MutableList` usa `in E`",
-      "Ambas compilan desde Kotlin 2.0",
+      "Porque `List` es covariante (`List<out E>`) y `MutableList` es invariante",
+      "Porque `listOf` hace un cast inseguro que solo se comprueba en ejecución",
+      "Porque `MutableList` se declara con `in E` y solo acepta supertipos",
+      "Ambas compilan desde Kotlin 2.0, gracias a la inferencia de tipos mejorada",
     ],
     answer: 0,
     explanation:
@@ -210,10 +210,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué una función con `<reified T>` debe ser `inline`?",
     options: [
-      "Porque `reified` solo funciona con tipos primitivos",
-      "Porque el cuerpo se copia en el sitio de llamada, donde el tipo concreto es conocido pese al borrado de tipos",
-      "Porque las funciones inline se ejecutan en tiempo de compilación",
-      "Es una convención de estilo, no un requisito",
+      "Porque `reified` solo funciona con tipos primitivos que la JVM no borra",
+      "Porque su cuerpo se copia en cada llamada, donde el tipo concreto sí se conoce",
+      "Porque las funciones inline se ejecutan en tiempo de compilación, no en ejecución",
+      "Es una convención de estilo de la guía oficial, no un requisito del compilador",
     ],
     answer: 1,
     explanation:
@@ -225,10 +225,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Dentro de una función `suspend` escribes `try { llamarApi() } catch (e: Exception) { log(e) }`. ¿Cuál es el problema?",
     options: [
-      "No hay problema; es la forma recomendada",
-      "`Exception` no captura errores de red",
-      "Las funciones `suspend` no admiten `try/catch`",
-      "Se traga la `CancellationException` y la coroutine sigue como si no la hubieran cancelado",
+      "No hay problema; es la forma recomendada de manejar errores en coroutines",
+      "`Exception` no captura errores de red, que llegan como `Throwable`",
+      "Las funciones `suspend` no admiten `try/catch`; hay que usar `runCatching`",
+      "Se traga la `CancellationException` y la coroutine ignora su cancelación",
     ],
     answer: 3,
     explanation:
@@ -270,10 +270,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Qué diferencia hay entre un `flow { }` y un `MutableStateFlow`?",
     options: [
-      "El `flow { }` es frío y ejecuta su bloque por cada colector; `StateFlow` es caliente y siempre tiene un valor actual",
-      "Ambos son calientes, pero `StateFlow` es más rápido",
-      "`flow { }` solo emite un valor; `StateFlow` emite varios",
-      "`StateFlow` no puede observarse desde varios colectores",
+      "`flow { }` es frío y corre por cada colector; `StateFlow` es caliente y tiene un valor actual",
+      "Ambos son calientes y comparten emisiones, pero `StateFlow` es más rápido al emitir",
+      "`flow { }` solo emite un valor y termina; `StateFlow` puede emitir varios a lo largo del tiempo",
+      "`StateFlow` no puede observarse desde varios colectores a la vez; `flow { }` sí puede",
     ],
     answer: 0,
     explanation:
@@ -285,10 +285,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "En una app Android guardas una clave de API de un proveedor de pagos en `BuildConfig`. ¿Es seguro?",
     options: [
-      "Sí, porque R8 ofusca las constantes",
-      "Sí, si el APK se firma con la clave de release",
-      "No: cualquier cosa incluida en el APK puede extraerse; la operación debe hacerse en tu backend",
-      "Sí, siempre que la clave esté en Base64",
+      "Sí, porque R8 ofusca las constantes de `BuildConfig` al compilar en modo release",
+      "Sí, si el APK se firma con la clave de release y se distribuye solo por Google Play",
+      "No: todo lo incluido en el APK puede extraerse; esa llamada debe hacerla tu backend",
+      "Sí, siempre que la clave se guarde codificada en Base64 y se decodifique al usarla",
     ],
     answer: 2,
     explanation:

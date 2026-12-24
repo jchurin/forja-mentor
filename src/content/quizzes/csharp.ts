@@ -7,10 +7,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿A qué compila el compilador de C# (Roslyn) el código fuente?",
     options: [
-      "Directamente a código máquina nativo de la CPU",
-      "A IL (Intermediate Language), que el JIT del CLR convierte en código nativo",
-      "A bytecode de la JVM",
-      "A JavaScript que ejecuta el runtime",
+      "Directamente a código máquina nativo de la CPU donde se compila",
+      "A IL, que el JIT del CLR convierte en código nativo al ejecutar",
+      "A bytecode de la JVM, que luego interpreta el CLR",
+      "A JavaScript que ejecuta el runtime de .NET en el navegador",
     ],
     answer: 1,
     explanation:
@@ -64,10 +64,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué garantiza la sentencia `using var archivo = File.OpenRead(ruta);`?",
     options: [
-      "Que el archivo se abra en modo solo lectura compartido",
-      "Que el GC recolecte el objeto inmediatamente",
-      "Que `Dispose()` se llame al salir del ámbito, incluso si se lanza una excepción",
-      "Que el archivo se cargue completo en memoria",
+      "Que el archivo se abra en modo solo lectura compartido con otros procesos",
+      "Que el GC recolecte el objeto inmediatamente al terminar el bloque",
+      "Que `Dispose()` se llame al salir del ámbito, aunque se lance una excepción",
+      "Que el archivo se cargue completo en memoria antes de seguir",
     ],
     answer: 2,
     explanation:
@@ -79,9 +79,9 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "Con nullable reference types habilitados, ¿qué significa declarar un parámetro como `string?`?",
     options: [
-      "Que el valor puede ser `null` y el compilador te avisará si lo desreferencias sin comprobarlo",
-      "Que el runtime lanzará una excepción si recibe `null`",
-      "Que la cadena es opcional y se rellena con `\"\"` por defecto",
+      "Que puede ser `null` y el compilador avisa si lo desreferencias sin comprobar",
+      "Que el runtime lanzará una `NullReferenceException` en cuanto reciba `null`",
+      "Que la cadena es opcional y se rellena con `\"\"` por defecto si se omite",
       "Que se convierte en `Nullable<string>`",
     ],
     answer: 0,
@@ -105,10 +105,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es el problema de `db.Pedidos.ToList().Where(p => p.ClienteId == id)` con EF Core?",
     options: [
-      "No compila porque `Where` no existe después de `ToList`",
-      "Trae todos los pedidos a memoria y filtra en el proceso, en lugar de filtrar en SQL",
+      "No compila porque `Where` no existe sobre la `List<T>` que devuelve `ToList`",
+      "Trae todos los pedidos a memoria y filtra ahí, en lugar de filtrar en la consulta SQL",
       "Devuelve los resultados en orden aleatorio",
-      "Abre una transacción que nunca se cierra",
+      "Abre una transacción que nunca se cierra hasta desechar el `DbContext`",
     ],
     answer: 1,
     explanation:
@@ -157,9 +157,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué hace la expresión `pedido with { Estado = \"Enviado\" }` sobre un record?",
     options: [
-      "Modifica la propiedad `Estado` del objeto original",
-      "Crea una copia del record con `Estado` cambiado, sin alterar el original",
-      "Compara el record con otro que tenga ese estado",
+      "Modifica la propiedad `Estado` del objeto original y lo devuelve",
+      "Crea una copia del record con `Estado` cambiado; el original no cambia",
+      "Compara el record con otro que tenga ese estado y devuelve un `bool`",
       "Solo funciona con structs mutables",
     ],
     answer: 1,
@@ -172,9 +172,9 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Por qué es peligroso llamar a `.Result` sobre una `Task` en una aplicación WPF o ASP.NET clásico?",
     options: [
-      "Porque `.Result` siempre devuelve `null`",
-      "Porque ignora las excepciones de la tarea",
-      "Porque puede provocar un deadlock al bloquear el hilo que la continuación necesita",
+      "Porque `.Result` siempre devuelve `null` si la tarea todavía no terminó",
+      "Porque ignora las excepciones de la tarea y devuelve el valor por defecto de `T`",
+      "Porque puede causar un deadlock al bloquear el hilo que la continuación necesita",
       "Porque cancela automáticamente la tarea",
     ],
     answer: 2,
@@ -197,10 +197,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "Un objeto de vida corta se suscribe con `+=` al evento de un singleton y nunca se desuscribe. ¿Qué ocurre?",
     options: [
-      "El objeto no puede ser recolectado mientras viva el singleton: fuga de memoria",
-      "El GC elimina la suscripción automáticamente",
+      "No se puede recolectar mientras viva el singleton: queda una fuga de memoria",
+      "El GC elimina la suscripción automáticamente al recolectar el objeto",
       "El evento lanza `ObjectDisposedException` al invocarse",
-      "Nada: los eventos usan referencias débiles",
+      "Nada: los eventos de .NET guardan referencias débiles a sus suscriptores",
     ],
     answer: 0,
     explanation:
@@ -227,9 +227,9 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Cuándo tiene sentido devolver `ValueTask<T>` en lugar de `Task<T>`?",
     options: [
-      "Siempre, porque es más rápido en todos los casos",
-      "Cuando el resultado suele estar disponible de forma síncrona (por ejemplo, desde una caché) y se quiere evitar la asignación",
-      "Cuando el llamador necesita esperar el resultado varias veces",
+      "Siempre, porque es más rápido en todos los casos y se puede esperar las veces que quieras",
+      "Cuando suele haber resultado síncrono (p. ej., de una caché) y quieres evitar la asignación",
+      "Cuando el llamador necesita esperar el mismo resultado varias veces desde distintos hilos",
       "Cuando el método no es asíncrono",
     ],
     answer: 1,
@@ -242,10 +242,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Con `await Task.WhenAll(t1, t2)` y ambas tareas fallan, ¿qué excepción se propaga en el `await`?",
     options: [
-      "Una `AggregateException` con las dos",
-      "La última excepción en ocurrir",
-      "Ninguna: `WhenAll` ignora errores",
-      "La primera excepción; todas quedan en la propiedad `Exception` de la tarea devuelta",
+      "Una `AggregateException` con las dos, que hay que desenvolver a mano",
+      "La última excepción en ocurrir, porque sobrescribe a las anteriores",
+      "Ninguna: `WhenAll` ignora errores y devuelve las tareas completadas",
+      "La primera; todas quedan en la propiedad `Exception` de la tarea devuelta",
     ],
     answer: 3,
     explanation:
@@ -258,9 +258,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Cuál es la forma correcta de almacenar contraseñas de usuarios en .NET?",
     options: [
       "PBKDF2 (o `PasswordHasher<T>`) con sal aleatoria y muchas iteraciones",
-      "SHA-256 del texto de la contraseña",
+      "SHA-256 del texto de la contraseña, guardado en hexadecimal en la base",
       "Cifrarlas con AES y guardar la clave en `appsettings.json`",
-      "MD5 con una sal fija común a todos los usuarios",
+      "MD5 con una sal fija común a todos los usuarios guardada en la configuración",
     ],
     answer: 0,
     explanation:
@@ -272,10 +272,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué `stackalloc byte[tamanoDelUsuario]` es una mala idea?",
     options: [
-      "Porque `stackalloc` solo admite constantes",
-      "Porque la memoria nunca se libera",
-      "Porque un tamaño grande controlado externamente puede causar un `StackOverflowException` que no se puede capturar",
-      "Porque `stackalloc` siempre asigna en el heap",
+      "Porque `stackalloc` solo admite tamaños constantes y no compila con una variable",
+      "Porque la memoria nunca se libera y se acumula en cada llamada al método",
+      "Porque un tamaño externo grande puede causar un `StackOverflowException` no capturable",
+      "Porque `stackalloc` siempre asigna en el heap y presiona al recolector",
     ],
     answer: 2,
     explanation:
@@ -411,7 +411,7 @@ const questions: QuizQuestion[] = [
     prompt: "En C#, ¿de cuántas clases puede heredar una clase y cuántas interfaces puede implementar?",
     options: [
       "De varias clases base a la vez, pero de una sola interfaz",
-      "De una sola clase base, e implementar varias interfaces",
+      "De una sola clase base, y puede implementar varias interfaces",
       "De varias clases y de varias interfaces a la vez",
       "De ninguna clase si implementa alguna interfaz",
     ],
@@ -452,7 +452,7 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué ventaja tiene `List<int>` frente a la antigua `ArrayList`?",
     options: [
-      "Comprueba los tipos al compilar y guarda los `int` sin boxing",
+      "Comprueba los tipos al compilar y guarda los `int` sin boxing ni casts",
       "Permite guardar elementos de cualquier tipo mezclados sin casts",
       "Es inmutable y por eso es más segura entre hilos",
       "Ordena automáticamente los elementos al agregarlos",
@@ -510,7 +510,7 @@ const questions: QuizQuestion[] = [
     options: [
       "Bloquea el hilo actual hasta que la tarea termine de ejecutarse",
       "Crea un hilo nuevo dedicado a esperar la tarea",
-      "Suspende el método y libera el hilo hasta que la tarea termine",
+      "Suspende el método y libera el hilo; lo reanuda cuando la tarea termina",
       "Vuelve a ejecutar la tarea de forma síncrona",
     ],
     answer: 2,
@@ -552,7 +552,7 @@ const questions: QuizQuestion[] = [
     options: [
       "`6`; no hace falta ningún cambio",
       "`3`; declarar el método como `static int`",
-      "`3`; usar `ref int x` y llamar a `Doblar(ref n)`",
+      "`3`; declarar `ref int x` y llamar a `Doblar(ref n)`",
       "`6`; pero solo si `n` se declara antes usando `var`",
     ],
     answer: 2,

@@ -37,10 +37,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué hace un middleware que no llama a `next`?",
     options: [
-      "Lanza una excepción en tiempo de ejecución",
-      "Pasa la petición al endpoint de todos modos",
-      "Reinicia el pipeline desde el primer middleware",
-      "Cortocircuita el pipeline: los middlewares siguientes y el endpoint no se ejecutan",
+      "Lanza una excepción en tiempo de ejecución al terminar la petición",
+      "Pasa la petición al endpoint de todos modos, al final del pipeline",
+      "Reinicia el pipeline desde el primer middleware registrado",
+      "Cortocircuita: los middlewares siguientes y el endpoint no se ejecutan",
     ],
     answer: 3,
     explanation:
@@ -62,10 +62,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué devuelve automáticamente un controlador con `[ApiController]` cuando el modelo recibido no es válido?",
     options: [
-      "Un 500 con la traza de la excepción",
-      "Un 400 con `ValidationProblemDetails` que lista los errores por campo",
-      "Un 200 con el objeto vacío",
-      "Un 422 sin cuerpo",
+      "Un 500 con la traza completa de la excepción de validación",
+      "Un 400 con `ValidationProblemDetails` y los errores por campo",
+      "Un 200 con el objeto vacío y los campos en `null`",
+      "Un 422 sin cuerpo, con los errores en los encabezados de la respuesta",
     ],
     answer: 1,
     explanation:
@@ -78,9 +78,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Dónde deberías guardar la cadena de conexión con contraseña durante el desarrollo local?",
     options: [
       "En `dotnet user-secrets`, fuera del repositorio",
-      "En `appsettings.json` versionado",
+      "En `appsettings.json`, versionado con el resto del código",
       "En una constante dentro de `Program.cs`",
-      "En un comentario del `.csproj`",
+      "En un comentario del `.csproj` para tenerla a mano",
     ],
     answer: 0,
     explanation:
@@ -123,10 +123,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué ventaja tiene `ValidateOnStart()` al registrar opciones con el patrón Options?",
     options: [
-      "Hace que las opciones se recarguen al cambiar el archivo",
-      "Cifra los valores de la sección",
-      "La aplicación falla al arrancar si la configuración es inválida, en lugar de hacerlo en la primera petición que la usa",
-      "Permite inyectar las opciones en servicios Scoped",
+      "Hace que las opciones se recarguen al cambiar el archivo de configuración",
+      "Cifra los valores de la sección para que no queden en texto plano",
+      "La app falla al arrancar si la configuración es inválida, no en la primera petición",
+      "Permite inyectar las opciones en servicios Scoped sin usar `IOptionsSnapshot`",
     ],
     answer: 2,
     explanation:
@@ -138,10 +138,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué es el over-posting (mass assignment) en model binding?",
     options: [
-      "Que el cliente asigne propiedades que no debería, como `EsAdmin`, al enlazar el cuerpo directamente a una entidad",
-      "Enviar más de una petición POST por segundo",
-      "Que el cuerpo de la petición supere el tamaño máximo",
-      "Enviar el mismo formulario dos veces por doble clic",
+      "Que el cliente asigne propiedades indebidas, como `EsAdmin`, al enlazar una entidad",
+      "Enviar más de una petición POST por segundo al mismo endpoint de la API",
+      "Que el cuerpo de la petición supere el tamaño máximo configurado en Kestrel",
+      "Enviar el mismo formulario dos veces por doble clic y crear registros duplicados",
     ],
     answer: 0,
     explanation:
@@ -153,10 +153,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "En EF Core, ¿qué provoca el problema N+1?",
     options: [
-      "Usar `AsNoTracking` en consultas de lectura",
-      "Tener más de una migración pendiente",
-      "Llamar a `SaveChangesAsync` dos veces",
-      "Acceder a una navegación (por ejemplo, `pedido.Cliente`) dentro de un bucle con lazy loading, lanzando una consulta por elemento",
+      "Usar `AsNoTracking` en consultas de lectura que luego se modifican",
+      "Tener más de una migración pendiente al arrancar la aplicación en producción",
+      "Llamar a `SaveChangesAsync` dos veces dentro de la misma petición",
+      "Usar lazy loading en un bucle: cada acceso a la navegación lanza una consulta",
     ],
     answer: 3,
     explanation:
@@ -185,8 +185,8 @@ const questions: QuizQuestion[] = [
     options: [
       "Su contenido está cifrado y solo el servidor puede leerlo",
       "Puede usarse sin validar la firma si viene por HTTPS",
-      "Está firmado pero no cifrado: cualquiera puede decodificar sus claims",
-      "Caduca solo cuando el usuario cierra sesión",
+      "Está firmado pero no cifrado: cualquiera puede leer sus claims",
+      "Caduca solo cuando el usuario cierra sesión en el cliente",
     ],
     answer: 2,
     explanation:
@@ -198,10 +198,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Cuál es la diferencia principal entre los health checks de liveness y de readiness?",
     options: [
-      "Liveness indica si el proceso está vivo (si falla, se reinicia); readiness indica si puede recibir tráfico (si falla, deja de recibirlo)",
-      "Liveness comprueba la base de datos y readiness solo la CPU",
-      "Son sinónimos; Kubernetes usa uno u otro según la versión",
-      "Readiness solo se ejecuta una vez al arrancar",
+      "Liveness: si el proceso vive (si falla, se reinicia); readiness: si acepta tráfico",
+      "Liveness comprueba la base de datos y readiness solo el uso de CPU y memoria",
+      "Son sinónimos; Kubernetes usa uno u otro según la versión del clúster",
+      "Readiness solo se ejecuta una vez al arrancar y liveness durante toda la vida",
     ],
     answer: 0,
     explanation:
@@ -213,10 +213,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Por qué no deberías escribir `logger.LogInformation($\"Pedido {id} creado\")`?",
     options: [
-      "Porque `LogInformation` no acepta cadenas interpoladas y no compila",
-      "Porque se registra siempre como error",
-      "Porque bloquea el hilo hasta escribir en disco",
-      "Porque pierdes el logging estructurado (el id deja de ser una propiedad filtrable) y construyes la cadena aunque el nivel esté deshabilitado",
+      "Porque `LogInformation` no acepta cadenas interpoladas y el código no compila",
+      "Porque los mensajes interpolados se registran siempre con nivel de error",
+      "Porque bloquea el hilo hasta que el mensaje se escribe en disco",
+      "Porque el id deja de ser una propiedad filtrable y la cadena se arma siempre",
     ],
     answer: 3,
     explanation:
@@ -228,10 +228,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Qué ocurre con `policy.AllowAnyOrigin().AllowCredentials()` en CORS?",
     options: [
-      "Funciona y permite cookies desde cualquier origen",
-      "Es una combinación inválida: la especificación lo prohíbe y ASP.NET Core la rechaza",
-      "Solo se aplica a peticiones GET",
-      "Convierte las cookies en `SameSite=None` automáticamente",
+      "Funciona y permite enviar cookies desde cualquier origen sin restricciones",
+      "Es una combinación inválida: la especificación la prohíbe y ASP.NET Core la rechaza",
+      "Solo se aplica a peticiones GET; las POST se bloquean por preflight",
+      "Convierte las cookies en `SameSite=None` automáticamente para todos los orígenes",
     ],
     answer: 1,
     explanation:
@@ -243,10 +243,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "En una app con 3 réplicas que usa cookies de autenticación, los usuarios pierden la sesión al cambiar de réplica. ¿Causa más probable?",
     options: [
-      "Falta `UseHsts`",
-      "El `DbContext` está registrado como Scoped",
-      "Las claves de Data Protection no se comparten: cada réplica genera las suyas y no puede descifrar las cookies de las otras",
-      "El rate limiter bloquea la cookie",
+      "Falta `UseHsts` y el navegador descarta la cookie al cambiar de réplica",
+      "El `DbContext` está registrado como Scoped y la sesión no se comparte entre réplicas",
+      "Cada réplica tiene sus claves de Data Protection y no descifra cookies ajenas",
+      "El rate limiter bloquea la cookie cuando el usuario cambia de réplica",
     ],
     answer: 2,
     explanation:
@@ -258,10 +258,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Dos usuarios actualizan el mismo registro a la vez y la entidad tiene un token `IsRowVersion`. ¿Qué pasa con el segundo `SaveChangesAsync`?",
     options: [
-      "EF Core lanza `DbUpdateConcurrencyException` porque el `UPDATE` con la versión original no afecta filas",
-      "Sobrescribe silenciosamente los cambios del primero",
-      "Fusiona automáticamente ambos cambios",
-      "Bloquea la fila hasta que el primero confirme la transacción",
+      "EF Core lanza `DbUpdateConcurrencyException`: el `UPDATE` con la versión vieja no afecta filas",
+      "Sobrescribe silenciosamente los cambios del primero, porque gana el último en guardar",
+      "Fusiona automáticamente ambos cambios si tocaron columnas distintas del registro",
+      "Bloquea la fila hasta que el primero confirme la transacción y luego la actualiza",
     ],
     answer: 0,
     explanation:
@@ -273,10 +273,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué se desaconseja el proveedor `InMemory` de EF Core para tests de integración?",
     options: [
-      "Porque no funciona con `WebApplicationFactory`",
-      "Porque es más lento que una base de datos real",
-      "Porque requiere Docker",
-      "Porque no aplica restricciones ni SQL real ni transacciones, así que los tests pueden pasar con código que falla en producción",
+      "Porque no funciona con `WebApplicationFactory` ni con la inyección de dependencias",
+      "Porque es más lento que una base de datos real cuando hay muchos datos de prueba",
+      "Porque requiere Docker y una licencia de SQL Server en la máquina de CI",
+      "Porque no aplica restricciones, SQL real ni transacciones: puede ocultar fallos",
     ],
     answer: 3,
     explanation:
@@ -288,10 +288,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Un `BackgroundService` (singleton) necesita usar el `DbContext` en cada iteración. ¿Cuál es la solución correcta?",
     options: [
-      "Inyectar el `DbContext` en el constructor del servicio",
-      "Inyectar `IServiceScopeFactory` y crear un ámbito por iteración para resolver el `DbContext`",
+      "Inyectar el `DbContext` en el constructor del servicio y reutilizarlo",
+      "Inyectar `IServiceScopeFactory` y crear un ámbito por iteración",
       "Registrar el `DbContext` como Singleton",
-      "Crear el `DbContext` con `new` y no liberarlo nunca",
+      "Crear el `DbContext` con `new` en cada iteración y no liberarlo nunca",
     ],
     answer: 1,
     explanation:
@@ -303,10 +303,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Con las rutas `/productos/{id:int}` y `/productos/destacados` registradas en ese orden, ¿qué endpoint atiende `GET /productos/destacados`?",
     options: [
-      "Ninguno: hay ambigüedad y se devuelve 500",
-      "`/productos/{id:int}`, porque se registró primero",
-      "`/productos/destacados`, porque además el segmento literal tiene más precedencia que un parámetro",
-      "Ambos se ejecutan en orden",
+      "Ninguno: hay ambigüedad entre las dos rutas y se devuelve 500",
+      "`/productos/{id:int}`, porque se registró primero y gana el orden",
+      "`/productos/destacados`: el literal tiene más precedencia que el parámetro",
+      "Ambos se ejecutan en orden y gana la última respuesta escrita",
     ],
     answer: 2,
     explanation:

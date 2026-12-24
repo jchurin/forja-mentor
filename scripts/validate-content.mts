@@ -147,7 +147,8 @@ async function validateSkill(skillId: string) {
   const quiz = await load<QuizQuestion[]>(join(ROOT, `src/content/quizzes/${skillId}.ts`));
   if (!quiz) err(`[${skillId}] falta src/content/quizzes/${skillId}.ts`);
   else {
-    const min = isTech ? 20 : 8;
+    // Evaluaciones de 30 preguntas: 75 por banco para que dos intentos casi no se repitan.
+    const min = 75;
     if (quiz.length < min) err(`[${skillId}] el banco tiene ${quiz.length} preguntas; mínimo ${min}`);
     const ids = new Set<string>();
     const answers = [0, 0, 0, 0];

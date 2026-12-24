@@ -13,7 +13,7 @@ export const users = sqliteTable("users", {
   timeZone: text("time_zone"),
   /** Identificador aleatorio del perfil público; nulo = perfil privado. */
   publicId: text("public_id").unique(),
-  /** Meta diaria de XP (nulo = 20). Un día suma a la racha cuando se cumple. */
+  /** Meta diaria de XP (nulo = 10, una lección). Un día suma a la racha cuando se cumple. */
   dailyGoalXp: integer("daily_goal_xp"),
   lastLessonSlug: text("last_lesson_slug"),
   lastLessonAt: integer("last_lesson_at", { mode: "timestamp_ms" }),

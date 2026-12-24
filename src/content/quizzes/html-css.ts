@@ -57,10 +57,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Por qué no basta con un `placeholder` como etiqueta de un campo?",
     options: [
-      "Porque desaparece al escribir, suele tener poco contraste y no siempre se anuncia como nombre",
-      "Porque los navegadores modernos ya no muestran placeholders",
-      "Porque `placeholder` solo funciona en `textarea`",
-      "Porque impide la validación nativa",
+      "Porque desaparece al escribir, suele tener poco contraste y no siempre se anuncia",
+      "Porque los navegadores modernos ya no muestran placeholders en campos con valor inicial",
+      "Porque `placeholder` solo funciona en `textarea`, no en `input` de texto",
+      "Porque impide la validación nativa del navegador al enviar el formulario",
     ],
     answer: 0,
     explanation:
@@ -72,10 +72,10 @@ const questions: QuizQuestion[] = [
     difficulty: 1,
     prompt: "¿Qué hace la etiqueta `meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"`?",
     options: [
-      "Mejora el posicionamiento en buscadores",
-      "Desactiva el zoom en móviles",
-      "Precarga las hojas de estilo",
-      "Hace que el ancho de la página coincida con el del dispositivo, base del diseño responsive",
+      "Mejora el posicionamiento en buscadores al marcar la página como apta para móviles",
+      "Desactiva el zoom en móviles para que el diseño no se deforme al ampliar",
+      "Precarga las hojas de estilo antes de pintar la página en pantallas pequeñas",
+      "Hace que el ancho de la página coincida con el del dispositivo, base del responsive",
     ],
     answer: 3,
     explanation:
@@ -86,7 +86,7 @@ const questions: QuizQuestion[] = [
     skillId: "html-css",
     difficulty: 2,
     prompt: "¿Qué selector gana? `#menu a` (A), `.nav .item a` (B), `nav ul li a` (C), si todos están en la misma capa y fijan `color`.",
-    options: ["B, porque tiene más selectores", "A, porque un id supera a cualquier número de clases", "C, porque aparece al final", "Empatan y gana el orden de aparición"],
+    options: ["B, porque tiene más selectores y clases que los demás", "A, porque un id supera a cualquier número de clases", "C, porque aparece al final y tiene cuatro selectores", "Empatan y gana el orden de aparición en la hoja"],
     answer: 1,
     explanation:
       "Especificidades: A = (1,0,1), B = (0,2,1), C = (0,0,4). Se comparan de izquierda a derecha y el id decide.",
@@ -107,10 +107,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "En una galería con `grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr))` hay solo dos tarjetas en una pantalla muy ancha. ¿Qué pasa?",
     options: [
-      "Las dos tarjetas se estiran para ocupar todo el ancho, porque auto-fit colapsa las pistas vacías",
-      "Se dejan huecos vacíos a la derecha del tamaño de cada columna",
-      "Las tarjetas se apilan en una columna",
-      "La cuadrícula desborda horizontalmente",
+      "Las dos se estiran y ocupan todo el ancho, porque auto-fit colapsa las pistas vacías",
+      "Se dejan huecos vacíos a la derecha, del tamaño de cada columna, hasta llenar la fila",
+      "Las tarjetas se apilan en una sola columna centrada en la pantalla",
+      "La cuadrícula desborda horizontalmente y aparece una barra de scroll",
     ],
     answer: 0,
     explanation:
@@ -132,10 +132,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Qué ventaja tiene `:user-invalid` frente a `:invalid` para mostrar errores?",
     options: [
-      "Funciona sin atributos de validación",
+      "Funciona sin atributos de validación como `required` o `pattern`",
       "Solo se activa después de que el usuario interactúe con el campo",
-      "Envía el formulario aunque tenga errores",
-      "Valida también en el servidor",
+      "Envía el formulario aunque tenga errores y los marca después",
+      "Valida también en el servidor, además de en el navegador",
     ],
     answer: 1,
     explanation:
@@ -157,10 +157,10 @@ const questions: QuizQuestion[] = [
     difficulty: 2,
     prompt: "¿Para qué sirve el atributo `sizes` en una `img` con `srcset` basado en anchos (`800w`, `1600w`)?",
     options: [
-      "Fija el tamaño visual de la imagen en CSS",
-      "Indica el peso máximo del archivo",
-      "Define la relación de aspecto",
-      "Le dice al navegador qué ancho ocupará la imagen para elegir la mejor fuente",
+      "Fija el tamaño visual de la imagen en CSS, sustituyendo a `width` y `height`",
+      "Indica el peso máximo del archivo que el navegador puede descargar",
+      "Define la relación de aspecto que reserva el espacio antes de cargar",
+      "Le dice al navegador qué ancho ocupará la imagen, para elegir la mejor fuente",
     ],
     answer: 3,
     explanation:
@@ -171,7 +171,7 @@ const questions: QuizQuestion[] = [
     skillId: "html-css",
     difficulty: 2,
     prompt: "Declaras `@layer base, componentes;` y luego `.boton { color: red }` en `componentes` y `#app .boton { color: blue }` en `base`. ¿De qué color es el botón?",
-    options: ["Rojo, porque la capa `componentes` se declaró después y gana", "Azul, porque tiene más especificidad", "Negro, porque las capas se anulan", "Depende del orden de los archivos"],
+    options: ["Rojo, porque la capa `componentes` se declaró después", "Azul, porque `#app .boton` tiene más especificidad que `.boton`", "Negro, porque las capas se anulan entre sí al chocar", "Depende del orden en que se carguen los archivos CSS"],
     answer: 0,
     explanation:
       "En la cascada, el orden de capas se evalúa antes que la especificidad: una capa posterior gana aunque su selector sea menos específico.",
@@ -182,10 +182,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Por qué `.tarjeta { container-type: inline-size }` combinado con `@container (inline-size > 30rem) { .tarjeta { ... } }` no cambia la propia `.tarjeta`?",
     options: [
-      "Porque `@container` solo acepta unidades `px`",
-      "Porque un elemento no puede consultar su propio tamaño: la query se resuelve contra un ancestro contenedor",
-      "Porque hace falta `container-name` obligatoriamente",
-      "Porque las container queries solo funcionan con Grid",
+      "Porque `@container` solo acepta unidades `px` y no admite `rem` en la condición",
+      "Porque un elemento no puede consultar su propio tamaño: la query mira a un ancestro",
+      "Porque hace falta declarar `container-name` y nombrarlo en la regla `@container`",
+      "Porque las container queries solo funcionan si el contenedor usa Grid o Flexbox",
     ],
     answer: 1,
     explanation:
@@ -208,9 +208,9 @@ const questions: QuizQuestion[] = [
     prompt: "¿Qué enfoque respeta mejor `prefers-reduced-motion`?",
     options: [
       "Añadir el movimiento dentro de `@media (prefers-reduced-motion: no-preference)`",
-      "Eliminar todas las transiciones del sitio para todos",
-      "Mostrar un aviso pidiendo que desactiven la preferencia",
-      "Detectarlo con JavaScript al cargar y recargar la página",
+      "Eliminar todas las transiciones y animaciones del sitio para todos los usuarios",
+      "Mostrar un aviso pidiendo que desactiven la preferencia para ver bien el sitio",
+      "Detectarlo con JavaScript al cargar y recargar la página sin las animaciones",
     ],
     answer: 0,
     explanation:
@@ -237,10 +237,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "¿Qué hace `html:has(dialog[open]) { overflow: hidden; }`?",
     options: [
-      "Oculta todos los diálogos abiertos",
-      "Bloquea el scroll de la página mientras haya algún diálogo abierto",
-      "Abre el diálogo cuando la página no tiene scroll",
-      "Nada: `:has()` no se puede usar en `html`",
+      "Oculta todos los diálogos abiertos y el contenido que desborda",
+      "Bloquea el scroll de la página mientras haya un diálogo abierto",
+      "Abre el diálogo automáticamente cuando la página no tiene scroll",
+      "Nada: `:has()` no se puede usar en `html` ni en el elemento raíz",
     ],
     answer: 1,
     explanation:
@@ -252,10 +252,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Quieres que una página no aparezca en los resultados de búsqueda. ¿Qué es lo correcto?",
     options: [
-      "Bloquearla en `robots.txt`",
-      "Quitarla del `sitemap.xml`",
-      "Ponerle un `canonical` a la home",
-      "Añadir `meta name=\"robots\" content=\"noindex\"` y permitir que se rastree",
+      "Bloquearla en `robots.txt` con una regla `Disallow` para su ruta",
+      "Quitarla del `sitemap.xml` y de todos los enlaces internos del sitio",
+      "Ponerle un `canonical` que apunte a la home para que no se indexe",
+      "Añadir `meta name=\"robots\" content=\"noindex\"` y dejar que se rastree",
     ],
     answer: 3,
     explanation:
@@ -267,10 +267,10 @@ const questions: QuizQuestion[] = [
     difficulty: 3,
     prompt: "Una columna `1fr` de tu grid se ensancha y genera scroll horizontal por un bloque `pre` largo. ¿Por qué?",
     options: [
-      "Porque `1fr` equivale a `minmax(auto, 1fr)` y no encoge por debajo del contenido mínimo",
-      "Porque `pre` siempre ignora el grid",
-      "Porque falta `display: block` en el `pre`",
-      "Porque `fr` solo funciona con `gap`",
+      "Porque `1fr` equivale a `minmax(auto, 1fr)` y no encoge bajo el contenido mínimo",
+      "Porque `pre` siempre ignora el grid y se dimensiona según su propio texto",
+      "Porque falta `display: block` en el `pre`, que por defecto es `inline`",
+      "Porque `fr` solo reparte el espacio si el grid tiene un `gap` definido",
     ],
     answer: 0,
     explanation:
