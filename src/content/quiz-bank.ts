@@ -13,8 +13,9 @@ export function questionsForSkill(skillId: string) {
   return all.filter((q) => q.skillId === skillId);
 }
 
-/** Preguntas por intento: 10 para tecnologías (bancos de 20+), 6 para conceptos. */
+/** Preguntas por intento: 30 con bancos de 75 o más (dos intentos seguidos casi no se repiten); antes 10 o 6. */
 export function quizSizeFor(skillId: string) {
-  return questionsForSkill(skillId).length >= 20 ? 10 : 6;
+  const n = questionsForSkill(skillId).length;
+  return n >= 75 ? 30 : n >= 20 ? 10 : 6;
 }
 export const QUIZ_SIZE = 10;

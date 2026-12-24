@@ -23,6 +23,8 @@ export type AuditEvent =
   | "auth.recover.failed"
   | "auth.recover.success"
   | "profile.public_changed"
+  | "shop.checkout_started"
+  | "shop.withdrawal_requested"
   | "security.csrf_blocked";
 
 /**

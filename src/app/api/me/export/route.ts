@@ -13,7 +13,7 @@ export async function GET() {
   await audit("account.exported", user.id);
   const plans = await db.select().from(schema.careerPlans).where(eq(schema.careerPlans.userId, user.id)).all();
   const data = {
-    user: { email: user.email, name: user.name, timeZone: user.timeZone, publicProfile: Boolean(user.publicId), createdAt: user.createdAt },
+    user: { email: user.email, name: user.name, timeZone: user.timeZone, publicProfile: Boolean(user.publicId), dailyGoalXp: user.dailyGoalXp, streakFreezes: user.streakFreezes, leagueOptOut: user.leagueOptOut, createdAt: user.createdAt },
     lessons: await db.select().from(schema.lessonProgress).where(eq(schema.lessonProgress.userId, user.id)).all(),
     assessments: await db
       .select({
@@ -50,6 +50,10 @@ export async function GET() {
       .from(schema.reviewItems)
       .where(eq(schema.reviewItems.userId, user.id))
       .all(),
+    gems: await db.select({ delta: schema.gemLedger.delta, reason: schema.gemLedger.reason, createdAt: schema.gemLedger.createdAt }).from(schema.gemLedger).where(eq(schema.gemLedger.userId, user.id)).all(),
+    gemOrders: await db.select({ gems: schema.gemOrders.gems, amount: schema.gemOrders.amount, currency: schema.gemOrders.currency, status: schema.gemOrders.status, createdAt: schema.gemOrders.createdAt }).from(schema.gemOrders).where(eq(schema.gemOrders.userId, user.id)).all(),
+    streakFreezeDays: await db.select({ day: schema.streakFreezeDays.day }).from(schema.streakFreezeDays).where(eq(schema.streakFreezeDays.userId, user.id)).all(),
+    leagues: await db.select({ week: schema.leagueMembers.week, tier: schema.leagueMembers.tier }).from(schema.leagueMembers).where(eq(schema.leagueMembers.userId, user.id)).all(),
     // Los códigos de recuperación no se exportan: solo guardamos su hash y no sirven fuera de Forja.
   };
   return new NextResponse(JSON.stringify(data, null, 2), {

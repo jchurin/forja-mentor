@@ -13,7 +13,8 @@ import { rateLimit } from "@/lib/rate-limit";
 import { recordActivity } from "@/server/progress";
 import { scheduleMissed } from "@/server/review";
 
-const ATTEMPT_TTL = 30 * 60 * 1000;
+// 30 preguntas: 60 minutos (unos 2 por pregunta, las de código llevan más).
+const ATTEMPT_TTL = 60 * 60 * 1000;
 
 const startSchema = z.object({
   skillId: z.string().refine((v) => skillById.has(v), "Habilidad inválida"),

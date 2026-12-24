@@ -45,7 +45,10 @@ export function SiteFooter() {
           </div>
         </div>
       </div>
-      <p className="border-t border-line py-5 text-center text-xs text-ink-2">© {new Date().getFullYear()} Forja</p>
+      <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line py-5 text-center text-xs text-ink-2">
+        <span>© {new Date().getFullYear()} Forja</span>
+        <Link href="/arrepentimiento" className="font-semibold text-ink underline-offset-2 hover:underline">Botón de arrepentimiento</Link>
+      </p>
     </footer>
   );
 }

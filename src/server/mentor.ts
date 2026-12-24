@@ -2,9 +2,10 @@ import "server-only";
 import { lessonsForSkill, roleById, skillById, trackForSkill } from "@/content";
 import { exercisesForSkill } from "@/content/exercises-bank";
 import type { SkillStatus } from "./progress";
+import type { ContinueTarget } from "./continue";
 
 export interface Recommendation {
-  kind: "lesson" | "assessment" | "plan" | "reassess";
+  kind: "continue" | "lesson" | "assessment" | "plan" | "reassess";
   title: string;
   reason: string;
   href: string;
@@ -17,8 +18,20 @@ type Plan = { roleId: string; items: { skillId: string; targetLevel: number; don
  * Mentor basado en reglas: prioriza la brecha más grande entre tu nivel y la meta
  * de tu plan activo, sugiere validar lo aprendido y corregir autoevaluaciones infladas.
  */
-export function mentorRecommendations(statuses: SkillStatus[], plan: Plan, completed: Set<string>, solved: Set<string> = new Set()): Recommendation[] {
+export function mentorRecommendations(statuses: SkillStatus[], plan: Plan, completed: Set<string>, solved: Set<string> = new Set(), cont?: ContinueTarget | null): Recommendation[] {
   const recs: Recommendation[] = [];
+  // Primero: seguir donde quedaste. Retomar el hilo cuesta menos que empezar algo nuevo.
+  if (cont && cont.kind !== "repasar") {
+    recs.push({
+      kind: "continue",
+      title: cont.title,
+      reason: cont.kind === "retomar"
+        ? `Es la última lección que abriste en ${cont.trackTitle} (${cont.position} de ${cont.total}).`
+        : `Sigue a la última que completaste en ${cont.trackTitle} (${cont.position} de ${cont.total}).`,
+      href: cont.href,
+      cta: cont.kind === "retomar" ? "Retomar" : "Continuar",
+    });
+  }
   const byId = new Map(statuses.map((s) => [s.skillId, s]));
 
   if (!plan) {
@@ -101,5 +114,7 @@ export function mentorRecommendations(statuses: SkillStatus[], plan: Plan, compl
       cta: "Nuevo plan",
     });
   }
-  return recs;
+  // Sin duplicados (la lección de "continuar" puede coincidir con la de la brecha).
+  const seen = new Set<string>();
+  return recs.filter((r) => (seen.has(r.href) ? false : (seen.add(r.href), true))).slice(0, 5);
 }

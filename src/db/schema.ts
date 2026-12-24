@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, primaryKey, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, primaryKey, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -13,6 +13,13 @@ export const users = sqliteTable("users", {
   timeZone: text("time_zone"),
   /** Identificador aleatorio del perfil público; nulo = perfil privado. */
   publicId: text("public_id").unique(),
+  /** Meta diaria de XP (nulo = 20). Un día suma a la racha cuando se cumple. */
+  dailyGoalXp: integer("daily_goal_xp"),
+  lastLessonSlug: text("last_lesson_slug"),
+  lastLessonAt: integer("last_lesson_at", { mode: "timestamp_ms" }),
+  streakFreezes: integer("streak_freezes").notNull().default(0),
+  xpRedeemed: integer("xp_redeemed").notNull().default(0),
+  leagueOptOut: integer("league_opt_out", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 
@@ -200,3 +207,66 @@ export const reviewItems = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.questionId] }), index("review_due_idx").on(t.userId, t.dueAt)],
 );
+
+export const streakFreezeDays = sqliteTable(
+  "streak_freeze_days",
+  {
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
+export const gemLedger = sqliteTable(
+  "gem_ledger",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    delta: integer("delta").notNull(),
+    reason: text("reason").notNull(),
+    ref: text("ref").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [uniqueIndex("gem_ledger_once_idx").on(t.userId, t.reason, t.ref)],
+);
+
+export const leagueMembers = sqliteTable(
+  "league_members",
+  {
+    week: text("week").notNull(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    tier: integer("tier").notNull(),
+    groupId: text("group_id").notNull(),
+    joinedAt: integer("joined_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.week, t.userId] }), index("league_group_idx").on(t.week, t.groupId)],
+);
+
+export const gemOrders = sqliteTable(
+  "gem_orders",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    packId: text("pack_id").notNull(),
+    gems: integer("gems").notNull(),
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull(),
+    status: text("status", { enum: ["pending", "approved", "rejected", "refunded"] }).notNull(),
+    providerRef: text("provider_ref"),
+    paymentId: text("payment_id"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [index("gem_orders_user_idx").on(t.userId, t.createdAt)],
+);
+
+export const withdrawalRequests = sqliteTable("withdrawal_requests", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+  orderId: text("order_id"),
+  email: text("email").notNull(),
+  detail: text("detail"),
+  status: text("status", { enum: ["open", "done"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+});
