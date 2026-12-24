@@ -469,7 +469,7 @@ const questions: QuizQuestion[] = [
     id: "ruby-42",
     skillId: "ruby",
     difficulty: 2,
-    prompt: "¿Qué imprime este código?\n`nota = 75`\n`r = case nota`\n`    when 90.. then \"A\"`\n`    when 70...90 then \"B\"`\n`    else \"C\" end`\n`puts r`",
+    prompt: "¿Qué imprime este código?\n`nota = 75`\n`r = case nota when 90.. then \"A\" when 70...90 then \"B\" else \"C\" end`\n`puts r`",
     options: [
       "`A`",
       "`B`",
@@ -525,7 +525,7 @@ const questions: QuizQuestion[] = [
     id: "ruby-46",
     skillId: "ruby",
     difficulty: 2,
-    prompt: "¿Qué imprime este método?\n`def dos_veces`\n`  return \"sin bloque\" unless block_given?`\n`  yield + yield`\n`end`\n`puts dos_veces { 21 }`",
+    prompt: "¿Qué imprime este código?\n`def dos_veces = block_given? ? yield + yield : \"sin bloque\"`\n`puts dos_veces { 21 }`",
     options: [
       "`sin bloque`",
       "`21`",
@@ -539,7 +539,7 @@ const questions: QuizQuestion[] = [
     id: "ruby-47",
     skillId: "ruby",
     difficulty: 2,
-    prompt: "¿Qué imprime este código?\n`def contador`\n`  n = 0`\n`  -> { n += 1 }`\n`end`\n`c = contador`\n`c.call; c.call`\n`p c.call`",
+    prompt: "¿Qué imprime este código?\n`def contador; n = 0; -> { n += 1 }; end`\n`c = contador`\n`c.call; c.call`\n`p c.call`",
     options: [
       "`3`",
       "`1`",
@@ -693,7 +693,7 @@ const questions: QuizQuestion[] = [
     id: "ruby-58",
     skillId: "ruby",
     difficulty: 2,
-    prompt: "¿Qué imprime este código?\n`def leer`\n`  raise IOError, \"falló\"`\n`rescue IOError`\n`  \"rescatado\"`\n`ensure`\n`  puts \"cerrando\"`\n`end`\n`puts leer`",
+    prompt: "¿Qué imprime `puts leer` con esta definición?\n`def leer`\n`  raise IOError, \"falló\"`\n`rescue IOError then \"rescatado\"`\n`ensure puts \"cerrando\" end`",
     options: [
       "`rescatado` y luego `cerrando`",
       "Solo `rescatado`",
@@ -739,7 +739,7 @@ const questions: QuizQuestion[] = [
     options: [
       "`2` y `4` en líneas separadas, como con llaves",
       "`[2, 4]` en una sola línea, porque `puts` recibe un array",
-      "Algo como `#<Enumerator: ...>`: el bloque va a `puts`",
+      "Algo como `#<Enumerator:0x...>`: el bloque va a `puts`",
       "Un error de sintaxis por mezclar `puts` con `do`",
     ],
     answer: 2,
