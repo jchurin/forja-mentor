@@ -55,12 +55,6 @@ export default async function Dashboard() {
         </p>
       </header>
 
-      {withPassword && codesLeft === 0 && (
-        <p role="note" className="flex flex-col gap-3 rounded-2xl border border-ember/50 bg-ember-soft p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="recovery-banner">
-          <span><strong>Protege tu cuenta.</strong> Forja no manda emails: si olvidas tu contraseña, solo un código de recuperación te deja volver a entrar.</span>
-          <LinkButton href="/app/perfil#recuperacion" size="sm" variant="secondary">Generar códigos</LinkButton>
-        </p>
-      )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {cont ? (
@@ -111,17 +105,24 @@ export default async function Dashboard() {
               Un protector cuidó tu racha {usedFreezes.length === 1 ? "el día que no llegaste a la meta" : `durante ${usedFreezes.length} días`}.
             </p>
           )}
-          <form action={setDailyGoal} className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-ink-2">Meta diaria:</span>
+          <form action={setDailyGoal} className="flex flex-wrap items-center gap-1.5 text-sm">
+            <span className="mr-1 text-ink-2">Meta diaria</span>
             {GOAL_OPTIONS.map((g) => (
               <button key={g} name="goal" value={g} aria-pressed={t.goal === g}
-                className={`h-9 rounded-lg border px-3 font-semibold ${t.goal === g ? "border-accent bg-accent-soft" : "border-line hover:border-ink-2"}`}>
+                className={`h-9 min-w-11 rounded-lg border px-2 text-xs font-semibold ${t.goal === g ? "border-accent bg-accent-soft" : "border-line hover:border-ink-2"}`}>
                 {g} XP
               </button>
             ))}
           </form>
         </Panel>
       </div>
+
+      {withPassword && codesLeft === 0 && (
+        <p role="note" className="flex flex-col gap-3 rounded-2xl border border-ember/50 bg-ember-soft p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="recovery-banner">
+          <span><strong>Protege tu cuenta.</strong> Forja no manda emails: si olvidas tu contraseña, solo un código de recuperación te deja volver a entrar.</span>
+          <LinkButton href="/app/perfil#recuperacion" size="sm" variant="secondary">Generar códigos</LinkButton>
+        </p>
+      )}
 
       <Panel>
         <div className="flex flex-wrap items-baseline justify-between gap-2">

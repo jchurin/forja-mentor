@@ -283,6 +283,786 @@ const questions: QuizQuestion[] = [
     answer: 1,
     explanation: "La deserialización nativa de datos no confiables ha causado graves vulnerabilidades de ejecución remota. Prefiere formatos de datos como JSON con tipos explícitos y, si no hay alternativa, aplica un `ObjectInputFilter` con lista blanca.",
   },
+  {
+    id: "java-24",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué método busca la JVM para arrancar un programa Java clásico?",
+    options: [
+      "`public void start()` de la clase principal",
+      "`public static void main(String[] args)`",
+      "`static int run(String args)` del paquete",
+      "El constructor vacío de la primera clase",
+    ],
+    answer: 1,
+    explanation:
+      "El punto de entrada tradicional es un `main` público, estático, que no devuelve nada y recibe los argumentos como `String[]`.",
+  },
+  {
+    id: "java-25",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué genera `javac Hola.java` si no hay errores?",
+    options: [
+      "Un ejecutable nativo `Hola.exe`",
+      "Un archivo `Hola.jar` listo para distribuir",
+      "Un archivo `Hola.class` con bytecode",
+      "Nada: compila y ejecuta en memoria directamente",
+    ],
+    answer: 2,
+    explanation:
+      "`javac` traduce el código fuente a bytecode, que luego ejecuta la JVM con `java Hola`.",
+  },
+  {
+    id: "java-26",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué valor tiene `x` tras `int x = 7 / 2;`?",
+    options: [
+      "`3`",
+      "`3.5`",
+      "`4`",
+      "`3.0`",
+    ],
+    answer: 0,
+    explanation:
+      "Al dividir dos `int`, Java hace división entera y descarta la parte decimal.",
+  },
+  {
+    id: "java-27",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué significa declarar `final int max = 10;`?",
+    options: [
+      "Que `max` no puede reasignarse después",
+      "Que `max` es visible desde otras clases",
+      "Que `max` se comparte entre todas las instancias",
+      "Que `max` se calcula en tiempo de compilación siempre",
+    ],
+    answer: 0,
+    explanation:
+      "`final` en una variable impide asignarle otro valor; para compartirla entre instancias hace falta `static`.",
+  },
+  {
+    id: "java-28",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué imprime este código?\n\n`String s = \"hola\";\ns.toUpperCase();\nSystem.out.println(s);`",
+    options: [
+      "`hola`",
+      "`HOLA`",
+      "`Hola`",
+      "Un error de compilación",
+    ],
+    answer: 0,
+    explanation:
+      "Los `String` son inmutables: `toUpperCase` devuelve un string nuevo que aquí se descarta. Habría que hacer `s = s.toUpperCase()`.",
+  },
+  {
+    id: "java-29",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Cómo se recorren todos los elementos de un array `int[] numeros` con un for-each?",
+    options: [
+      "`for (n in numeros)`",
+      "`for (int n = numeros)`",
+      "`for (int n : numeros)`",
+      "`foreach (int n : numeros)`",
+    ],
+    answer: 2,
+    explanation:
+      "El for-each de Java usa `:` entre la variable y el array o colección que se recorre.",
+  },
+  {
+    id: "java-30",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "En un `switch` con flechas (`case \"A\" -> ...`), ¿qué pasa tras ejecutar un caso?",
+    options: [
+      "Sigue con el caso siguiente si falta el `break`",
+      "Termina el `switch` sin pasar al siguiente caso",
+      "Vuelve a evaluar la expresión del `switch` otra vez",
+      "Ejecuta también el caso `default` al terminar",
+    ],
+    answer: 1,
+    explanation:
+      "Con la sintaxis de flecha no existe el \"fall-through\", así que no hace falta `break`.",
+  },
+  {
+    id: "java-31",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué es la sobrecarga de métodos?",
+    options: [
+      "Un método de una subclase que reemplaza al del padre",
+      "Un método que se llama a sí mismo de forma recursiva",
+      "Un método que acepta demasiados parámetros a la vez",
+      "Varios métodos con igual nombre y distintos parámetros",
+    ],
+    answer: 3,
+    explanation:
+      "El compilador elige la versión según los tipos y la cantidad de argumentos; reemplazar el método del padre es sobrescribir (`@Override`).",
+  },
+  {
+    id: "java-32",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué modificador hace que un campo solo sea accesible dentro de su propia clase?",
+    options: [
+      "`protected`",
+      "`static`",
+      "Ninguno: sin modificador ya es así",
+      "`private`",
+    ],
+    answer: 3,
+    explanation:
+      "`private` limita el acceso a la clase; sin modificador el campo es visible en todo el paquete.",
+  },
+  {
+    id: "java-33",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué combinación está permitida en Java para una clase?",
+    options: [
+      "Extender una clase e implementar varias interfaces",
+      "Extender varias clases a la vez con `extends A, B`",
+      "Implementar como máximo una sola interfaz",
+      "Extender una interfaz con `extends` y además otra clase",
+    ],
+    answer: 0,
+    explanation:
+      "Java tiene herencia simple de clases, pero una clase puede implementar tantas interfaces como necesite.",
+  },
+  {
+    id: "java-34",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "Tras `var p = new Punto(1, 2);` con `record Punto(int x, int y)`, ¿se puede cambiar `x`?",
+    options: [
+      "Sí, con el setter `p.setX(5)` que se genera",
+      "No: sus componentes son `final`",
+      "Sí, asignando `p.x = 5` directamente",
+      "Solo si el record se declara como `mutable`",
+    ],
+    answer: 1,
+    explanation:
+      "Un record es un portador de datos inmutable: genera accesores como `p.x()` pero no setters.",
+  },
+  {
+    id: "java-35",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué colección usarías para asociar cada código de producto con su precio?",
+    options: [
+      "Un `List<BigDecimal>` ordenado",
+      "Un `Set<String>` de códigos",
+      "Un `Map<String, BigDecimal>`",
+      "Un array `String[]` de pares",
+    ],
+    answer: 2,
+    explanation:
+      "Un `Map` guarda pares clave-valor y permite buscar el precio a partir del código.",
+  },
+  {
+    id: "java-36",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿A qué lambda equivale la referencia a método `String::length`?",
+    options: [
+      "`() -> String.length()`",
+      "`s -> String.length(s)`",
+      "`s -> s.length()`",
+      "`(s, n) -> s.length(n)`",
+    ],
+    answer: 2,
+    explanation:
+      "`Clase::metodo` de instancia recibe el objeto como primer parámetro y llama al método sobre él.",
+  },
+  {
+    id: "java-37",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué palabra se usa en la firma de un método para indicar que puede lanzar una excepción verificada?",
+    options: [
+      "`throw`",
+      "`catch`",
+      "`throws`",
+      "`raises`",
+    ],
+    answer: 2,
+    explanation:
+      "`throws` declara las excepciones en la firma; `throw` es la sentencia que lanza una excepción concreta.",
+  },
+  {
+    id: "java-38",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "¿Qué es el archivo `pom.xml` en un proyecto Maven?",
+    options: [
+      "La descripción del proyecto: dependencias y build",
+      "El registro de los tests ejecutados en cada build",
+      "El bytecode empaquetado del proyecto en formato XML",
+      "La configuración del IDE compartida por el equipo",
+    ],
+    answer: 0,
+    explanation:
+      "El POM (Project Object Model) declara coordenadas, dependencias y cómo se construye el proyecto.",
+  },
+  {
+    id: "java-39",
+    skillId: "java",
+    difficulty: 1,
+    prompt: "En JUnit 5, ¿cuál es el orden correcto de los argumentos de `assertEquals`?",
+    options: [
+      "Primero el valor esperado y luego el obtenido",
+      "Primero el valor obtenido y luego el esperado",
+      "Da igual, el mensaje de error es el mismo",
+      "Primero el mensaje y luego ambos valores",
+    ],
+    answer: 0,
+    explanation:
+      "`assertEquals(esperado, actual)`: si se invierten, el test funciona pero el mensaje de fallo confunde.",
+  },
+  {
+    id: "java-40",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué imprime este código?\n\n`int x = Integer.MAX_VALUE;\nx++;\nSystem.out.println(x);`",
+    options: [
+      "`2147483648`",
+      "Lanza `ArithmeticException`",
+      "`-2147483648`",
+      "`2147483647`",
+    ],
+    answer: 2,
+    explanation:
+      "Los `int` desbordan en silencio y dan la vuelta al mínimo; `Math.addExact` lanza una excepción si necesitas detectarlo.",
+  },
+  {
+    id: "java-41",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué valor tiene `r` tras `double r = 5 / 2;`?",
+    options: [
+      "`2.5`",
+      "`2`",
+      "`3.0`",
+      "`2.0`",
+    ],
+    answer: 3,
+    explanation:
+      "Primero se hace la división entera `5 / 2 = 2` y luego se convierte a `double`; escribe `5.0 / 2` para obtener `2.5`.",
+  },
+  {
+    id: "java-42",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué imprime `System.out.println(\"a\" + 1 + 2 + \" \" + (1 + 2 + \"a\"));`?",
+    options: [
+      "`a12 3a`",
+      "`a3 3a`",
+      "`a12 12a`",
+      "`a3 12a`",
+    ],
+    answer: 0,
+    explanation:
+      "`+` se evalúa de izquierda a derecha: con un `String` a la izquierda concatena, y entre dos `int` suma.",
+  },
+  {
+    id: "java-43",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Armas un CSV de 50 000 filas con `texto += fila` en un bucle y es muy lento. ¿Qué cambio lo arregla?",
+    options: [
+      "Usar un `StringBuilder` con `append`",
+      "Usar `texto = texto.concat(fila)` en el bucle",
+      "Declarar la variable `texto` como `final`",
+      "Usar `String.valueOf(fila)` en cada vuelta",
+    ],
+    answer: 0,
+    explanation:
+      "Cada `+=` crea un `String` nuevo copiando todo lo anterior; `StringBuilder` va agregando sobre un mismo búfer.",
+  },
+  {
+    id: "java-44",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué imprime este `switch` clásico con `dia = 1`?\n\n`switch (dia) {\n  case 1: System.out.print(\"L\");\n  case 2: System.out.print(\"M\");\n  default: System.out.print(\"?\");\n}`",
+    options: [
+      "`LM?`",
+      "`L`",
+      "`L?`",
+      "`LM`",
+    ],
+    answer: 0,
+    explanation:
+      "En el `switch` con dos puntos, sin `break` la ejecución sigue en los casos siguientes.",
+  },
+  {
+    id: "java-45",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué imprime este código?\n\n`static void reset(List<String> l) { l = new ArrayList<>(); }\nvar xs = new ArrayList<>(List.of(\"a\"));\nreset(xs);\nSystem.out.println(xs.size());`",
+    options: [
+      "`0`",
+      "`1`",
+      "Lanza `NullPointerException`",
+      "Un error de compilación",
+    ],
+    answer: 1,
+    explanation:
+      "Java pasa por valor la referencia: reasignar `l` dentro del método no cambia la variable de quien llama.",
+  },
+  {
+    id: "java-46",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Escribes `@Override public boolean equals(Cliente otro)` en tu clase `Cliente`. ¿Qué ocurre?",
+    options: [
+      "Compila y reemplaza el `equals` heredado de `Object`",
+      "Compila, pero la anotación `@Override` se ignora",
+      "Compila y `HashSet` lo usa al comparar clientes",
+      "No compila: no sobrescribe `equals(Object)`",
+    ],
+    answer: 3,
+    explanation:
+      "La firma correcta es `equals(Object)`; sin `@Override` sería una sobrecarga silenciosa que las colecciones no usan.",
+  },
+  {
+    id: "java-47",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué hace `if (obj instanceof String s && s.length() > 3)`?",
+    options: [
+      "Convierte cualquier objeto en `String` antes de comparar",
+      "Lanza `ClassCastException` si no es `String`",
+      "No compila: `s` no está declarada antes",
+      "Comprueba el tipo y, si es `String`, lo enlaza a `s`",
+    ],
+    answer: 3,
+    explanation:
+      "Es pattern matching para `instanceof`: `s` solo existe donde la comprobación es verdadera, también a la derecha del `&&`.",
+  },
+  {
+    id: "java-48",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Con `sealed interface Forma permits Circulo, Cuadrado` (ambos records), ¿por qué un `switch` de patrones sobre `Forma` compila sin `default`?",
+    options: [
+      "El compilador conoce todos los subtipos posibles",
+      "Porque los records no admiten un caso `default`",
+      "Porque un `switch` nunca exige un caso `default`",
+      "Porque en otros casos lanza una excepción en ejecución",
+    ],
+    answer: 0,
+    explanation:
+      "Al estar sellada la jerarquía, el compilador comprueba que los casos cubren todos los subtipos permitidos.",
+  },
+  {
+    id: "java-49",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Para qué sirve un constructor compacto como `record Precio(BigDecimal monto) { Precio { ... } }`?",
+    options: [
+      "Para validar o normalizar los componentes",
+      "Para declarar campos adicionales que sean mutables",
+      "Para evitar que se generen los métodos accesores",
+      "Para crear un constructor sin ningún parámetro",
+    ],
+    answer: 0,
+    explanation:
+      "El constructor compacto se ejecuta antes de asignar los campos; es el lugar para rechazar, por ejemplo, montos negativos.",
+  },
+  {
+    id: "java-50",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué hace `conteo.merge(palabra, 1, Integer::sum)` sobre un `Map<String, Integer>`?",
+    options: [
+      "Reemplaza siempre el valor de la clave por 1",
+      "Lanza una excepción si la clave todavía no existe",
+      "Suma 1 a todos los valores que ya tiene el mapa",
+      "Pone 1 si la clave falta o le suma 1 si ya existe",
+    ],
+    answer: 3,
+    explanation:
+      "`merge` inserta el valor si falta la clave y, si existe, combina el actual con el nuevo usando la función dada.",
+  },
+  {
+    id: "java-51",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Un informe recorre un `HashMap` y el orden de las filas cambia según los datos. ¿Qué usas para conservar el orden de inserción?",
+    options: [
+      "`TreeMap`",
+      "`Hashtable`",
+      "`LinkedHashMap`",
+      "`HashMap` con capacidad inicial fija",
+    ],
+    answer: 2,
+    explanation:
+      "`HashMap` no garantiza orden; `LinkedHashMap` mantiene el de inserción y `TreeMap` ordena por clave.",
+  },
+  {
+    id: "java-52",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué orden produce `personas.sort(Comparator.comparing(Persona::edad).thenComparing(Persona::nombre))`?",
+    options: [
+      "Por nombre y, a igual nombre, por edad",
+      "Por edad descendente y nombre ascendente",
+      "Solo por nombre: el segundo reemplaza al primero",
+      "Por edad y, a igual edad, por nombre",
+    ],
+    answer: 3,
+    explanation:
+      "`thenComparing` solo se aplica para desempatar elementos que el primer comparador considera iguales.",
+  },
+  {
+    id: "java-53",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Con `PriorityQueue<Integer> q` que contiene 5, 1 y 3, ¿qué devuelve `q.poll()`?",
+    options: [
+      "`1`",
+      "`5`",
+      "`3`",
+      "`null`",
+    ],
+    answer: 0,
+    explanation:
+      "Una `PriorityQueue` saca primero el menor según el orden natural; ojo, iterarla o imprimirla no muestra los elementos ordenados.",
+  },
+  {
+    id: "java-54",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Con un `TreeMap<Integer, String>` con claves 10, 20 y 30, ¿qué devuelve `floorKey(25)`?",
+    options: [
+      "`30`",
+      "`20`",
+      "`25`",
+      "`null`",
+    ],
+    answer: 1,
+    explanation:
+      "`floorKey` devuelve la mayor clave menor o igual a la dada; `ceilingKey(25)` devolvería 30.",
+  },
+  {
+    id: "java-55",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué tipo devuelve `pedidos.stream().collect(Collectors.groupingBy(Pedido::cliente, Collectors.counting()))`?",
+    options: [
+      "`Map<Cliente, Integer>`",
+      "`Map<Cliente, List<Pedido>>`",
+      "`Map<Cliente, Long>`",
+      "`List<Long>`",
+    ],
+    answer: 2,
+    explanation:
+      "`groupingBy` agrupa por la clave y el colector `counting()` cuenta elementos de cada grupo como `Long`.",
+  },
+  {
+    id: "java-56",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué ocurre con este código?\n\n`Stream<String> s = nombres.stream();\nlong n = s.count();\nList<String> l = s.toList();`",
+    options: [
+      "`l` queda como una lista vacía sin elementos",
+      "Lanza `IllegalStateException` en la línea 3",
+      "`l` contiene todos los nombres de la lista",
+      "No compila: `count` cierra la variable `s`",
+    ],
+    answer: 1,
+    explanation:
+      "Un stream solo puede consumirse una vez; para recorrerlo de nuevo hay que crear otro con `nombres.stream()`.",
+  },
+  {
+    id: "java-57",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Por qué no compila este código?\n\n`int total = 0;\nprecios.forEach(p -> total += p);`",
+    options: [
+      "`forEach` no acepta lambdas que tengan efectos secundarios",
+      "La lambda solo captura locales efectivamente finales",
+      "Falta declarar la variable `total` como `static`",
+      "El operador `+=` no funciona con `int` dentro de una lambda",
+    ],
+    answer: 1,
+    explanation:
+      "Las variables locales capturadas no pueden modificarse; usa `mapToInt(...).sum()` o un acumulador adecuado.",
+  },
+  {
+    id: "java-58",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "¿Qué imprime `System.out.println(new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass());`?",
+    options: [
+      "`true`",
+      "`false`",
+      "Un error de compilación",
+      "Lanza `ClassCastException`",
+    ],
+    answer: 0,
+    explanation:
+      "Por el borrado de tipos, en ejecución ambos son simplemente `ArrayList`; los parámetros genéricos solo existen al compilar.",
+  },
+  {
+    id: "java-59",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "En `try (var in = abrir(\"a\"); var out = crear(\"b\")) { ... }`, ¿en qué orden se cierran los recursos?",
+    options: [
+      "Primero `in` y después `out`",
+      "Ambos a la vez, en paralelo",
+      "Solo `in`; `out` debe cerrarse a mano",
+      "Primero `out` y después `in`",
+    ],
+    answer: 3,
+    explanation:
+      "Los recursos se cierran en orden inverso al de declaración, porque los posteriores pueden depender de los anteriores.",
+  },
+  {
+    id: "java-60",
+    skillId: "java",
+    difficulty: 2,
+    prompt: "Una librería aparece en tu proyecto Maven sin que la hayas declarado. ¿Qué comando muestra de qué dependencia viene?",
+    options: [
+      "`mvn clean install`",
+      "`mvn versions:display`",
+      "`mvn help:effective-settings`",
+      "`mvn dependency:tree`",
+    ],
+    answer: 3,
+    explanation:
+      "`dependency:tree` muestra el árbol de dependencias directas y transitivas, útil para rastrear conflictos de versiones.",
+  },
+  {
+    id: "java-61",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Con un `ConcurrentHashMap`, varios hilos hacen `if (!m.containsKey(k)) m.put(k, crear(k));`. ¿Qué problema hay?",
+    options: [
+      "Ninguno: `ConcurrentHashMap` hace atómico todo el bloque",
+      "Comprobar y actuar no es atómico: dos hilos pueden pisarse",
+      "`containsKey` bloquea el mapa entero y resulta muy lento",
+      "`put` lanza una excepción si la clave ya existe en el mapa",
+    ],
+    answer: 1,
+    explanation:
+      "Cada operación es segura, pero la combinación no; `computeIfAbsent(k, this::crear)` lo hace de forma atómica.",
+  },
+  {
+    id: "java-62",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "El hilo 1 bloquea `cuentaA` y luego `cuentaB`; el hilo 2 bloquea `cuentaB` y luego `cuentaA`. A veces todo se congela. ¿Qué lo soluciona?",
+    options: [
+      "Tomar los candados siempre en el mismo orden",
+      "Marcar ambas cuentas como `volatile`",
+      "Añadir un `Thread.sleep` entre los dos bloqueos",
+      "Subir la prioridad de uno de los dos hilos",
+    ],
+    answer: 0,
+    explanation:
+      "Es un interbloqueo clásico: un orden global de adquisición, por ejemplo por id de cuenta, elimina la espera circular.",
+  },
+  {
+    id: "java-63",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "¿En qué tipo de servicio aportan más los hilos virtuales de Java 21?",
+    options: [
+      "En cálculos intensivos de CPU como comprimir video",
+      "En miles de tareas que esperan I/O",
+      "En programas de un solo hilo que hacen poca I/O",
+      "En código que necesita controlar prioridades de hilo",
+    ],
+    answer: 1,
+    explanation:
+      "Un hilo virtual libera su hilo de plataforma mientras espera, así que escala con la espera; no da más CPU.",
+  },
+  {
+    id: "java-64",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Migras a hilos virtuales y la base de datos solo admite 50 conexiones. ¿Qué es lo recomendable?",
+    options: [
+      "Un hilo virtual por tarea y un `Semaphore` de 50",
+      "Meter los hilos virtuales en un pool fijo de 50 hilos",
+      "Volver a hilos de plataforma en todo el servicio",
+      "Subir el límite de conexiones de la base a 10 000",
+    ],
+    answer: 0,
+    explanation:
+      "Los hilos virtuales no se reutilizan en pools; para proteger un recurso escaso se limita la concurrencia con un semáforo o el propio pool de conexiones.",
+  },
+  {
+    id: "java-65",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Un servicio guarda resultados en `static Map<String, Informe> cache = new HashMap<>()` sin borrar nunca. Tras días cae con `OutOfMemoryError`. ¿Qué es lo correcto?",
+    options: [
+      "Aumentar el valor de `-Xmx` cada vez que ocurra",
+      "Llamar a `System.gc()` de forma periódica desde un hilo",
+      "Usar una caché acotada que expulse por tamaño o tiempo",
+      "Cambiar el `HashMap` por un `Hashtable` sincronizado",
+    ],
+    answer: 2,
+    explanation:
+      "Los objetos alcanzables desde un campo estático nunca se recolectan; una caché con límite, como Caffeine, evita que crezca sin fin.",
+  },
+  {
+    id: "java-66",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Una app en un contenedor con 1 GiB de límite usa `-Xmx1g` y el orquestador la mata por memoria. ¿Por qué?",
+    options: [
+      "La opción `-Xmx` se ignora dentro de los contenedores",
+      "El GC no puede ejecutarse dentro de un contenedor",
+      "El heap ocupa siempre el doble de lo que indica `-Xmx`",
+      "La JVM usa memoria fuera del heap: metaspace, hilos…",
+    ],
+    answer: 3,
+    explanation:
+      "El heap no es todo el consumo; deja margen, por ejemplo con `-XX:MaxRAMPercentage=75`, para la memoria nativa.",
+  },
+  {
+    id: "java-67",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Un test de `ServicioPedidos` verifica con Mockito el orden exacto de cinco llamadas internas al repositorio y se rompe con cada refactor. ¿Qué es mejor?",
+    options: [
+      "Agregar más `verify` para cubrir cada llamada interna",
+      "Mockear también la propia clase que está bajo prueba",
+      "Comprobar el resultado observable y solo efectos clave",
+      "Eliminar el test, porque los tests de servicios son frágiles",
+    ],
+    answer: 2,
+    explanation:
+      "Los tests acoplados a la implementación fallan sin que cambie el comportamiento; verifica lo que importa a quien usa el servicio.",
+  },
+  {
+    id: "java-68",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Mides dos implementaciones con `System.nanoTime()` en un bucle dentro de `main` y los números varían mucho. ¿Qué conviene usar?",
+    options: [
+      "Repetir la misma medición una vez más",
+      "Un `Thread.sleep` antes de cada una de las mediciones",
+      "`System.currentTimeMillis()`, que es más preciso",
+      "JMH, que controla el calentamiento del JIT",
+    ],
+    answer: 3,
+    explanation:
+      "Sin calentamiento el JIT aún no optimizó, y el compilador puede eliminar código cuyo resultado no se usa; JMH controla esos efectos.",
+  },
+  {
+    id: "java-69",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "¿Qué problema de rendimiento tiene este bucle de 100 millones de vueltas?\n\n`Long suma = 0L;\nfor (long i = 0; i < n; i++) suma += i;`",
+    options: [
+      "`long` no admite valores tan grandes como la suma",
+      "Cada suma crea un `Long` nuevo (autoboxing)",
+      "El bucle `for` es más lento que un `while` equivalente",
+      "Ninguno: el JIT lo convierte automáticamente a `int`",
+    ],
+    answer: 1,
+    explanation:
+      "`Long` es un objeto: cada `+=` desenvuelve, suma y crea otro objeto; con el primitivo `long` no hay asignaciones.",
+  },
+  {
+    id: "java-70",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "¿Qué riesgo tiene `stmt.executeQuery(\"SELECT * FROM usuarios WHERE email = '\" + email + \"'\")`?",
+    options: [
+      "Solo que es más lento que usar un ORM como Hibernate",
+      "Inyección SQL; se evita con `PreparedStatement`",
+      "Que falla si el email contiene letras mayúsculas",
+      "Que JDBC no permite comillas simples dentro del SQL",
+    ],
+    answer: 1,
+    explanation:
+      "Concatenar datos del usuario permite alterar la consulta; los parámetros se envían aparte y el driver los trata como valores.",
+  },
+  {
+    id: "java-71",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Al ejecutar `java -jar app.jar` ves `no main manifest attribute, in app.jar`. ¿Qué falta?",
+    options: [
+      "Instalar un JDK completo en lugar de un JRE",
+      "Compilar con una versión más nueva de `javac`",
+      "Dar permiso de ejecución al archivo `app.jar`",
+      "Declarar `Main-Class` en el manifiesto",
+    ],
+    answer: 3,
+    explanation:
+      "`java -jar` lee la clase principal del `MANIFEST.MF`; se configura en el plugin de empaquetado de Maven o Gradle.",
+  },
+  {
+    id: "java-72",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "El código compila sin errores, pero en producción lanza `NoSuchMethodError` al llamar a un método de una librería. ¿Causa más probable?",
+    options: [
+      "El método es privado y la JVM lo oculta en ejecución",
+      "En el classpath hay otra versión de la librería",
+      "Falta capturar la excepción con un bloque `try/catch`",
+      "El JIT eliminó el método por no usarse al arrancar",
+    ],
+    answer: 1,
+    explanation:
+      "Compilaste contra una versión y en ejecución se cargó otra sin ese método; revisa conflictos con `dependency:tree` y fija la versión.",
+  },
+  {
+    id: "java-73",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Con `sealed interface Pago` y un `switch` de patrones exhaustivo, un compañero propone añadir `default -> ...` \"por si acaso\". ¿Qué se pierde?",
+    options: [
+      "Nada: el `default` solo hace que el código sea más seguro",
+      "Rendimiento, porque un caso `default` es más lento",
+      "La posibilidad de usar records en los casos del `switch`",
+      "El aviso del compilador ante un nuevo tipo de `Pago`",
+    ],
+    answer: 3,
+    explanation:
+      "Sin `default`, añadir un subtipo permitido obliga a tratarlo en cada `switch`; con `default` caería ahí sin avisar.",
+  },
+  {
+    id: "java-74",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "¿Qué imprime este código?\n\n`record Lote(int[] ids) {}\nSystem.out.println(new Lote(new int[]{1}).equals(new Lote(new int[]{1})));`",
+    options: [
+      "`true`",
+      "Un error de compilación",
+      "`false`",
+      "Lanza `UnsupportedOperationException`",
+    ],
+    answer: 2,
+    explanation:
+      "El `equals` generado compara cada componente con `Objects.equals`, y para arrays eso compara referencias; usa `List<Integer>` o sobrescribe `equals`.",
+  },
+  {
+    id: "java-75",
+    skillId: "java",
+    difficulty: 3,
+    prompt: "Un método captura `InterruptedException` con un `catch` vacío dentro de un bucle de trabajo. ¿Qué problema causa?",
+    options: [
+      "Ninguno: esa excepción no indica nada importante al hilo",
+      "La JVM termina el proceso al detectar que se ignoró",
+      "El hilo queda bloqueado para siempre en el `sleep`",
+      "Se pierde la señal de cancelación; hay que restaurarla",
+    ],
+    answer: 3,
+    explanation:
+      "Al capturarla se limpia el estado de interrupción; restaurarlo con `Thread.currentThread().interrupt()` permite que el código de arriba se detenga.",
+  },
 ];
 
 export default questions;
