@@ -46,10 +46,10 @@ cuidado a mano (C#, Kotlin, Swift y Dart).
 
 ## 2. El banco de preguntas (quiz)
 
-- **20 preguntas o más**, ids `<skillId>-01`, `<skillId>-02`, … (si la tecnología ya tenía preguntas, conserva esas
+- **75 preguntas exactas** (cada evaluación toma 30), ids `<skillId>-01`, `<skillId>-02`, … (si la tecnología ya tenía preguntas, conserva esas
   y sus ids, y agrega nuevas con el mismo prefijo existente).
-- Dificultad: al menos 6 de nivel 1, 7 de nivel 2 y 5 de nivel 3. Cubre todos los módulos de la ruta.
-- Exactamente 4 opciones, distractores plausibles, la respuesta correcta repartida en las 4 posiciones,
+- Dificultad: al menos 22 de nivel 1, 28 de nivel 2 y 20 de nivel 3. Cubre todos los módulos de la ruta.
+- Exactamente 4 opciones de largo parecido (la correcta no puede delatarse por ser la más larga ni la más corta), distractores plausibles, la respuesta correcta repartida en las 4 posiciones,
   `explanation` de 1–2 frases. Preguntas conceptuales y de lectura de código ("¿qué imprime…?").
 
 ## 3. Ejercicios de código (estilo HackerRank)

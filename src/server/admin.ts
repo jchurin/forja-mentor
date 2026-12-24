@@ -108,3 +108,17 @@ export async function dailyViews() {
     return { day: d, n: m.get(d) ?? 0 };
   });
 }
+
+/** Compras de gemas y pedidos de arrepentimiento (para gestionar devoluciones). */
+export async function shopOverview() {
+  const orders = await db
+    .select({ id: schema.gemOrders.id, gems: schema.gemOrders.gems, amount: schema.gemOrders.amount, status: schema.gemOrders.status, paymentId: schema.gemOrders.paymentId, createdAt: schema.gemOrders.createdAt, email: schema.users.email })
+    .from(schema.gemOrders)
+    .leftJoin(schema.users, sql`${schema.users.id} = ${schema.gemOrders.userId}`)
+    .orderBy(desc(schema.gemOrders.createdAt))
+    .limit(30)
+    .all();
+  const requests = await db.select().from(schema.withdrawalRequests).orderBy(desc(schema.withdrawalRequests.createdAt)).limit(30).all();
+  const revenue = await db.select({ n: sql<number>`coalesce(sum(${schema.gemOrders.amount}), 0)` }).from(schema.gemOrders).where(and(sql`${schema.gemOrders.status} = 'approved'`, gte(schema.gemOrders.createdAt, daysAgo(30)))).get();
+  return { orders, requests, revenue30: Number(revenue?.n ?? 0) };
+}

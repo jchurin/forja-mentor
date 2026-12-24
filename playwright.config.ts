@@ -43,6 +43,9 @@ export default defineConfig({
       ADMIN_EMAILS: "admin-e2e@example.com",
       DONATE_CAFECITO_URL: "https://cafecito.app/forja-e2e",
       DONATE_GITHUB_URL: "https://evil.example/no-se-muestra",
+      MP_API_BASE: "http://127.0.0.1:3199",
+      MP_ACCESS_TOKEN: "e2e-token",
+      MP_WEBHOOK_SECRET: "e2e-webhook-secret",
     },
   },
 });

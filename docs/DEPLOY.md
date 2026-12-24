@@ -39,6 +39,8 @@ con la base SQLite/libSQL en un volumen persistente. Sin servidores que administ
 | `ADMIN_EMAILS` | emails con acceso a `/app/admin`, separados por coma | Claude |
 | `DONATE_CAFECITO_URL` / `DONATE_GITHUB_URL` | enlaces https de Cafecito y GitHub Sponsors; sin ellos no se muestran botones | Juan |
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | referencias al bucket `forja-backups` (`${{forja-backups.ENDPOINT}}`, etc.) | Claude |
+| `MP_ACCESS_TOKEN` | Access Token de **producción** de tu aplicación de Mercado Pago (Tus integraciones → la app → Credenciales de producción). Sin él la tienda muestra "Próximamente" | Juan |
+| `MP_WEBHOOK_SECRET` | Clave secreta de las notificaciones Webhooks de esa app (Webhooks → Configurar notificaciones → URL `https://<dominio>/api/pagos/mercadopago`, evento **Pagos**) | Juan |
 | `BACKUP_KEY` | 32 bytes en base64 (`openssl rand -base64 32`) para cifrar las copias. Guardarla también fuera de Railway: sin ella las copias no se pueden abrir | Claude |
 
 Copias fuera del volumen: cada copia diaria se comprime, se cifra (AES-256-GCM) y se sube al bucket

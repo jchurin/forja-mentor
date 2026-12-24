@@ -25,7 +25,7 @@ export function proxy(request: NextRequest) {
     "connect-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self' https://accounts.google.com",
+    "form-action 'self' https://accounts.google.com https://*.mercadopago.com https://*.mercadopago.com.ar",
     "frame-ancestors 'none'",
     "manifest-src 'self'",
     "worker-src 'self'",

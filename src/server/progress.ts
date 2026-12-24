@@ -1,9 +1,11 @@
 import "server-only";
 import { dayIn } from "@/lib/time-zone";
-import { and, desc, eq, gte, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { allLessons, lessonsForSkill, roadmap, skills, tracks } from "@/content";
 import { exercisesForSkill } from "@/content/exercises-bank";
+import { queueCelebration } from "@/server/celebrate";
+import { afterActivity } from "@/server/gamification";
 
 const exerciseCountBySkill = new Map(skills.map((s) => [s.id, exercisesForSkill(s.id).length]));
 
@@ -112,7 +114,15 @@ export async function trackProgress(userId: string) {
 }
 
 export async function recordActivity(userId: string, type: "lesson" | "assessment" | "plan" | "milestone" | "exercise" | "review", ref: string, xp: number) {
+  await settleFreezes(userId).catch(() => []);
+  const before = await totals(userId);
   await db.insert(schema.activity).values({ userId, type, ref, xp, createdAt: new Date() }).run();
+  // Cumplir la meta diaria con esta actividad: la racha sube y se celebra.
+  if (!before.goalMetToday && before.todayXp + xp >= before.goal) {
+    const streak = before.streak + (before.goalMetToday ? 0 : 1);
+    await queueCelebration({ kind: "racha", streak, goal: before.goal });
+  }
+  await afterActivity(userId).catch((e) => console.error("[forja] gamificación", e));
 }
 
 /** XP por semana, últimas N semanas (para gráfico de línea). */
@@ -139,41 +149,115 @@ export async function weeklyActivity(userId: string, weeks = 12) {
   return buckets;
 }
 
-/** Días con actividad (en la zona horaria de la persona), racha actual y la mejor racha. */
-export function streaks(dates: Date[], timeZone: string | null | undefined, now = new Date()) {
-  const days = new Set(dates.map((d) => dayIn(d, timeZone)));
-  const step = (day: string, delta: number) => {
-    const d = new Date(`${day}T12:00:00Z`);
-    d.setUTCDate(d.getUTCDate() + delta);
-    return d.toISOString().slice(0, 10);
-  };
-  // Racha actual: días seguidos terminando hoy (o ayer, si hoy todavía no hubo actividad).
-  let cursor = dayIn(now, timeZone);
-  if (!days.has(cursor)) cursor = step(cursor, -1);
+export const GOAL_OPTIONS = [10, 20, 30, 50] as const;
+export const DEFAULT_GOAL = 10;
+/** Antes de esta fecha no existía la meta diaria: cualquier actividad cuenta para la racha. */
+export const GOAL_SINCE = "2026-12-24";
+export const MAX_FREEZES = 2;
+
+export function stepDay(day: string, delta: number) {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Racha actual (terminando hoy, o ayer si hoy todavía no se cumplió) y la mejor, a partir de los días que cuentan. */
+export function streakFromDays(days: Set<string>, today: string) {
+  let cursor = days.has(today) ? today : stepDay(today, -1);
   let current = 0;
   while (days.has(cursor)) {
     current++;
-    cursor = step(cursor, -1);
+    cursor = stepDay(cursor, -1);
   }
   let best = 0;
   for (const d of days) {
-    if (days.has(step(d, -1))) continue; // no es el inicio de una racha
+    if (days.has(stepDay(d, -1))) continue; // no es el inicio de una racha
     let len = 0;
     let c = d;
     while (days.has(c)) {
       len++;
-      c = step(c, 1);
+      c = stepDay(c, 1);
     }
     best = Math.max(best, len);
   }
-  return { activeDays: days.size, current, best, activeToday: days.has(dayIn(now, timeZone)) };
+  return { current, best };
+}
+
+/** XP por día en la zona horaria de la persona. */
+export function xpByDay(rows: { createdAt: Date; xp: number }[], timeZone: string | null | undefined) {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    const d = dayIn(r.createdAt, timeZone);
+    m.set(d, (m.get(d) ?? 0) + r.xp);
+  }
+  return m;
+}
+
+export function qualifyingDays(byDay: Map<string, number>, goal: number, frozen: Iterable<string> = []) {
+  const days = new Set<string>(frozen);
+  for (const [d, xp] of byDay) if (d < GOAL_SINCE || xp >= goal) days.add(d);
+  return days;
+}
+
+async function streakInputs(userId: string) {
+  const [rows, frozen, u] = await Promise.all([
+    db.select({ createdAt: schema.activity.createdAt, xp: schema.activity.xp }).from(schema.activity).where(eq(schema.activity.userId, userId)).all(),
+    db.select({ day: schema.streakFreezeDays.day }).from(schema.streakFreezeDays).where(eq(schema.streakFreezeDays.userId, userId)).all(),
+    db.select({ goal: schema.users.dailyGoalXp, freezes: schema.users.streakFreezes, tz: schema.users.timeZone, redeemed: schema.users.xpRedeemed }).from(schema.users).where(eq(schema.users.id, userId)).get(),
+  ]);
+  return { rows, frozen: frozen.map((f) => f.day), goal: u?.goal ?? DEFAULT_GOAL, freezes: u?.freezes ?? 0, tz: u?.tz ?? null, redeemed: u?.redeemed ?? 0 };
 }
 
 export async function totals(userId: string, timeZone?: string | null) {
-  const rows = await db.select().from(schema.activity).where(eq(schema.activity.userId, userId)).all();
-  const xp = rows.reduce((s, r) => s + r.xp, 0);
-  const st = streaks(rows.map((r) => r.createdAt), timeZone);
-  return { xp, activeDays: st.activeDays, streak: st.current, bestStreak: st.best, activeToday: st.activeToday, lessonsTotal: allLessons.length };
+  const inp = await streakInputs(userId);
+  const tz = timeZone ?? inp.tz;
+  const xp = inp.rows.reduce((s, r) => s + r.xp, 0);
+  const byDay = xpByDay(inp.rows, tz);
+  const today = dayIn(new Date(), tz);
+  const days = qualifyingDays(byDay, inp.goal, inp.frozen);
+  const st = streakFromDays(days, today);
+  const todayXp = byDay.get(today) ?? 0;
+  return {
+    xp,
+    xpAvailable: Math.max(0, xp - inp.redeemed),
+    activeDays: byDay.size,
+    streak: st.current,
+    bestStreak: st.best,
+    goal: inp.goal,
+    todayXp,
+    goalMetToday: todayXp >= inp.goal,
+    activeToday: todayXp >= inp.goal,
+    freezes: inp.freezes,
+    frozenDays: inp.frozen,
+    lessonsTotal: allLessons.length,
+  };
+}
+
+/**
+ * Protectores de racha: si entre el último día que contó y hoy quedaron días sin cumplir la meta,
+ * y alcanzan los protectores, se usan solos y esos días cuentan. Si no alcanzan, no se gasta ninguno.
+ * Se llama al entrar al panel y al sumar actividad. Atómico: dos pedidos a la vez no gastan dos veces.
+ */
+export async function settleFreezes(userId: string, timeZone?: string | null): Promise<string[]> {
+  const inp = await streakInputs(userId);
+  if (inp.freezes <= 0) return [];
+  const tz = timeZone ?? inp.tz;
+  const today = dayIn(new Date(), tz);
+  const days = qualifyingDays(xpByDay(inp.rows, tz), inp.goal, inp.frozen);
+  const past = [...days].filter((d) => d < today).sort();
+  const last = past[past.length - 1];
+  if (!last) return [];
+  const missing: string[] = [];
+  for (let d = stepDay(last, 1); d < today; d = stepDay(d, 1)) missing.push(d);
+  if (!missing.length || missing.length > inp.freezes) return [];
+  const res = await db.update(schema.users)
+    .set({ streakFreezes: sql`${schema.users.streakFreezes} - ${missing.length}` })
+    .where(and(eq(schema.users.id, userId), gte(schema.users.streakFreezes, missing.length)))
+    .run();
+  if (res.rowsAffected !== 1) return [];
+  const now = new Date();
+  await db.insert(schema.streakFreezeDays).values(missing.map((day) => ({ userId, day, createdAt: now }))).onConflictDoNothing().run();
+  return missing;
 }
 
 function startOfWeek(d: Date) {

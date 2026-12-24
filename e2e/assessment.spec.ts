@@ -14,7 +14,7 @@ async function start(page: Page, selfLevel: number) {
 
 async function answerAll(page: Page, correct: boolean) {
   const names = await page.$$eval('input[type="radio"][name^="q_"]', (els) => [...new Set(els.map((e) => (e as HTMLInputElement).name))]);
-  expect(names.length).toBe(10);
+  expect(names.length).toBe(30);
   for (const name of names) {
     const right = answerFor.get(name.slice(2))!;
     const pick = correct ? right : (right + 1) % 4;

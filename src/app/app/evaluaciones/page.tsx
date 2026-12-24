@@ -21,9 +21,9 @@ export default async function EvaluacionesPage({ searchParams }: { searchParams:
     <div>
       <PageHeader
         title="Autoevaluaciones"
-        description="Indica tu nivel percibido y responde 10 preguntas (6 en temas de fundamentos) elegidas al azar de un banco más grande. Forja valida tu nivel real: las preguntas difíciles valen más. Tienes 30 minutos por intento."
+        description="Indica tu nivel percibido y responde 30 preguntas elegidas al azar de un banco de 75 por tema, mezclando dificultades. Forja valida tu nivel real: las preguntas difíciles valen más. Tienes 60 minutos por intento."
       />
-      {sp.expired && <p role="alert" className="mb-6 rounded-xl border border-ember/50 bg-ember-soft p-3 text-sm">El intento venció después de 30 minutos. Empieza uno nuevo.</p>}
+      {sp.expired && <p role="alert" className="mb-6 rounded-xl border border-ember/50 bg-ember-soft p-3 text-sm">El intento venció después de 60 minutos. Empieza uno nuevo.</p>}
       <Panel className="mb-8">
         <h2 className="mb-4 text-xl font-semibold">Nueva evaluación</h2>
         <StartAssessmentForm

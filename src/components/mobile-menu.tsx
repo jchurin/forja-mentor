@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 
-export function MobileMenu({ links, hideFrom = "md", label = "Menú principal" }: { links: { href: string; label: string }[]; hideFrom?: "md" | "lg"; label?: string }) {
+export function MobileMenu({ links, hideFrom = "md", label = "Menú principal", extra }: { links: { href: string; label: string }[]; hideFrom?: "md" | "lg"; label?: string; extra?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const pathname = usePathname();
@@ -40,6 +40,7 @@ export function MobileMenu({ links, hideFrom = "md", label = "Menú principal" }
               </li>
             ))}
           </ul>
+          {extra && <div className="mt-2 border-t border-line pt-3">{extra}</div>}
         </nav>
       )}
     </div>

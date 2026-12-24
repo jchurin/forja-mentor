@@ -1,3 +1,5 @@
+import { db, schema } from "@/db";
+import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -45,6 +47,10 @@ export default async function LessonPage({ params }: Params) {
   if (!lesson || !track || lesson.trackSlug !== trackSlug) notFound();
   const user = await getCurrentUser();
   const isDone = user ? (await completedLessonSlugs(user.id)).has(slug) : false;
+  // Recordar dónde quedó el estudio (para "Continúa donde dejaste").
+  if (user && (user.lastLessonSlug !== slug || Date.now() - (user.lastLessonAt?.getTime() ?? 0) > 10 * 60_000)) {
+    await db.update(schema.users).set({ lastLessonSlug: slug, lastLessonAt: new Date() }).where(eq(schema.users.id, user.id)).run().catch(() => {});
+  }
   const prev = track.lessons[lesson.index - 1];
   const next = track.lessons[lesson.index + 1];
   const url = `${site.url}/aprender/${trackSlug}/${slug}`;

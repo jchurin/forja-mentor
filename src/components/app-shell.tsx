@@ -7,6 +7,9 @@ import { getTheme } from "@/components/site-header";
 import { BottomNav, SideNav } from "@/components/app-nav";
 import { moreLinks } from "@/components/nav-links";
 import { MobileMenu } from "@/components/mobile-menu";
+import { Celebrations } from "@/components/celebrations";
+import { totals } from "@/server/progress";
+import { gemBalance } from "@/server/gems";
 
 /**
  * Estructura de la app con sesión iniciada: encabezado, sidebar en desktop y barra inferior en mobile.
@@ -17,16 +20,30 @@ import { MobileMenu } from "@/components/mobile-menu";
 export async function AppShell({ user, children, variant = "app", footer }: { user: SessionUser; children: React.ReactNode; variant?: "app" | "content"; footer?: React.ReactNode }) {
   const theme = await getTheme();
   const initial = (user.name ?? user.email).trim().charAt(0).toUpperCase();
+  const [t, gems] = await Promise.all([totals(user.id, user.timeZone), gemBalance(user.id)]);
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <Link href="/app" aria-label="Forja, panel"><Logo /></Link>
+          <Link href="/app" aria-label="Forja, panel"><Logo compact /></Link>
           <div className="ml-auto flex items-center gap-1">
-            <ThemeToggle initial={theme} />
+            <Link
+              href="/app"
+              className={`flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-bold tabular-nums hover:bg-surface-2 ${t.goalMetToday ? "text-ember" : "text-ink-2"}`}
+              aria-label={`Racha: ${t.streak} ${t.streak === 1 ? "día" : "días"}${t.goalMetToday ? ", meta de hoy cumplida" : ", meta de hoy pendiente"}`}
+              data-testid="header-streak"
+            >
+              <span aria-hidden="true" className={t.goalMetToday ? "" : "grayscale"}>🔥</span>
+              {t.streak}
+            </Link>
+            <Link href="/app/tienda" className="flex h-10 items-center gap-1 rounded-lg px-2 text-sm font-bold tabular-nums hover:bg-surface-2" aria-label={`${gems} gemas: abrir la tienda`} data-testid="header-gems">
+              <span aria-hidden="true">💎</span>
+              {gems}
+            </Link>
+            <span className="max-sm:hidden"><ThemeToggle initial={theme} /></span>
             <Link
               href="/app/perfil"
-              className="flex h-10 items-center gap-2 rounded-lg px-2 hover:bg-surface-2"
+              className="flex h-10 items-center gap-2 rounded-lg px-2 hover:bg-surface-2 max-sm:hidden"
               aria-label="Perfil y ajustes"
             >
               {user.image ? (
@@ -40,7 +57,12 @@ export async function AppShell({ user, children, variant = "app", footer }: { us
             <form action={logout}>
               <button type="submit" className="h-10 rounded-lg px-3 text-sm font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">Salir</button>
             </form>
-            <MobileMenu hideFrom="lg" label="Más secciones" links={[...moreLinks.map(({ href, label }) => ({ href, label })), { href: "/app/perfil", label: "Perfil y cuenta" }]} />
+            <MobileMenu
+              hideFrom="lg"
+              label="Más secciones"
+              links={[...moreLinks.map(({ href, label }) => ({ href, label })), { href: "/app/perfil", label: "Perfil y cuenta" }]}
+              extra={<div className="flex items-center justify-between px-3 sm:hidden"><span className="text-sm text-ink-2">Tema</span><ThemeToggle initial={theme} /></div>}
+            />
           </div>
         </div>
       </header>
@@ -58,6 +80,7 @@ export async function AppShell({ user, children, variant = "app", footer }: { us
         </div>
       </div>
       <BottomNav />
+      <Celebrations />
     </div>
   );
 }

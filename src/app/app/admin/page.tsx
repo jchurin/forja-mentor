@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/auth/session";
 import { tracks, lessonBySlug } from "@/content";
-import { dailyViews, isAdmin, lessonStats, overview, recentComments, trackViews } from "@/server/admin";
+import { dailyViews, isAdmin, lessonStats, overview, recentComments, shopOverview, trackViews } from "@/server/admin";
 import { LineChart, StatTile } from "@/components/charts";
 import { PageHeader, Panel } from "@/components/ui";
 
@@ -16,7 +16,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const user = await requireUser("/app/admin");
   if (!isAdmin(user)) notFound(); // para el resto, la página no existe
   const { ruta } = await searchParams;
-  const [o, stats, tv, comments, daily] = await Promise.all([overview(), lessonStats(), trackViews(), recentComments(), dailyViews()]);
+  const [o, stats, tv, comments, daily, shop] = await Promise.all([overview(), lessonStats(), trackViews(), recentComments(), dailyViews(), shopOverview()]);
   const selected = ruta ? tracks.find((t) => t.slug === ruta) : undefined;
 
   const rows = tracks
@@ -101,6 +101,34 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </ol>
         </Panel>
       )}
+
+      <Panel>
+        <h2 className="text-xl font-semibold">Tienda</h2>
+        <p className="mt-1 text-sm text-ink-2">Ventas aprobadas en 30 días: {new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(shop.revenue30)}.</p>
+        {shop.requests.some((r) => r.status === "open") && (
+          <div className="mt-4 rounded-xl border border-ember/50 bg-ember-soft p-4">
+            <h3 className="font-semibold">Pedidos de arrepentimiento abiertos</h3>
+            <p className="text-sm text-ink-2">Devuelve el pago desde Mercado Pago (Actividad → el pago → Devolver): Forja descuenta las gemas sola al recibir el aviso.</p>
+            <ul className="mt-2 space-y-1 text-sm">
+              {shop.requests.filter((r) => r.status === "open").map((r) => (
+                <li key={r.id}>{r.createdAt.toISOString().slice(0, 10)} · {r.email} · compra {r.orderId?.slice(0, 8).toUpperCase() ?? "sin compra"}{r.detail ? ` · «${r.detail}»` : ""}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {shop.orders.length ? (
+          <ul className="mt-4 divide-y divide-line text-sm">
+            {shop.orders.map((r) => (
+              <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
+                <span>{r.createdAt.toISOString().slice(0, 10)} · {r.email ?? "cuenta borrada"} · {r.gems} gemas · ${r.amount}</span>
+                <span className="text-ink-2">{r.status}{r.paymentId ? ` · pago ${r.paymentId}` : ""} · {r.id.slice(0, 8).toUpperCase()}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-ink-2">Todavía no hay compras.</p>
+        )}
+      </Panel>
 
       <Panel>
         <h2 className="text-xl font-semibold">Últimos comentarios</h2>

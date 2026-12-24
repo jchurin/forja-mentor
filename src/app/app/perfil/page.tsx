@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/auth/session";
 import { deleteAccount, logoutEverywhere, setPublicProfile } from "@/actions/profile";
+import { setLeagueOptOut } from "@/actions/game";
 import { CopyLink } from "./copy-link";
 import { site } from "@/lib/site";
 import { Donate } from "@/components/donate";
@@ -45,6 +46,18 @@ export default async function PerfilPage({ searchParams }: { searchParams: Promi
           Forja no manda emails. Si olvidas tu contraseña, uno de estos códigos te deja crear una nueva. Cada código sirve una vez.
         </p>
         <RecoveryCodes remaining={await remainingRecoveryCodes(user.id)} hasPassword={withPassword} />
+      </Panel>
+      <Panel id="ligas">
+        <h2 className="text-xl font-semibold">Ligas semanales</h2>
+        <p className="mt-1 text-ink-2">
+          {user.leagueOptOut
+            ? "No participas de las ligas. Tu XP y tu racha siguen igual."
+            : "Compites por XP con hasta 30 personas por semana. Ellas ven tu nombre corto (nombre e inicial) y tu XP de la semana."}
+        </p>
+        <form action={setLeagueOptOut} className="mt-4">
+          <input type="hidden" name="out" value={user.leagueOptOut ? "0" : "1"} />
+          <Button variant="secondary">{user.leagueOptOut ? "Volver a participar" : "No participar de las ligas"}</Button>
+        </form>
       </Panel>
       <Panel id="publico">
         <h2 className="text-xl font-semibold">Perfil público</h2>
