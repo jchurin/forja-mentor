@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireUser } from "@/auth/session";
 import { MAX_FREEZES, totals } from "@/server/progress";
-import { FREEZE_PRICE, GEMS_PER_BLOCK, XP_PER_BLOCK, gemBalance, recentLedger } from "@/server/gems";
+import { GEMS_PER_BLOCK, XP_PER_BLOCK, gemBalance, recentLedger } from "@/server/gems";
 import { GEM_PACKS, ordersFor, paymentsEnabled, reconcilePayment } from "@/server/mercadopago";
 import { buyGemsAction } from "@/actions/game";
 import { PageHeader, Panel } from "@/components/ui";
 import { ShopForms } from "./shop-forms";
+import { freezePrice } from "@/lib/freeze-price";
 
 export const metadata: Metadata = { title: "Tienda" };
 export const dynamic = "force-dynamic";
@@ -47,7 +48,8 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
         gems={gems}
         freezes={t.freezes}
         maxFreezes={MAX_FREEZES}
-        freezePrice={FREEZE_PRICE}
+        freezePrice={freezePrice(t.streak)}
+        streak={t.streak}
         xpPerBlock={XP_PER_BLOCK}
         gemsPerBlock={GEMS_PER_BLOCK}
       />

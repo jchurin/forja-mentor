@@ -3,11 +3,11 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { newId } from "@/lib/crypto";
 import { MAX_FREEZES, totals } from "@/server/progress";
+import { freezePrice } from "@/lib/freeze-price";
 
 /** 100 XP se canjean por 10 gemas. */
 export const XP_PER_BLOCK = 100;
 export const GEMS_PER_BLOCK = 10;
-export const FREEZE_PRICE = 200;
 
 export async function gemBalance(userId: string): Promise<number> {
   const row = await db.select({ n: sql<number>`coalesce(sum(${schema.gemLedger.delta}), 0)` }).from(schema.gemLedger).where(eq(schema.gemLedger.userId, userId)).get();
@@ -44,20 +44,21 @@ export async function redeemXp(userId: string, blocks: number): Promise<{ ok: tr
   return { ok: true, gems };
 }
 
-/** Compra un protector de racha con gemas. */
-export async function buyFreeze(userId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+/** Compra un protector de racha con gemas, al precio que corresponde a la racha actual. */
+export async function buyFreeze(userId: string): Promise<{ ok: true; price: number } | { ok: false; error: string }> {
+  const price = freezePrice((await totals(userId)).streak);
   return db.transaction(async (tx) => {
     const u = await tx.select({ freezes: schema.users.streakFreezes }).from(schema.users).where(eq(schema.users.id, userId)).get();
     if ((u?.freezes ?? 0) >= MAX_FREEZES) return { ok: false as const, error: `Puedes tener hasta ${MAX_FREEZES} protectores a la vez.` };
     const bal = await tx.select({ n: sql<number>`coalesce(sum(${schema.gemLedger.delta}), 0)` }).from(schema.gemLedger).where(eq(schema.gemLedger.userId, userId)).get();
-    if (Number(bal?.n ?? 0) < FREEZE_PRICE) return { ok: false as const, error: `Necesitas ${FREEZE_PRICE} gemas.` };
+    if (Number(bal?.n ?? 0) < price) return { ok: false as const, error: `Necesitas ${price} gemas.` };
     const upd = await tx.update(schema.users)
       .set({ streakFreezes: sql`${schema.users.streakFreezes} + 1` })
       .where(and(eq(schema.users.id, userId), sql`${schema.users.streakFreezes} < ${MAX_FREEZES}`))
       .run();
     if (upd.rowsAffected !== 1) return { ok: false as const, error: "No se pudo comprar. Intenta de nuevo." };
-    await tx.insert(schema.gemLedger).values({ id: newId(), userId, delta: -FREEZE_PRICE, reason: "protector", ref: newId(), createdAt: new Date() }).run();
-    return { ok: true as const };
+    await tx.insert(schema.gemLedger).values({ id: newId(), userId, delta: -price, reason: "protector", ref: newId(), createdAt: new Date() }).run();
+    return { ok: true as const, price };
   });
 }
 
