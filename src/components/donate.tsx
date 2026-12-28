@@ -1,9 +1,11 @@
 import { donationLinks } from "@/lib/donations";
+import { isAndroidApp } from "@/lib/app-context";
 
 /** Bloque de donación. Si no hay enlaces configurados no renderiza nada. */
-export function Donate({ variant = "panel", className = "" }: { variant?: "panel" | "compact"; className?: string }) {
+export async function Donate({ variant = "panel", className = "" }: { variant?: "panel" | "compact"; className?: string }) {
   const links = donationLinks();
-  if (!links.length) return null;
+  // En la app de Android no se ofrecen pagos fuera de Google Play (política de pagos de Play).
+  if (!links.length || (await isAndroidApp())) return null;
   const buttons = (
     <ul className="flex flex-wrap gap-2">
       {links.map((l) => (

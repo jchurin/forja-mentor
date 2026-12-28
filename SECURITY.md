@@ -29,6 +29,21 @@ de los usuarios · disponibilidad del servicio.
 | **Cadena de suministro** | `package-lock.json`, `npm audit` sin vulnerabilidades (`npm run security:audit`), imágenes del runner con versiones fijas. |
 | **Detección** | Registro de auditoría (`audit_log`): logins, logout global, rate limits, CSRF bloqueados, envíos, exportación y borrado de cuenta. Retención de 180 días. |
 
+### Compras en la app de Android (Google Play)
+
+- El cliente nunca acredita gemas: el servidor verifica cada `purchaseToken` contra la
+  API `androidpublisher` con una cuenta de servicio (JWT RS256, token en memoria).
+- Idempotencia por índice único en `gem_orders.payment_id` (`gp:<orderId>`) y en el
+  ledger; un pedido ya acreditado a otra cuenta se rechaza (`other-account`).
+- Pendientes (`purchaseState=2`) no acreditan; anulados se ignoran; los reembolsos
+  se revierten cada 6 h con la Voided Purchases API.
+- `POST /api/pagos/google`: mismo origen, sesión obligatoria, 30 por hora, cuerpo
+  máximo 4 KB, formato de token y SKU validados contra una lista fija.
+- `assetlinks.json` solo lista huellas con formato válido; la clave de subida vive
+  únicamente en secretos de GitHub y se borra del runner al terminar.
+- El service worker solo guarda la página sin conexión y un ícono: nunca datos de
+  la cuenta.
+
 ## Riesgos residuales y recomendaciones de despliegue
 - El servidor web habla con el daemon de Docker. En producción corre el ejecutor en **otro host/VM** dedicado
   (o con gVisor/Firecracker) y sin credenciales de la app; la app ya no hereda su entorno al CLI de Docker.
