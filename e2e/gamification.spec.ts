@@ -100,11 +100,38 @@ test.describe("Meta diaria, racha y protectores", () => {
     await page.reload();
     await expect(page.getByTestId("gem-balance")).toContainText("200");
     await expect(page.getByTestId("xp-available")).toHaveText("0");
-    await page.getByRole("button", { name: /Comprar por 200/ }).click();
-    await expect(page.getByTestId("freeze-ok")).toBeVisible();
+    // Sin racha, el protector cuesta 10 gemas.
+    await expect(page.getByTestId("freeze-price-note")).toContainText("cuesta 10 gemas");
+    await page.getByRole("button", { name: /Comprar por 10/ }).click();
+    await expect(page.getByTestId("freeze-ok")).toContainText("10 gemas");
     await page.reload();
     await expect(page.getByTestId("freeze-count")).toContainText("1 / 2");
-    await expect(page.getByTestId("gem-balance")).toContainText("0");
+    await expect(page.getByTestId("gem-balance")).toContainText("190");
+  });
+
+  test("con una racha larga el protector cuesta más", async ({ page }) => {
+    const email = await login(page);
+    const id = await userId(email);
+    await exec("UPDATE users SET time_zone = 'UTC' WHERE id = ?", [id]);
+    // 40 días seguidos con la meta cumplida, terminando ayer.
+    const days = Array.from({ length: 40 }, (_, i) => i + 1);
+    await exec(
+      `INSERT INTO activity (user_id, type, ref, xp, created_at) VALUES ${days.map(() => "(?, 'lesson', ?, 15, ?)").join(", ")}`,
+      days.flatMap((i) => [id, `d${i}`, Date.now() - i * 86_400_000]),
+    );
+    await exec("INSERT INTO gem_ledger (id, user_id, delta, reason, ref, created_at) VALUES (?, ?, 100, 'canje', 'e2e', ?)", [`e2e-${Date.now()}`, id, Date.now()]);
+    await page.goto("/app/tienda");
+    await expect(page.getByTestId("freeze-price-note")).toContainText("con 40 días cuesta 60 gemas");
+    await expect(page.getByTestId("freeze-price-note")).toContainText("Desde los 100 días cuesta 120");
+    await page.getByText("Ver precios según la racha").click();
+    await expect(page.getByTestId("freeze-tiers").locator('[aria-current="true"]')).toContainText("30 a 99 días");
+    await page.getByRole("button", { name: /Comprar por 60/ }).click();
+    await expect(page.getByTestId("freeze-ok")).toContainText("60 gemas");
+    await page.reload();
+    await expect(page.getByTestId("gem-balance")).toContainText("40");
+    // Con 40 gemas ya no alcanza para otro.
+    await expect(page.getByRole("button", { name: /Comprar por 60/ })).toBeDisabled();
+    await expect(page.getByText("Te faltan 20 gemas")).toBeVisible();
   });
 });
 
