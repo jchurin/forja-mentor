@@ -38,7 +38,7 @@ export async function buyFreezeAction(_prev: GameState, _formData: FormData): Pr
   const r = await buyFreeze(user.id);
   if (!r.ok) return { error: r.error };
   revalidatePath("/app", "layout");
-  return { ok: "Protector listo. Si un día no llegas a tu meta, cuida tu racha solo." };
+  return { ok: `Protector listo por ${r.price} gemas. Si un día no llegas a tu meta, cuida tu racha solo.` };
 }
 
 export async function buyGemsAction(formData: FormData) {
