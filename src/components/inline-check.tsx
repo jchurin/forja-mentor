@@ -1,13 +1,16 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Inline } from "./inline";
+import { stableOrder } from "@/lib/stable-shuffle";
 
 /** Pregunta intercalada: feedback inmediato, sin puntaje. */
 export function InlineCheck({ question, options, answer, explanation }: { question: string; options: string[]; answer: number; explanation: string }) {
   const [picked, setPicked] = useState<number | null>(null);
   const id = useId();
   const correct = picked === answer;
+  // El contenido se escribió casi siempre con la correcta en el mismo lugar: se muestran mezcladas.
+  const order = useMemo(() => stableOrder(options.length, `${question}\u0000${options.join("\u0000")}`), [question, options]);
   return (
     <section className="my-6 rounded-2xl border border-accent/30 bg-accent-soft/40 p-5" aria-labelledby={`${id}-q`} data-testid="inline-check">
       <p className="mb-1 text-xs font-bold text-accent">Comprueba lo que entendiste</p>
@@ -15,7 +18,8 @@ export function InlineCheck({ question, options, answer, explanation }: { questi
         <Inline text={question} />
       </p>
       <div role="group" aria-labelledby={`${id}-q`} className="space-y-2">
-        {options.map((o, i) => {
+        {order.map((i) => {
+          const o = options[i]!;
           const state = picked === null ? "idle" : i === answer ? "right" : i === picked ? "wrong" : "idle";
           return (
             <button
