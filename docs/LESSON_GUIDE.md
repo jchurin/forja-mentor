@@ -89,4 +89,5 @@ Lee cada lección imaginando a alguien que nunca usó la tecnología:
 - ¿Hay algún término que aparece sin explicar? → `term` o quítalo.
 - ¿Hay algún párrafo que se lee como una enumeración de servicios? → reescríbelo como historia o divídelo.
 - ¿La pregunta `check` se puede responder solo memorizando una palabra? → cámbiala por un caso.
+- ¿La correcta se nota por ser la opción más larga o la más detallada? → dale a las distractoras el mismo nivel de detalle (un porqué, una condición). El validador exige que la correcta sea la más larga en 40% o menos de las preguntas de la ruta y nunca más de 25% más larga que la distractora más larga (`npx tsx scripts/check-option-lengths.mts <ruta> --list`). El orden no importa: la pantalla mezcla las opciones.
 - ¿Al terminar, la persona puede hacer lo que dice el `objective`?

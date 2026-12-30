@@ -65,7 +65,7 @@ const lessons: Lesson[] = [
         options: [
           "Verá «/ofertas» y al tocarlo no pasa nada.",
           "Verá «Ver ofertas» y al tocarlo va a la página /ofertas.",
-          "Verá «a href» y al tocarlo se recarga la página.",
+          "Verá «a href» como texto y al tocarlo se recarga la página.",
         ],
         answer: 1,
         explanation: "El contenido del elemento, «Ver ofertas», es lo que se muestra. El atributo `href` no se ve: es el destino al que lleva el enlace.",
@@ -219,9 +219,9 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Un compañero puso `<title>Página</title>` en todas las páginas del sitio. ¿Cuál es el problema real?",
         options: [
-          "Ninguno: el título solo lo ve el navegador.",
+          "Ninguno: el título solo lo ve el navegador por dentro y no aparece en ningún lado.",
           "Las pestañas y los resultados de búsqueda no permiten distinguir una página de otra.",
-          "La página no carga porque el título es muy corto.",
+          "La página no carga porque el título es muy corto y el navegador lo rechaza.",
         ],
         answer: 1,
         explanation: "El título se muestra en pestañas, favoritos y buscadores. Si todas dicen «Página», la persona no sabe dónde está y Google no entiende de qué trata cada una.",
@@ -303,7 +303,12 @@ const lessons: Lesson[] = [
       {
         type: "check",
         question: "Una página de tienda tiene el logo arriba, un menú, la ficha de un producto y enlaces a «Productos similares» al costado. ¿Qué etiqueta va para «Productos similares»?",
-        options: ["`main`, porque está dentro del contenido.", "`aside`, porque complementa al contenido principal.", "`nav`, porque tiene enlaces.", "`footer`, porque es secundario."],
+        options: [
+          "`main`, porque está dentro del contenido principal de la página.",
+          "`aside`, porque complementa al contenido principal.",
+          "`nav`, porque tiene enlaces.",
+          "`footer`, porque es secundario.",
+        ],
         answer: 1,
         explanation: "`aside` es para contenido relacionado pero no central. `nav` se reserva para la navegación principal del sitio; si cada grupo de enlaces fuera un `nav`, saltar entre regiones dejaría de servir.",
       },
@@ -333,7 +338,7 @@ const lessons: Lesson[] = [
         options: [
           "Lo dejas: `h5` se ve más chico, que es lo que pidió.",
           "Usas `h2`, que es su nivel en el índice, y lo achicas con CSS.",
-          "Usas un `p` en negrita para no tener problemas de niveles.",
+          "Usas un `p` en negrita para no tener problemas con los niveles de títulos.",
         ],
         answer: 1,
         explanation: "Saltar de `h1` a `h5` rompe el índice: el lector de pantalla anuncia un nivel que no existe. Un `p` en negrita no aparece como encabezado. Lo correcto es el nivel lógico y el tamaño con CSS.",
@@ -414,10 +419,10 @@ const lessons: Lesson[] = [
         type: "check",
         question: "En una tienda, la tarjeta de producto tiene «Ver detalle», que abre la página del producto, y un corazón que lo guarda en favoritos sin salir. ¿Qué usas para cada uno?",
         options: [
-          "Dos `button`, porque los dos se tocan.",
+          "Dos `button`, porque los dos se tocan y ninguno necesita una dirección propia.",
           "Un `a href` para «Ver detalle» y un `button` con `aria-label` para el corazón.",
           "Dos `a href`, porque los dos son clicables.",
-          "Un `div` para el corazón, porque es solo un icono.",
+          "Un `div` con un evento de clic para el corazón, porque es solo un icono.",
         ],
         answer: 1,
         explanation: "«Ver detalle» lleva a otra página: es un enlace. El corazón hace una acción aquí: es un botón, y como no tiene texto necesita `aria-label`, por ejemplo «Guardar en favoritos».",
@@ -750,9 +755,9 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Un formulario de envío pregunta «¿Cómo quieres recibirlo?» con tres radios: Retiro, Moto y Correo. Cada radio tiene un `name` distinto. ¿Qué pasa?",
         options: [
-          "Nada: el `name` solo importa en el servidor.",
+          "Nada: el `name` solo importa en el servidor, que recibe el valor marcado de todos modos.",
           "Se pueden marcar los tres a la vez, porque el navegador los trata como preguntas separadas.",
-          "El formulario no se puede enviar.",
+          "El formulario no se puede enviar hasta que todos tengan el mismo `name`.",
         ],
         answer: 1,
         explanation: "El `name` compartido es lo que convierte varios radios en un grupo donde solo se elige uno. Con nombres distintos, cada radio queda solo y se pueden marcar todos.",
@@ -811,7 +816,7 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Tu formulario de registro ya tiene `required` y `minlength=\"12\"` en la contraseña. ¿Hace falta revisar lo mismo en el servidor?",
         options: [
-          "No: el navegador ya impide enviar datos inválidos.",
+          "No: el navegador ya impide enviar datos inválidos, así que el servidor los recibe limpios.",
           "Sí: cualquiera puede saltarse la validación del navegador.",
           "Solo si el sitio maneja pagos.",
         ],
@@ -900,7 +905,7 @@ const lessons: Lesson[] = [
         options: [
           "Sí: el enlace tiene foco, aunque no se vea.",
           "No: el elemento con foco no puede quedar tapado.",
-          "Sí, si el enlace tiene un `aria-label`.",
+          "Sí, si el enlace tiene un `aria-label` que el lector de pantalla anuncia.",
         ],
         answer: 1,
         explanation: "WCAG 2.2 agregó justamente esa regla: el foco no puede quedar oculto. Un arreglo simple en CSS es `scroll-padding-top` en `html`, que deja espacio arriba al desplazarse.",
@@ -939,7 +944,7 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Un compañero propone arreglar un `div` clicable agregando `role=\"button\"`. ¿Qué le respondes?",
         options: [
-          "Perfecto: con ese rol ya funciona con el teclado.",
+          "Perfecto: con ese rol el navegador ya le da foco, y responde a Enter y Espacio como un botón.",
           "Mejor cambiarlo por un `button`: el rol solo cambia lo que se anuncia, no el comportamiento.",
           "Mejor agregar `aria-hidden=\"true\"` para que el lector de pantalla no se confunda.",
         ],
