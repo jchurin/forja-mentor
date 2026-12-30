@@ -14,6 +14,7 @@ import { consumeRecoveryCode } from "@/auth/recovery";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 import { cleanTimeZone } from "@/lib/time-zone";
+import { updateTimeZone } from "@/server/progress";
 
 export type AuthState = { status: "idle" | "error"; message?: string; field?: "email" | "password"; email?: string };
 
@@ -62,7 +63,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { status: "error", field: "password", message: "El email o la contraseña no son correctos.", email };
   }
   const tz = cleanTimeZone(formData.get("timeZone"));
-  if (tz) await db.update(schema.users).set({ timeZone: tz }).where(eq(schema.users.id, user.id)).run();
+  if (tz) await updateTimeZone(user.id, tz);
   await createSession(user.id);
   await audit("auth.login", user.id, { method: "password" });
   redirect(safeRedirect(parsed.data.next));
@@ -85,7 +86,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     return { status: "error", field: "email", message: "Ya existe una cuenta con ese email. Entra con tu contraseña.", email };
   }
   const tz = cleanTimeZone(formData.get("timeZone"));
-  if (tz) await db.update(schema.users).set({ timeZone: tz }).where(eq(schema.users.id, created.id)).run();
+  if (tz) await updateTimeZone(created.id, tz);
   await createSession(created.id);
   await audit("auth.register", created.id, { method: "password" });
   redirect(safeRedirect(parsed.data.next));
