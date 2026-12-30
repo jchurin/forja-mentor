@@ -58,7 +58,7 @@ body {
         options: [
           "Falta `!important` en la regla.",
           "En el HTML la clase va sin punto: `class=\"destacado\"`.",
-          "Las clases solo funcionan en elementos `div`.",
+          "Las clases solo funcionan en elementos `div`, y un `p` necesita un id.",
         ],
         answer: 1,
         explanation: "El punto es parte de la sintaxis del selector en CSS, no del nombre de la clase. En el HTML se escribe solo el nombre.",
@@ -187,7 +187,7 @@ body {
         type: "check",
         question: "Tienes `#menu a { color: gray; }` y más abajo `.menu-activo { color: green; }`. El enlace activo tiene la clase `menu-activo`. ¿De qué color se ve?",
         options: [
-          "Verde, porque la regla está más abajo.",
+          "Verde, porque la regla de `.menu-activo` está más abajo y la última gana.",
           "Gris, porque `#menu a` tiene un id y la otra solo una clase.",
           "Depende del navegador.",
         ],
@@ -225,7 +225,7 @@ body {
         type: "check",
         question: "Instalas una librería de componentes cuyos botones usan selectores muy específicos. Quieres que tus estilos siempre ganen. ¿Qué es lo más sostenible?",
         options: [
-          "Agregar `!important` a todas tus reglas de botones.",
+          "Agregar `!important` a todas tus reglas de botones, así ganan sin importar el selector.",
           "Copiar sus selectores y agregarles un id delante.",
           "Poner la librería en una capa anterior a la de tus componentes con `@layer`.",
         ],
@@ -352,7 +352,7 @@ body {
         type: "check",
         question: "Un botón tiene fondo verde y quieres que el texto quede más lejos de los bordes, con más verde alrededor. ¿Qué cambias?",
         options: [
-          "El `margin`, porque agrega espacio.",
+          "El `margin`, porque agrega espacio alrededor del texto y lo aleja de los bordes.",
           "El `padding`, porque es el espacio interior y toma el color de fondo.",
           "El `width`, porque hace al botón más ancho.",
         ],
@@ -431,8 +431,8 @@ body {
         question: "Tu `.barra` tiene `display: flex` y tres hijos: logo, `.menu` y botón. Los enlaces dentro de `.menu` se ven uno debajo del otro. ¿Por qué?",
         options: [
           "Porque `display: flex` solo afecta a los hijos directos: `.menu` necesita su propio `display: flex`.",
-          "Porque falta `justify-content` en la barra.",
-          "Porque los enlaces no pueden ser ítems flex.",
+          "Porque falta `justify-content` en la barra, y sin eso los ítems de adentro se apilan.",
+          "Porque los enlaces son elementos en línea y no pueden ser ítems flex de ningún contenedor.",
         ],
         answer: 0,
         explanation: "Flexbox actúa sobre los hijos directos del contenedor. Los enlaces son nietos de `.barra`, así que `.menu` tiene que ser contenedor flex también.",
@@ -537,7 +537,7 @@ body {
         options: [
           "Los tres miden lo mismo y entre todos ocupan el ancho completo.",
           "Solo el primero crece.",
-          "Miden lo justo para su texto y queda espacio libre.",
+          "Miden lo justo para su texto y el espacio libre queda a la derecha de la fila.",
         ],
         answer: 0,
         explanation: "Los tres parten de cero y reciben partes iguales del espacio. Es la forma típica de hacer una barra de pestañas con botones del mismo ancho.",
@@ -581,7 +581,7 @@ body {
         type: "check",
         question: "En el teléfono quieres que la foto del producto aparezca antes que el texto, pero en el HTML el texto va primero. ¿Qué es lo más correcto?",
         options: [
-          "Usar `order: -1` en la foto y listo.",
+          "Usar `order: -1` en la foto y listo, porque el orden visual es lo único que importa.",
           "Cambiar el orden en el HTML si ese es el orden lógico de lectura.",
           "Ocultar el texto en el teléfono.",
         ],
@@ -825,7 +825,11 @@ body {
       {
         type: "check",
         question: "Tienes un botón con un icono a la izquierda y el texto a la derecha, centrados en altura. ¿Qué conviene?",
-        options: ["Grid con áreas", "Flexbox con `align-items: center` y `gap`", "Subgrid"],
+        options: [
+          "Grid con áreas para el icono y el texto",
+          "Flexbox con `align-items: center` y `gap`",
+          "Subgrid, para alinear con la fila de botones",
+        ],
         answer: 1,
         explanation: "Es una sola fila de dos elementos que miden lo que necesitan: el caso clásico de Flexbox. Grid funcionaría, pero es más de lo necesario.",
       },
@@ -892,7 +896,7 @@ body {
         type: "check",
         question: "Con mobile first, ¿qué tipo de media query escribes casi siempre?",
         options: [
-          "`max-width`, para achicar el diseño de escritorio.",
+          "`max-width`, para ir achicando el diseño de escritorio en pantallas chicas.",
           "`min-width`, para agregar complejidad cuando hay más espacio.",
           "Una para cada modelo de teléfono.",
         ],
@@ -951,9 +955,9 @@ body {
         type: "check",
         question: "Un compañero escribió `@media (min-width: 768px)`. ¿Qué cambio propones?",
         options: [
-          "Ninguno: los píxeles son más precisos.",
+          "Ninguno: los píxeles son más precisos y se ven igual en todas las pantallas.",
           "Expresarlo en `rem`, como `48rem`, para que respete el tamaño de letra que eligió la persona.",
-          "Cambiarlo por `max-width: 768px`.",
+          "Cambiarlo por `max-width: 768px`, que es como se escriben las consultas en mobile first.",
         ],
         answer: 1,
         explanation: "Con `rem`, si alguien agranda la letra, el diseño pasa antes a la versión de una columna, que es justo lo que necesita. Con píxeles, el texto grande quedaría apretado en dos columnas.",

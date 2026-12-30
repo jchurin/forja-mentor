@@ -141,6 +141,16 @@ async function validateSkill(skillId: string) {
       }
       if (l.blocks[0]?.type !== "p") warn(`${p}: conviene abrir con un párrafo que plantee el problema`);
     }
+    // La correcta no puede delatarse por ser la opción más larga (ver scripts/check-option-lengths.mts).
+    const checks = track.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === "check" ? [{ lesson: l.slug, b }] : [])));
+    let longest = 0;
+    for (const { lesson, b } of checks) {
+      const right = b.options[b.answer]?.length ?? 0;
+      const maxOther = Math.max(...b.options.filter((_, i) => i !== b.answer).map((o) => o.length));
+      if (right > maxOther) longest++;
+      if (right > maxOther * 1.25) err(`[${skillId}] lección ${lesson}: la opción correcta es más de 25% más larga que las demás: "${b.question.slice(0, 60)}…"`);
+    }
+    if (checks.length && longest / checks.length > 0.4) err(`[${skillId}] la opción correcta es la más larga en ${longest} de ${checks.length} preguntas de las lecciones (máximo 40%)`);
   }
 
   // ── Quiz ──

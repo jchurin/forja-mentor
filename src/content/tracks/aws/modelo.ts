@@ -46,9 +46,9 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Una startup recién creada no sabe si va a tener 100 o 100.000 usuarios. ¿Cuál es el principal problema de comprar sus propios servidores?",
         options: [
-          "Que los servidores propios son más lentos que los de la nube.",
+          "Que los servidores propios son más lentos que los de la nube, aunque tengan el mismo hardware.",
           "Que tiene que pagar y elegir el tamaño por adelantado, sin saber cuánto va a necesitar.",
-          "Que no se puede instalar una app en un servidor propio.",
+          "Que no se puede instalar una app web en un servidor propio sin pagar licencias especiales.",
         ],
         answer: 1,
         explanation: "Los servidores propios no son más lentos: el problema es adivinar. Si compras de menos, la app colapsa; si compras de más, pagas máquinas que no usas.",
@@ -98,7 +98,7 @@ const lessons: Lesson[] = [
         type: "check",
         question: "Tu app de turnos tiene 200 usuarios de lunes a viernes y 5.000 los sábados. ¿Qué te permite la nube?",
         options: [
-          "Tener siempre capacidad para 5.000 usuarios, aunque los otros días sobre.",
+          "Tener siempre capacidad para 5.000 usuarios, aunque los otros días sobre, a un precio más bajo.",
           "Usar más capacidad los sábados y menos el resto de la semana, pagando cada día lo que usas.",
           "Limitar la app a 200 usuarios para que no se sature.",
         ],

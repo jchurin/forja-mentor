@@ -131,7 +131,7 @@ export class UpdateUserDto extends PartialType(CreateUserDto) {} // todo opciona
         type: "check",
         question: "Un DTO de query declara `@IsInt() page: number` sin `@Type`, y `ValidationPipe` tiene `transform: true`. Llega `?page=2`. ¿Qué pasa?",
         options: [
-          "Funciona: `page` llega como el número 2.",
+          "Funciona: `page` llega como el número 2 gracias a `transform: true`.",
           "Falla la validación, porque `\"2\"` es un texto y no un entero.",
           "Nest ignora el campo porque no tiene `@Type`.",
         ],
@@ -332,9 +332,9 @@ export class PrismaErrorFilter implements ExceptionFilter {
         type: "check",
         question: "Un guard necesita leer `body.storeId` ya convertido a número por el `ValidationPipe`. ¿Qué problema hay?",
         options: [
-          "Ninguno, el guard corre después de los pipes.",
+          "Ninguno, el guard corre después de los pipes, así que el body ya llega convertido.",
           "Los guards corren antes que los pipes: el body todavía no está validado ni convertido.",
-          "Los guards no pueden leer el body.",
+          "Los guards no pueden leer el body; solo tienen acceso a las cabeceras del pedido.",
         ],
         answer: 1,
         explanation: "El orden es guards, interceptores y recién después pipes. Un guard ve el body crudo. Si tu permiso depende de datos validados o de cargar el recurso, suele ir mejor en el servicio.",
@@ -593,7 +593,7 @@ export class TimingInterceptor implements NestInterceptor {
         type: "check",
         question: "Un interceptor nunca llama a `next.handle()` y devuelve directamente un valor guardado. ¿Qué pasa con el método del controlador?",
         options: [
-          "Se ejecuta igual, después del interceptor.",
+          "Se ejecuta igual, después del interceptor, y su resultado reemplaza al valor guardado.",
           "No se ejecuta: el cliente recibe el valor que devolvió el interceptor.",
           "Nest lanza un error porque falta `next.handle()`.",
         ],
@@ -793,7 +793,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
         type: "check",
         question: "Dos servicios distintos necesitan consultar la base. ¿Cómo lo resuelves?",
         options: [
-          "Cada servicio hace `new PrismaClient()` en su constructor.",
+          "Cada servicio hace `new PrismaClient()` en su constructor, para tener su propia conexión.",
           "Un `PrismaModule` exporta `PrismaService` y los módulos de esos servicios lo importan.",
           "Guardas el cliente en una variable global de `main.ts`.",
         ],
@@ -875,7 +875,7 @@ npx prisma migrate deploy`,
         type: "check",
         question: "Dentro de la transacción, se crea el pedido y después falla la actualización del stock. ¿Qué queda guardado?",
         options: [
-          "El pedido, pero sin descontar el stock.",
+          "El pedido, pero sin descontar el stock, porque se creó antes del error.",
           "Nada: la transacción deshace también la creación del pedido.",
           "El stock descontado y el pedido sin crear.",
         ],
@@ -919,7 +919,7 @@ const ordersWithUser = await this.prisma.order.findMany({
         type: "check",
         question: "Un listado de productos va a tener miles de filas. ¿Qué cambio es imprescindible antes de producción?",
         options: [
-          "Pasar de Prisma a SQL a mano.",
+          "Pasar de Prisma a SQL a mano, porque el ORM no soporta tablas con miles de filas.",
           "Paginar con un límite (`take`) y devolver solo los campos necesarios.",
           "Activar `synchronize: true` para que la base se optimice.",
         ],
@@ -979,7 +979,7 @@ const ok = await argon2.verify(user.passwordHash, dto.password); // true o false
         type: "check",
         question: "Roban una copia de tu base de usuarios con hashes de Argon2id. ¿Qué pueden hacer con ellos?",
         options: [
-          "Revertir los hashes y leer las contraseñas al instante.",
+          "Revertir los hashes y leer las contraseñas al instante, porque Argon2id es solo una codificación.",
           "Intentar adivinar contraseña por contraseña, de forma muy lenta; las débiles igual pueden caer.",
           "Nada, nunca podrán averiguar ninguna contraseña.",
         ],
@@ -1041,9 +1041,9 @@ export class AuthService {
         type: "check",
         question: "¿Por qué el login responde «Credenciales inválidas» tanto si el email no existe como si la contraseña es incorrecta?",
         options: [
-          "Para escribir menos código.",
+          "Para escribir menos código y no tener que mantener dos mensajes de error distintos.",
           "Para que un atacante no pueda usar el login para averiguar qué emails tienen cuenta.",
-          "Porque Nest no permite distinguir los dos casos.",
+          "Porque Nest no permite distinguir los dos casos dentro de un mismo guard de login.",
         ],
         answer: 1,
         explanation: "Si respondieras «ese email no existe», el login sirve para armar listas de usuarios reales y atacarlos después. El mensaje genérico cierra esa puerta.",
