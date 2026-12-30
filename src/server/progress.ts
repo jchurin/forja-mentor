@@ -242,6 +242,8 @@ export async function settleFreezes(userId: string, timeZone?: string | null): P
   const inp = await streakInputs(userId);
   if (inp.freezes <= 0) return [];
   const tz = timeZone ?? inp.tz;
+  // Sin zona horaria no sabemos dónde termina el día de la persona: no se gasta nada.
+  if (!tz) return [];
   const today = dayIn(new Date(), tz);
   const days = qualifyingDays(xpByDay(inp.rows, tz), inp.goal, inp.frozen);
   const past = [...days].filter((d) => d < today).sort();
@@ -265,4 +267,39 @@ function startOfWeek(d: Date) {
   const day = (x.getUTCDay() + 6) % 7; // lunes = 0
   x.setUTCDate(x.getUTCDate() - day);
   return x;
+}
+
+/**
+ * Guarda la zona horaria que informa el navegador. Si cambió, devuelve los protectores que
+ * con la zona anterior cubrieron un día que en la nueva no hacía falta cubrir: un día que
+ * cumple la meta por sí solo, o uno que todavía no terminó.
+ */
+export async function updateTimeZone(userId: string, timeZone: string): Promise<{ refunded: number }> {
+  const res = await db.update(schema.users)
+    .set({ timeZone })
+    .where(and(eq(schema.users.id, userId), sql`coalesce(${schema.users.timeZone}, '') <> ${timeZone}`))
+    .run();
+  if (res.rowsAffected !== 1) return { refunded: 0 };
+  const inp = await streakInputs(userId);
+  if (!inp.frozen.length) return { refunded: 0 };
+  const today = dayIn(new Date(), timeZone);
+  const own = qualifyingDays(xpByDay(inp.rows, timeZone), inp.goal);
+  const undo = inp.frozen.filter((d) => d >= today || own.has(d));
+  if (!undo.length) return { refunded: 0 };
+  return db.transaction(async (tx) => {
+    let refunded = 0;
+    for (const day of undo) {
+      const del = await tx.delete(schema.streakFreezeDays)
+        .where(and(eq(schema.streakFreezeDays.userId, userId), eq(schema.streakFreezeDays.day, day)))
+        .run();
+      refunded += del.rowsAffected;
+    }
+    if (refunded > 0) {
+      await tx.update(schema.users)
+        .set({ streakFreezes: sql`min(${MAX_FREEZES}, ${schema.users.streakFreezes} + ${refunded})` })
+        .where(eq(schema.users.id, userId))
+        .run();
+    }
+    return { refunded };
+  });
 }

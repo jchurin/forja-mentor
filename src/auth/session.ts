@@ -6,6 +6,10 @@ import { eq, getTableColumns } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { secureContext } from "@/lib/env";
+import { cleanTimeZone } from "@/lib/time-zone";
+
+/** Cookie que pone el navegador con su zona horaria (Intl), para que el día de la racha sea el de la persona. */
+export const TZ_COOKIE = "forja_tz";
 
 export const SESSION_COOKIE = secureContext ? "__Host-forja_session" : "forja_session";
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000; // 30 días
@@ -60,6 +64,12 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
       .set({ expiresAt: new Date(now + SESSION_TTL) })
       .where(eq(schema.sessions.id, id))
       .run();
+  }
+  const tz = cleanTimeZone(jar.get(TZ_COOKIE)?.value);
+  if (tz && tz !== row.user.timeZone) {
+    const { updateTimeZone } = await import("@/server/progress");
+    await updateTimeZone(row.user.id, tz);
+    return { ...row.user, timeZone: tz };
   }
   return row.user;
 });
