@@ -59,17 +59,21 @@ test.describe("Aprender y progreso", () => {
 
 test.describe("Lecciones guiadas", () => {
   test("objetivo, palabras nuevas, diagrama y preguntas intercaladas con feedback", async ({ page }) => {
+    const hydration: string[] = [];
+    page.on("console", (m) => { if (m.type() === "error" && /hydrat/i.test(m.text())) hydration.push(m.text()); });
     await page.goto("/aprender/aws/aws-regiones-y-zonas-de-disponibilidad");
     await expect(page.getByTestId("lesson-objective")).toContainText("Al terminar vas a poder");
     await expect(page.getByText("Palabra nueva").first()).toBeVisible();
     await expect(page.locator("figure figcaption").first()).toBeVisible();
     const check = page.getByTestId("inline-check").first();
-    await check.getByRole("button").first().click();
+    // Las opciones se muestran mezcladas: se elige una incorrecta por su texto, no por su lugar.
+    await check.getByRole("button").filter({ hasNotText: /sigue funcionando/ }).first().click();
     await expect(check).toContainText("Casi. Prueba otra opción.");
     await check.getByRole("button", { name: /sigue funcionando/ }).click();
     await expect(check).toContainText("¡Bien!");
     await page.getByText("Ver una respuesta posible").click();
     await expect(page.getByText(/Una buena respuesta/)).toBeVisible();
+    expect(hydration).toEqual([]);
   });
 
   test("la ruta ofrece un camino rápido para quien ya tiene experiencia", async ({ page }) => {
